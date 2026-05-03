@@ -1,0 +1,125 @@
+{
+  "common": {
+    "appName": "भूमाता",
+    "tagline": "जहाँ तकनीक और प्रकृति मिलते हैं",
+    "continue": "जारी रखें",
+    "skip": "छोड़ें",
+    "next": "अगला",
+    "back": "वापस",
+    "save": "सहेजें",
+    "cancel": "रद्द करें",
+    "apply": "लागू करें",
+    "search": "खोजें",
+    "loading": "लोड हो रहा है...",
+    "retry": "दोबारा प्रयास करें",
+    "noResults": "कोई परिणाम नहीं मिला",
+    "comingSoon": "जल्द आ रहा है",
+    "seeAll": "सब देखें",
+    "register": "पंजीकरण",
+    "logout": "लॉग आउट",
+    "edit": "संपादित करें",
+    "share": "साझा करें",
+    "like": "पसंद",
+    "comment": "टिप्पणी",
+    "submit": "जमा करें",
+    "send": "भेजें",
+    "verified": "सत्यापित",
+    "viewAll": "सब देखें",
+    "distance": "{{km}} किमी दूर",
+    "free": "मुफ़्त"
+  },
+  "onboarding": {
+    "slide1Title": "प्राकृतिक खेती, नए तरीके से",
+    "slide1Desc": "भारत भर में प्राकृतिक किसानों, बीज संरक्षकों और प्रकृति प्रेमियों से जुड़ें।",
+    "slide2Title": "जुड़ें · खोजें · व्यापार करें",
+    "slide2Desc": "पास के खेत खोजें, कार्यक्रमों का पता लगाएं और प्राकृतिक उत्पादों का व्यापार करें।",
+    "slide3Title": "आपका समुदाय इंतजार कर रहा है",
+    "slide3Desc": "हजारों लोगों के साथ प्रकृति पर आधारित टिकाऊ भविष्य बनाएं।",
+    "getStarted": "शुरू करें"
+  },
+  "auth": {
+    "login": "लॉगिन",
+    "signup": "साइन अप",
+    "phone": "फोन नंबर",
+    "phonePlaceholder": "अपना फोन नंबर दर्ज करें",
+    "email": "ईमेल (वैकल्पिक)",
+    "name": "पूरा नाम",
+    "namePlaceholder": "अपना पूरा नाम दर्ज करें",
+    "sendOTP": "OTP भेजें",
+    "verifyOTP": "OTP सत्यापित करें",
+    "otpPlaceholder": "6 अंकों का OTP दर्ज करें",
+    "resendOTP": "OTP फिर से भेजें",
+    "resendIn": "{{seconds}} सेकंड में फिर से भेजें",
+    "newUser": "नए यहाँ?",
+    "existingUser": "पहले से खाता है?",
+    "selectRole": "मैं हूँ...",
+    "roles": {
+      "farmer": "किसान",
+      "consumer": "उपभोक्ता",
+      "volunteer": "स्वयंसेवक",
+      "explorer": "प्रकृति खोजकर्ता"
+    }
+  },
+  "preferences": {
+    "title": "आपकी रुचि क्या है?",
+    "subtitle": "अपना अनुभव व्यक्तिगत बनाने के लिए विषय चुनें।",
+    "minError": "कृपया कम से कम एक रुचि चुनें"
+  },
+  "categories": {
+    "permaculture": "परमाकल्चर",
+    "forestFarming": "वन खेती",
+    "desiCow": "देसी गाय पालन",
+    "seedSaving": "बीज संरक्षण",
+    "palekarNF": "पालेकर प्राकृतिक खेती",
+    "regenerative": "पुनर्योजी खेती",
+    "natureExploration": "प्रकृति अन्वेषण",
+    "workshops": "कार्यशालाएं और कार्यक्रम",
+    "buying": "मार्केटप्लेस खरीदारी",
+    "selling": "मार्केटप्लेस बिक्री",
+    "volunteering": "स्वयंसेवा"
+  },
+  "tabs": {
+    "home": "होम",
+    "discover": "खोजें",
+    "marketplace": "बाज़ार",
+    "community": "समुदाय",
+    "profile": "प्रोफ़ाइल"
+  },
+  "home": {
+    "greeting": "नमस्ते, {{name}}",
+    "upcomingEvents": "आगामी कार्यक्रम",
+    "nearbyFarms": "पास के खेत",
+    "seedExchange": "बीज विनिमय",
+    "featuredProducts": "विशेष उत्पाद",
+    "communityPosts": "समुदाय पोस्ट"
+  },
+  "discover": {
+    "title": "खोजें",
+    "searchPlaceholder": "खेत, बीज, कार्यक्रम खोजें...",
+    "listView": "सूची",
+    "mapView": "नक्शा",
+    "filters": "फ़िल्टर",
+    "allCategories": "सभी श्रेणियां",
+    "nearMe": "पास में"
+  },
+  "marketplace": {
+    "title": "मार्केटप्लेस",
+    "buy": "खरीदें",
+    "sell": "बेचें",
+    "myListings": "मेरी सूची",
+    "addProduct": "उत्पाद जोड़ें",
+    "contactSeller": "विक्रेता से संपर्क करें"
+  },
+  "community": {
+    "title": "समुदाय",
+    "createPost": "कुछ साझा करें...",
+    "writePost": "अपनी पोस्ट लिखें..."
+  },
+  "profile": {
+    "title": "प्रोफ़ाइल",
+    "editPreferences": "प्राथमिकताएं संपादित करें",
+    "language": "भाषा",
+    "darkMode": "डार्क मोड",
+    "logout": "लॉग आउट"
+  }
+}

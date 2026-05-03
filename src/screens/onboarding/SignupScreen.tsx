@@ -1,0 +1,143 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
+  StatusBar,
+} from 'react-native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
+import { OnboardingStackParams } from '../../navigation/types';
+import { Colors, FontSize, Spacing, Radius, Shadow } from '../../constants/theme';
+import { Button } from '../../components/common/Button';
+import { UserRole } from '../../types';
+
+type Props = NativeStackScreenProps<OnboardingStackParams, 'Signup'>;
+
+const ROLES: { key: UserRole; icon: string }[] = [
+  { key: 'farmer', icon: '🌾' },
+  { key: 'consumer', icon: '🛒' },
+  { key: 'volunteer', icon: '🤝' },
+  { key: 'explorer', icon: '📸' },
+];
+
+export const SignupScreen: React.FC<Props> = ({ navigation }) => {
+  const { t } = useTranslation();
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [role, setRole] = useState<UserRole>('consumer');
+
+  const handleSignup = () => {
+    if (name && phone.length >= 10) {
+      navigation.navigate('OTP', { phone });
+    }
+  };
+
+  return (
+    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+      <ScrollView style={styles.flex} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <TouchableOpacity style={styles.back} onPress={() => navigation.goBack()}>
+          <Text style={styles.backText}>← {t('common.back')}</Text>
+        </TouchableOpacity>
+
+        <Text style={styles.title}>{t('auth.signup')}</Text>
+        <Text style={styles.subtitle}>Join the BHUMATA community</Text>
+
+        <View style={styles.card}>
+          <Text style={styles.label}>{t('auth.name')}</Text>
+          <TextInput
+            style={styles.input}
+            placeholder={t('auth.namePlaceholder')}
+            placeholderTextColor={Colors.textMuted}
+            value={name}
+            onChangeText={setName}
+          />
+
+          <Text style={styles.label}>{t('auth.phone')}</Text>
+          <View style={styles.inputRow}>
+            <Text style={styles.countryCode}>🇮🇳 +91</Text>
+            <TextInput
+              style={styles.inputFlex}
+              placeholder={t('auth.phonePlaceholder')}
+              placeholderTextColor={Colors.textMuted}
+              keyboardType="phone-pad"
+              maxLength={10}
+              value={phone}
+              onChangeText={setPhone}
+            />
+          </View>
+
+          <Text style={styles.label}>{t('auth.email')}</Text>
+          <TextInput
+            style={styles.input}
+            placeholder={t('auth.emailPlaceholder')}
+            placeholderTextColor={Colors.textMuted}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            value={email}
+            onChangeText={setEmail}
+          />
+
+          <Text style={[styles.label, { marginTop: Spacing.sm }]}>{t('auth.selectRole')}</Text>
+          <View style={styles.roleRow}>
+            {ROLES.map(r => (
+              <TouchableOpacity
+                key={r.key}
+                style={[styles.roleBtn, role === r.key && styles.roleBtnActive]}
+                onPress={() => setRole(r.key)}>
+                <Text style={styles.roleIcon}>{r.icon}</Text>
+                <Text style={[styles.roleText, role === r.key && styles.roleTextActive]}>
+                  {t(`auth.roles.${r.key}`)}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <Button
+            title={t('auth.sendOTP')}
+            onPress={handleSignup}
+            fullWidth
+            disabled={!name || phone.length < 10}
+            style={{ marginTop: Spacing.lg }}
+          />
+
+          <TouchableOpacity style={styles.loginRow} onPress={() => navigation.navigate('Login')}>
+            <Text style={styles.loginText}>{t('auth.existingUser')} </Text>
+            <Text style={styles.loginLink}>{t('auth.login')}</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+};
+
+const styles = StyleSheet.create({
+  flex: { flex: 1, backgroundColor: Colors.background },
+  container: { flexGrow: 1, padding: Spacing.lg, paddingTop: 48 },
+  back: { marginBottom: Spacing.md },
+  backText: { fontSize: FontSize.md, color: Colors.primary, fontWeight: '600' },
+  title: { fontSize: FontSize.xxxl, fontWeight: '900', color: Colors.textMain, marginBottom: 4 },
+  subtitle: { fontSize: FontSize.md, color: Colors.textMuted, marginBottom: Spacing.lg },
+  card: { backgroundColor: Colors.surface, borderRadius: Radius.lg, padding: Spacing.lg, ...Shadow.md },
+  label: { fontSize: FontSize.sm, fontWeight: '600', color: Colors.textMain, marginBottom: 6, marginTop: Spacing.md },
+  input: { borderWidth: 1.5, borderColor: Colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 52, fontSize: FontSize.md, color: Colors.textMain },
+  inputRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: Colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 52 },
+  countryCode: { fontSize: FontSize.md, marginRight: 8, color: Colors.textMain },
+  inputFlex: { flex: 1, fontSize: FontSize.lg, color: Colors.textMain },
+  roleRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
+  roleBtn: { flex: 1, minWidth: '45%', alignItems: 'center', padding: Spacing.sm, borderRadius: Radius.md, borderWidth: 1.5, borderColor: Colors.border },
+  roleBtnActive: { borderColor: Colors.primary, backgroundColor: `${Colors.primary}15` },
+  roleIcon: { fontSize: 24, marginBottom: 4 },
+  roleText: { fontSize: FontSize.xs, color: Colors.textMuted, fontWeight: '500' },
+  roleTextActive: { color: Colors.primary, fontWeight: '700' },
+  loginRow: { flexDirection: 'row', justifyContent: 'center', marginTop: Spacing.lg },
+  loginText: { fontSize: FontSize.sm, color: Colors.textMuted },
+  loginLink: { fontSize: FontSize.sm, color: Colors.primary, fontWeight: '700' },
+});

@@ -1,0 +1,43 @@
+import { VolunteerListing } from '../../types';
+
+export const mockVolunteer: VolunteerListing[] = [
+  {
+    id: 'v1',
+    farmName: 'Vrindavan Natural Farm',
+    farmId: 'f1',
+    location: 'Nalgonda, Telangana',
+    duration: '2–4 weeks',
+    skills: ['Weeding', 'Composting', 'Seed saving', 'Irrigation'],
+    accommodation: true,
+    meals: true,
+    description: 'Join us for the Kharif season. Help with field preparation, seed sowing, Jivamrit application and general farm maintenance.',
+    startDate: '2026-06-01',
+    image: 'https://images.unsplash.com/photo-1500651230702-0e2d8a49d4e7?w=400',
+  },
+  {
+    id: 'v2',
+    farmName: 'Aranya Permaculture Design Farm',
+    farmId: 'f2',
+    location: 'Chevella, Hyderabad',
+    duration: '1 week',
+    skills: ['Planting', 'Mulching', 'Water harvesting', 'Documentation'],
+    accommodation: true,
+    meals: false,
+    description: 'Assist during our permaculture design workshop. Help with setup, participant support, and live demonstration gardens.',
+    startDate: '2026-05-14',
+    image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400',
+  },
+  {
+    id: 'v3',
+    farmName: 'Sahyadri Forest Garden',
+    farmId: 'f3',
+    location: 'Wayanad, Kerala',
+    duration: '1 month',
+    skills: ['Pruning', 'Honey harvesting', 'Forest management', 'Photography'],
+    accommodation: true,
+    meals: true,
+    description: 'Help maintain our 25-acre food forest. Experience analog forestry, wild honey harvesting and spice processing.',
+    startDate: '2026-07-01',
+    image: 'https://images.unsplash.com/photo-1425913397330-cf8af2ff40a1?w=400',
+  },
+];
