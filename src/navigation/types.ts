@@ -5,7 +5,7 @@ export type OnboardingStackParams = {
   Intro: undefined;
   Login: undefined;
   Signup: undefined;
-  OTP: { phone: string };
+  OTP: { phone: string; name?: string; role?: string };
   Preferences: { fromProfile?: boolean };
 };
 

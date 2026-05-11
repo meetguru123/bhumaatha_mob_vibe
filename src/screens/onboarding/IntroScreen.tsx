@@ -12,6 +12,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { OnboardingStackParams } from '../../navigation/types';
 import { Colors, FontSize, Spacing, Radius } from '../../constants/theme';
+import { useAppStore } from '../../store/useAppStore';
 
 const { width } = Dimensions.get('window');
 
@@ -27,20 +28,26 @@ export const IntroScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const listRef = useRef<FlatList>(null);
+  const setIntroSeen = useAppStore(s => s.setIntroSeen);
+
+  const goToLogin = () => {
+    setIntroSeen();
+    navigation.replace('Login');
+  };
 
   const goToNext = () => {
     if (index < slides.length - 1) {
       listRef.current?.scrollToIndex({ index: index + 1 });
       setIndex(index + 1);
     } else {
-      navigation.replace('Login');
+      goToLogin();
     }
   };
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor={slides[index].bg} />
-      <TouchableOpacity style={styles.skip} onPress={() => navigation.replace('Login')}>
+      <TouchableOpacity style={styles.skip} onPress={goToLogin}>
         <Text style={styles.skipText}>{t('common.skip')}</Text>
       </TouchableOpacity>
 

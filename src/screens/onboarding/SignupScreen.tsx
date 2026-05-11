@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   StatusBar,
+  Alert,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +17,7 @@ import { OnboardingStackParams } from '../../navigation/types';
 import { Colors, FontSize, Spacing, Radius, Shadow } from '../../constants/theme';
 import { Button } from '../../components/common/Button';
 import { UserRole } from '../../types';
+import { supabase } from '../../lib/supabase';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'Signup'>;
 
@@ -30,13 +32,22 @@ export const SignupScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
   const [role, setRole] = useState<UserRole>('consumer');
+  const [loading, setLoading] = useState(false);
 
-  const handleSignup = () => {
-    if (name && phone.length >= 10) {
-      navigation.navigate('OTP', { phone });
+  const handleSignup = async () => {
+    if (!name || phone.length < 10) return;
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithOtp({
+      phone: `+91${phone}`,
+      options: { data: { full_name: name, role } },
+    });
+    setLoading(false);
+    if (error) {
+      Alert.alert('Error', error.message);
+      return;
     }
+    navigation.navigate('OTP', { phone, name, role });
   };
 
   return (
@@ -74,17 +85,6 @@ export const SignupScreen: React.FC<Props> = ({ navigation }) => {
             />
           </View>
 
-          <Text style={styles.label}>{t('auth.email')}</Text>
-          <TextInput
-            style={styles.input}
-            placeholder={t('auth.emailPlaceholder')}
-            placeholderTextColor={Colors.textMuted}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            value={email}
-            onChangeText={setEmail}
-          />
-
           <Text style={[styles.label, { marginTop: Spacing.sm }]}>{t('auth.selectRole')}</Text>
           <View style={styles.roleRow}>
             {ROLES.map(r => (
@@ -103,6 +103,7 @@ export const SignupScreen: React.FC<Props> = ({ navigation }) => {
           <Button
             title={t('auth.sendOTP')}
             onPress={handleSignup}
+            loading={loading}
             fullWidth
             disabled={!name || phone.length < 10}
             style={{ marginTop: Spacing.lg }}

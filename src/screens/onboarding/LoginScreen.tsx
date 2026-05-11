@@ -9,6 +9,7 @@ import {
   StatusBar,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -18,18 +19,28 @@ import { Button } from '../../components/common/Button';
 import { LANGUAGES } from '../../constants/languages';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { Language } from '../../types';
+import { supabase } from '../../lib/supabase';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'Login'>;
 
 export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
   const [phone, setPhone] = useState('');
+  const [loading, setLoading] = useState(false);
   const { language, setLanguage } = usePreferencesStore();
 
-  const handleSendOTP = () => {
-    if (phone.length >= 10) {
-      navigation.navigate('OTP', { phone });
+  const handleSendOTP = async () => {
+    if (phone.length < 10) return;
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithOtp({
+      phone: `+91${phone}`,
+    });
+    setLoading(false);
+    if (error) {
+      Alert.alert('Error', error.message);
+      return;
     }
+    navigation.navigate('OTP', { phone });
   };
 
   return (
@@ -43,7 +54,6 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
           <Text style={styles.tagline}>{t('common.tagline')}</Text>
         </View>
 
-        {/* Language Switcher */}
         <View style={styles.langRow}>
           {LANGUAGES.map(lang => (
             <TouchableOpacity
@@ -77,6 +87,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
           <Button
             title={t('auth.sendOTP')}
             onPress={handleSendOTP}
+            loading={loading}
             fullWidth
             disabled={phone.length < 10}
             style={{ marginTop: Spacing.lg }}

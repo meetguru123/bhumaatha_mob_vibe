@@ -5,8 +5,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 interface AppState {
   isDarkMode: boolean;
   isHydrated: boolean;
+  introSeen: boolean;
   toggleDarkMode: () => void;
   setHydrated: (v: boolean) => void;
+  setIntroSeen: () => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -14,8 +16,10 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       isDarkMode: false,
       isHydrated: false,
+      introSeen: false,
       toggleDarkMode: () => set((s) => ({ isDarkMode: !s.isDarkMode })),
       setHydrated: (v) => set({ isHydrated: v }),
+      setIntroSeen: () => set({ introSeen: true }),
     }),
     {
       name: 'bhumata-app',

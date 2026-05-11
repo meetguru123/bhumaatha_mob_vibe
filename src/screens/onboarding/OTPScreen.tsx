@@ -8,14 +8,15 @@ import {
   StatusBar,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { OnboardingStackParams } from '../../navigation/types';
 import { Colors, FontSize, Spacing, Radius, Shadow } from '../../constants/theme';
 import { Button } from '../../components/common/Button';
-import { useAuthStore } from '../../store/useAuthStore';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
+import { supabase } from '../../lib/supabase';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'OTP'>;
 
@@ -26,24 +27,37 @@ export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
   const [timer, setTimer] = useState(30);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<TextInput>(null);
-  const { login } = useAuthStore();
   const { isCompleted } = usePreferencesStore();
 
   useEffect(() => {
     inputRef.current?.focus();
-    const interval = setInterval(() => setTimer((prev: number) => Math.max(0, prev - 1)), 1000);
+    const interval = setInterval(() => setTimer(prev => Math.max(0, prev - 1)), 1000);
     return () => clearInterval(interval);
   }, []);
 
   const handleVerify = async () => {
     if (otp.length !== 6) return;
     setLoading(true);
-    await new Promise<void>(r => { setTimeout(r, 800); });
-    login({ id: 'u_me', name: 'You', phone, role: 'farmer' }, 'mock_token_123');
+    const { error } = await supabase.auth.verifyOtp({
+      phone: `+91${phone}`,
+      token: otp,
+      type: 'sms',
+    });
     setLoading(false);
+    if (error) {
+      Alert.alert('Invalid OTP', error.message);
+      return;
+    }
+    // onAuthStateChange in useAuthStore picks up the session and sets isLoggedIn.
+    // Just handle preferences navigation here.
     if (!isCompleted) {
       navigation.replace('Preferences', {});
     }
+  };
+
+  const handleResend = async () => {
+    setTimer(30);
+    await supabase.auth.signInWithOtp({ phone: `+91${phone}` });
   };
 
   const otpDigits = otp.padEnd(6, ' ').split('');
@@ -57,9 +71,7 @@ export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
         </TouchableOpacity>
 
         <Text style={styles.title}>{t('auth.verifyOTP')}</Text>
-        <Text style={styles.subtitle}>
-          OTP sent to +91 {phone}
-        </Text>
+        <Text style={styles.subtitle}>OTP sent to +91 {phone}</Text>
 
         <View style={styles.card}>
           <View style={styles.otpRow}>
@@ -91,14 +103,12 @@ export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
 
           <TouchableOpacity
             style={styles.resendRow}
-            onPress={() => setTimer(30)}
+            onPress={handleResend}
             disabled={timer > 0}>
             <Text style={[styles.resendText, timer > 0 && styles.resendDisabled]}>
               {timer > 0 ? t('auth.resendIn', { seconds: timer }) : t('auth.resendOTP')}
             </Text>
           </TouchableOpacity>
-
-          <Text style={styles.hint}>💡 Any 6 digits work in demo mode</Text>
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -121,5 +131,4 @@ const styles = StyleSheet.create({
   resendRow: { alignItems: 'center', marginTop: Spacing.md },
   resendText: { fontSize: FontSize.sm, color: Colors.primary, fontWeight: '600' },
   resendDisabled: { color: Colors.textMuted },
-  hint: { fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'center', marginTop: Spacing.md },
 });

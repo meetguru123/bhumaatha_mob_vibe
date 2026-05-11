@@ -1,12 +1,12 @@
-import './global.css';
 import './src/i18n';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StyleSheet } from 'react-native';
 import { RootNavigator } from './src/navigation/RootNavigator';
+import { useAuthStore } from './src/store/useAuthStore';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,6 +18,13 @@ const queryClient = new QueryClient({
 });
 
 function App() {
+  const initSupabaseAuth = useAuthStore(s => s.initSupabaseAuth);
+
+  useEffect(() => {
+    const unsubscribe = initSupabaseAuth();
+    return unsubscribe;
+  }, [initSupabaseAuth]);
+
   return (
     <GestureHandlerRootView style={styles.flex}>
       <SafeAreaProvider>

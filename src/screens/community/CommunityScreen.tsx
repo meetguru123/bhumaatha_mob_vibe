@@ -57,8 +57,8 @@ export const CommunityScreen: React.FC<Props> = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: Colors.background },
-  header: { paddingTop: 52, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.md },
-  title: { fontSize: FontSize.xxl, fontWeight: '900', color: Colors.textMain },
-  list: { padding: Spacing.md },
-  fab: { position: 'absolute', bottom: 24, right: 20, width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center', ...Shadow.md },
+  header: { paddingTop: 56, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm },
+  title: { fontSize: FontSize.xxl, fontWeight: '800', color: Colors.textMain, letterSpacing: -0.5 },
+  list: { padding: Spacing.lg, gap: 12, paddingBottom: 100 },
+  fab: { position: 'absolute', bottom: 28, right: 20, width: 54, height: 54, borderRadius: 27, backgroundColor: Colors.primaryBright, alignItems: 'center', justifyContent: 'center', ...Shadow.md },
 });

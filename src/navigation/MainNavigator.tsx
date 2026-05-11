@@ -78,26 +78,31 @@ export const MainNavigator = () => {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: Colors.primary,
-        tabBarInactiveTintColor: Colors.textMuted,
+        tabBarActiveTintColor: Colors.primaryBright,
+        tabBarInactiveTintColor: '#8E8E93',
         tabBarStyle: {
-          backgroundColor: '#fff',
-          borderTopWidth: 1,
-          borderTopColor: Colors.border,
-          paddingBottom: 6,
-          paddingTop: 4,
-          height: 62,
+          backgroundColor: '#1C1C1E',
+          borderTopWidth: 0,
+          paddingBottom: 8,
+          paddingTop: 8,
+          height: 68,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.15,
+          shadowRadius: 12,
+          elevation: 10,
         },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-        tabBarIcon: ({ color, size }) => {
-          const icons: Record<string, string> = {
-            Home: 'home',
-            Discover: 'compass',
-            Marketplace: 'storefront',
-            Community: 'account-group',
-            Profile: 'account-circle',
+        tabBarLabelStyle: { fontSize: 10, fontWeight: '600', marginTop: 2 },
+        tabBarIcon: ({ color, size, focused }) => {
+          const icons: Record<string, [string, string]> = {
+            Home: ['home', 'home-outline'],
+            Discover: ['compass', 'compass-outline'],
+            Marketplace: ['storefront', 'storefront-outline'],
+            Community: ['account-group', 'account-group-outline'],
+            Profile: ['account-circle', 'account-circle-outline'],
           };
-          return <Icon name={icons[route.name] || 'circle'} size={size} color={color} />;
+          const [active, inactive] = icons[route.name] ?? ['circle', 'circle-outline'];
+          return <Icon name={focused ? active : inactive} size={size} color={color} />;
         },
       })}>
       <Tab.Screen name="Home" component={HomeNavigator} options={{ tabBarLabel: t('tabs.home') }} />
