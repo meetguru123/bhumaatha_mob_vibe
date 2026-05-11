@@ -31,15 +31,14 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleSendOTP = async () => {
     if (phone.length < 10) return;
-    setLoading(true);
-    const { error } = await supabase.auth.signInWithOtp({
-      phone: `+91${phone}`,
-    });
-    setLoading(false);
-    if (error) {
-      Alert.alert('Error', error.message);
+    if (__DEV__) {
+      navigation.navigate('OTP', { phone });
       return;
     }
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithOtp({ phone: `+91${phone}` });
+    setLoading(false);
+    if (error) { Alert.alert('Error', error.message); return; }
     navigation.navigate('OTP', { phone });
   };
 

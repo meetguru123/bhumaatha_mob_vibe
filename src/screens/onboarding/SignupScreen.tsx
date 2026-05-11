@@ -37,16 +37,17 @@ export const SignupScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleSignup = async () => {
     if (!name || phone.length < 10) return;
+    if (__DEV__) {
+      navigation.navigate('OTP', { phone, name, role });
+      return;
+    }
     setLoading(true);
     const { error } = await supabase.auth.signInWithOtp({
       phone: `+91${phone}`,
       options: { data: { full_name: name, role } },
     });
     setLoading(false);
-    if (error) {
-      Alert.alert('Error', error.message);
-      return;
-    }
+    if (error) { Alert.alert('Error', error.message); return; }
     navigation.navigate('OTP', { phone, name, role });
   };
 

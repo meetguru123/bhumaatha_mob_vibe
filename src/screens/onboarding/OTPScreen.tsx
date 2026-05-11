@@ -70,7 +70,7 @@ export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const handleResend = async () => {
     setTimer(30);
-    await supabase.auth.signInWithOtp({ phone: `+91${phone}` });
+    if (!__DEV__) await supabase.auth.signInWithOtp({ phone: `+91${phone}` });
   };
 
   const otpDigits = otp.padEnd(6, ' ').split('');
