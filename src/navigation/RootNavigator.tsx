@@ -12,7 +12,15 @@ export const RootNavigator = () => {
   const isCompleted = usePreferencesStore(s => s.isCompleted);
   const isHydrated = useAppStore(s => s.isHydrated);
 
-  if (!isHydrated) {
+  // Fallback: if AsyncStorage is corrupt/slow, unblock after 3s
+  const [timedOut, setTimedOut] = React.useState(false);
+  React.useEffect(() => {
+    if (isHydrated) return;
+    const t = setTimeout(() => setTimedOut(true), 3000);
+    return () => clearTimeout(t);
+  }, [isHydrated]);
+
+  if (!isHydrated && !timedOut) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primary }}>
         <ActivityIndicator size="large" color="#fff" />
