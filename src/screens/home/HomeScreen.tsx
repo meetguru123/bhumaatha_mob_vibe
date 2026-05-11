@@ -93,9 +93,10 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
     setRefreshing(false);
   };
 
-  const navToDiscover = () => (navigation as any).navigate('Discover');
-  const navToMarketplace = () => (navigation as any).navigate('Marketplace');
-  const navToCommunity = () => (navigation as any).navigate('Community');
+  const tabNav = navigation.getParent<any>();
+  const navToDiscover = () => tabNav?.navigate('Discover');
+  const navToMarketplace = () => tabNav?.navigate('Marketplace');
+  const navToCommunity = () => tabNav?.navigate('Community');
 
   const firstName = user?.name?.split(' ')[0] || 'Friend';
   const displayCats = selectedCategories.length > 0
@@ -179,7 +180,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                 showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
                   <TouchableOpacity style={styles.eventCard} activeOpacity={0.9}
-                    onPress={() => (navigation as any).navigate('Discover', { screen: 'EventDetail', params: { eventId: item.id } })}>
+                    onPress={() => tabNav?.navigate('Discover', { screen: 'EventDetail', params: { eventId: item.id } })}>
                     <ImageBackground source={{ uri: item.image }}
                       style={styles.eventImage} imageStyle={{ borderRadius: Radius.md }}>
                       <View style={styles.eventDateBadge}>
@@ -215,7 +216,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                 showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
                   <TouchableOpacity style={styles.farmCard} activeOpacity={0.9}
-                    onPress={() => (navigation as any).navigate('Discover', { screen: 'FarmProfile', params: { farmId: item.id } })}>
+                    onPress={() => tabNav?.navigate('Discover', { screen: 'FarmProfile', params: { farmId: item.id } })}>
                     <ImageBackground source={{ uri: item.images[0] }}
                       style={styles.farmImage} imageStyle={{ borderRadius: Radius.md }}>
                       {item.verified && (
@@ -288,7 +289,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                 showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
                   <ProductCard product={item}
-                    onPress={() => (navigation as any).navigate('Marketplace', { screen: 'ProductDetail', params: { productId: item.id } })}
+                    onPress={() => tabNav?.navigate('Marketplace', { screen: 'ProductDetail', params: { productId: item.id } })}
                     compact />
                 )}
               />
@@ -306,7 +307,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             {!userId || postsLoading ? [1, 2].map(i => <SkeletonCard key={i} />) : (
               (posts?.slice(0, 3) ?? []).map(post => (
                 <PostCard key={post.id} post={post}
-                  onPress={() => (navigation as any).navigate('Community', { screen: 'PostDetail', params: { postId: post.id } })} />
+                  onPress={() => tabNav?.navigate('Community', { screen: 'PostDetail', params: { postId: post.id } })} />
               ))
             )}
           </View>
