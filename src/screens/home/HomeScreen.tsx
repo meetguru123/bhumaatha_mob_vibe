@@ -19,6 +19,7 @@ import { fetchEvents } from '../../services/api/events';
 import { fetchFarms } from '../../services/api/farms';
 import { fetchProducts } from '../../services/api/marketplace';
 import { fetchPosts } from '../../services/api/community';
+import { fetchForestSpaces } from '../../services/api/forestSpaces';
 import { PostCard } from '../../components/community/PostCard';
 import { ProductCard } from '../../components/marketplace/ProductCard';
 
@@ -28,23 +29,16 @@ type Props = CompositeScreenProps<
 >;
 
 const CATEGORY_EMOJIS: Record<string, string> = {
-  PERMACULTURE: '🌿',
-  FOREST_FARMING: '🌳',
-  DESI_COW_REARING: '🐄',
-  SEED_SAVING: '🌱',
-  PALEKAR_NF: '🌾',
-  REGENERATIVE: '♻️',
-  NATURE_EXPLORATION: '📸',
-  WORKSHOPS_EVENTS: '🗓️',
-  MARKETPLACE_BUYING: '🛒',
-  MARKETPLACE_SELLING: '🏪',
-  VOLUNTEERING: '🤝',
+  PERMACULTURE: '🌿', FOREST_FARMING: '🌳', DESI_COW_REARING: '🐄',
+  SEED_SAVING: '🌱', PALEKAR_NF: '🌾', REGENERATIVE: '♻️',
+  NATURE_EXPLORATION: '📸', WORKSHOPS_EVENTS: '🗓️',
+  MARKETPLACE_BUYING: '🛒', MARKETPLACE_SELLING: '🏪', VOLUNTEERING: '🤝',
 };
 
 function getGreeting() {
   const h = new Date().getHours();
-  if (h < 12) { return 'Good morning'; }
-  if (h < 17) { return 'Good afternoon'; }
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
   return 'Good evening';
 }
 
@@ -53,26 +47,39 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const user = useAuthStore(s => s.user);
   const { selectedCategories } = usePreferencesStore();
   const queryClient = useQueryClient();
+  const userId = user?.id;
 
   const showEvents = selectedCategories.includes('WORKSHOPS_EVENTS') || selectedCategories.length === 0;
   const showFarms = selectedCategories.some(c => FARMING_CATEGORIES.includes(c)) || selectedCategories.length === 0;
   const showProducts = selectedCategories.includes('MARKETPLACE_BUYING') || selectedCategories.length === 0;
+  const showForest = selectedCategories.includes('FOREST_FARMING') || selectedCategories.includes('NATURE_EXPLORATION') || selectedCategories.length === 0;
+
+  const queryOpts = { enabled: !!userId };
 
   const { data: events, isLoading: eventsLoading } = useQuery({
-    queryKey: ['events', selectedCategories],
+    queryKey: ['events', selectedCategories, userId],
     queryFn: () => fetchEvents(selectedCategories),
+    ...queryOpts,
   });
   const { data: farms, isLoading: farmsLoading } = useQuery({
-    queryKey: ['farms', selectedCategories],
+    queryKey: ['farms', selectedCategories, userId],
     queryFn: () => fetchFarms(selectedCategories),
+    ...queryOpts,
   });
   const { data: products, isLoading: productsLoading } = useQuery({
-    queryKey: ['products', selectedCategories],
+    queryKey: ['products', selectedCategories, userId],
     queryFn: () => fetchProducts(selectedCategories),
+    ...queryOpts,
   });
   const { data: posts, isLoading: postsLoading } = useQuery({
-    queryKey: ['posts', selectedCategories],
+    queryKey: ['posts', selectedCategories, userId],
     queryFn: () => fetchPosts(selectedCategories),
+    ...queryOpts,
+  });
+  const { data: forestSpaces, isLoading: forestLoading } = useQuery({
+    queryKey: ['forest_spaces', userId],
+    queryFn: fetchForestSpaces,
+    ...queryOpts,
   });
 
   const [refreshing, setRefreshing] = React.useState(false);
@@ -82,6 +89,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
     await queryClient.invalidateQueries({ queryKey: ['farms'] });
     await queryClient.invalidateQueries({ queryKey: ['products'] });
     await queryClient.invalidateQueries({ queryKey: ['posts'] });
+    await queryClient.invalidateQueries({ queryKey: ['forest_spaces'] });
     setRefreshing(false);
   };
 
@@ -114,10 +122,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         </View>
 
         {/* Search Bar */}
-        <TouchableOpacity
-          style={styles.searchBar}
-          onPress={navToDiscover}
-          activeOpacity={0.8}>
+        <TouchableOpacity style={styles.searchBar} onPress={navToDiscover} activeOpacity={0.8}>
           <Icon name="magnify" size={20} color={Colors.textMuted} />
           <Text style={styles.searchPlaceholder}>Search farms, seeds, events...</Text>
         </TouchableOpacity>
@@ -143,9 +148,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Your Interests</Text>
-            <TouchableOpacity onPress={navToDiscover}>
-              <Text style={styles.seeAll}>See all →</Text>
-            </TouchableOpacity>
+            <TouchableOpacity onPress={navToDiscover}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
             {displayCats.map(cat => (
@@ -164,31 +167,21 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>{t('home.upcomingEvents')}</Text>
-              <TouchableOpacity onPress={navToDiscover}>
-                <Text style={styles.seeAll}>See all →</Text>
-              </TouchableOpacity>
+              <TouchableOpacity onPress={navToDiscover}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
             </View>
             {eventsLoading ? (
-              <FlatList horizontal data={[1, 2]} keyExtractor={String}
-                showsHorizontalScrollIndicator={false}
+              <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 240, marginRight: 12 }}><SkeletonCard /></View>} />
             ) : (
               <FlatList
-                horizontal
-                data={events?.slice(0, 5)}
-                keyExtractor={i => i.id}
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.hList}
+                horizontal data={events?.slice(0, 5)} keyExtractor={i => i.id}
+                showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
-                  <TouchableOpacity
-                    style={styles.eventCard}
-                    activeOpacity={0.9}
-                    onPress={() => (navigation as any).navigate('Discover')}>
-                    <ImageBackground
-                      source={{ uri: item.image }}
-                      style={styles.eventImage}
-                      imageStyle={{ borderRadius: Radius.md }}>
+                  <TouchableOpacity style={styles.eventCard} activeOpacity={0.9}
+                    onPress={() => (navigation as any).navigate('Discover', { screen: 'EventDetail', params: { eventId: item.id } })}>
+                    <ImageBackground source={{ uri: item.image }}
+                      style={styles.eventImage} imageStyle={{ borderRadius: Radius.md }}>
                       <View style={styles.eventDateBadge}>
                         <Text style={styles.eventDateText}>{item.date}</Text>
                       </View>
@@ -210,48 +203,67 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>{t('home.nearbyFarms')}</Text>
-              <TouchableOpacity onPress={navToDiscover}>
-                <Text style={styles.seeAll}>See all →</Text>
-              </TouchableOpacity>
+              <TouchableOpacity onPress={navToDiscover}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
             </View>
             {farmsLoading ? (
-              <FlatList horizontal data={[1, 2]} keyExtractor={String}
-                showsHorizontalScrollIndicator={false}
+              <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 180, marginRight: 12 }}><SkeletonCard /></View>} />
             ) : (
               <FlatList
-                horizontal
-                data={farms?.slice(0, 5)}
-                keyExtractor={f => f.id}
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.hList}
+                horizontal data={farms?.slice(0, 5)} keyExtractor={f => f.id}
+                showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
-                  <TouchableOpacity
-                    style={styles.farmCard}
-                    activeOpacity={0.9}
+                  <TouchableOpacity style={styles.farmCard} activeOpacity={0.9}
                     onPress={() => (navigation as any).navigate('Discover', { screen: 'FarmProfile', params: { farmId: item.id } })}>
-                    <ImageBackground
-                      source={{ uri: item.images[0] }}
-                      style={styles.farmImage}
-                      imageStyle={{ borderRadius: Radius.md }}>
+                    <ImageBackground source={{ uri: item.images[0] }}
+                      style={styles.farmImage} imageStyle={{ borderRadius: Radius.md }}>
                       {item.verified && (
                         <View style={styles.verifiedBadge}>
                           <Icon name="check-circle" size={12} color={Colors.primaryBright} />
                           <Text style={styles.verifiedText}>Verified</Text>
                         </View>
                       )}
-                      {item.distance && (
-                        <View style={styles.distanceBadge}>
-                          <Text style={styles.distanceText}>{item.distance}</Text>
-                        </View>
-                      )}
                     </ImageBackground>
                     <Text style={styles.farmName} numberOfLines={1}>{item.name}</Text>
+                    <Text style={styles.farmOwner} numberOfLines={1}>{item.owner}</Text>
                     <View style={styles.eventLocRow}>
                       <Icon name="map-marker-outline" size={12} color={Colors.textMuted} />
                       <Text style={styles.eventLoc} numberOfLines={1}>{item.location}</Text>
                     </View>
+                  </TouchableOpacity>
+                )}
+              />
+            )}
+          </View>
+        )}
+
+        {/* Forest Spaces */}
+        {showForest && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>🌳 Forest Spaces</Text>
+              <TouchableOpacity onPress={navToDiscover}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
+            </View>
+            {forestLoading ? (
+              <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.hList}
+                renderItem={() => <View style={{ width: 200, marginRight: 12 }}><SkeletonCard /></View>} />
+            ) : (
+              <FlatList
+                horizontal data={forestSpaces?.slice(0, 5)} keyExtractor={f => f.id}
+                showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
+                renderItem={({ item }) => (
+                  <TouchableOpacity style={styles.forestCard} activeOpacity={0.9}>
+                    <ImageBackground
+                      source={item.images[0] ? { uri: item.images[0] } : { uri: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=600' }}
+                      style={styles.forestImage} imageStyle={{ borderRadius: Radius.md }}>
+                      <View style={styles.forestAreaBadge}>
+                        <Text style={styles.forestAreaText}>{item.areaInAcres} acres</Text>
+                      </View>
+                    </ImageBackground>
+                    <Text style={styles.forestName} numberOfLines={1}>{item.name}</Text>
+                    <Text style={styles.forestDesc} numberOfLines={2}>{item.description}</Text>
                   </TouchableOpacity>
                 )}
               />
@@ -264,28 +276,20 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>{t('home.featuredProducts')}</Text>
-              <TouchableOpacity onPress={navToMarketplace}>
-                <Text style={styles.seeAll}>See all →</Text>
-              </TouchableOpacity>
+              <TouchableOpacity onPress={navToMarketplace}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
             </View>
             {productsLoading ? (
-              <FlatList horizontal data={[1, 2, 3]} keyExtractor={String}
-                showsHorizontalScrollIndicator={false}
+              <FlatList horizontal data={[1, 2, 3]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 160, marginRight: 12 }}><SkeletonCard /></View>} />
             ) : (
               <FlatList
-                horizontal
-                data={products?.slice(0, 6)}
-                keyExtractor={p => p.id}
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.hList}
+                horizontal data={products?.slice(0, 6)} keyExtractor={p => p.id}
+                showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
-                  <ProductCard
-                    product={item}
+                  <ProductCard product={item}
                     onPress={() => (navigation as any).navigate('Marketplace', { screen: 'ProductDetail', params: { productId: item.id } })}
-                    compact
-                  />
+                    compact />
                 )}
               />
             )}
@@ -296,20 +300,13 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{t('home.communityPosts')}</Text>
-            <TouchableOpacity onPress={navToCommunity}>
-              <Text style={styles.seeAll}>See all →</Text>
-            </TouchableOpacity>
+            <TouchableOpacity onPress={navToCommunity}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
           </View>
           <View style={styles.postsList}>
-            {postsLoading ? (
-              [1, 2].map(i => <SkeletonCard key={i} />)
-            ) : (
+            {postsLoading ? [1, 2].map(i => <SkeletonCard key={i} />) : (
               posts?.slice(0, 3).map(post => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  onPress={() => (navigation as any).navigate('Community', { screen: 'PostDetail', params: { postId: post.id } })}
-                />
+                <PostCard key={post.id} post={post}
+                  onPress={() => (navigation as any).navigate('Community', { screen: 'PostDetail', params: { postId: post.id } })} />
               ))
             )}
           </View>
@@ -323,15 +320,12 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: Colors.background },
-
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, paddingTop: 56, paddingBottom: Spacing.sm },
   greetingSmall: { fontSize: FontSize.md, color: Colors.textMuted, fontWeight: '400' },
   greetingName: { fontSize: FontSize.xxl, fontWeight: '800', color: Colors.textMain, letterSpacing: -0.5 },
   notifBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center', ...Shadow.sm },
-
   searchBar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: Spacing.lg, marginVertical: Spacing.sm, backgroundColor: Colors.surface, borderRadius: Radius.full, paddingHorizontal: Spacing.md, paddingVertical: 12, ...Shadow.sm },
   searchPlaceholder: { fontSize: FontSize.md, color: Colors.textMuted, flex: 1 },
-
   heroBannerWrap: { marginHorizontal: Spacing.lg, marginVertical: Spacing.sm },
   heroBanner: { height: 180, justifyContent: 'flex-end' },
   heroBannerOverlay: { padding: Spacing.md, backgroundColor: 'rgba(0,0,0,0.35)', borderRadius: Radius.lg },
@@ -340,20 +334,16 @@ const styles = StyleSheet.create({
   heroSub: { fontSize: FontSize.sm, color: 'rgba(255,255,255,0.8)', marginBottom: 12 },
   heroBtn: { alignSelf: 'flex-start', backgroundColor: Colors.primaryBright, borderRadius: Radius.full, paddingHorizontal: 16, paddingVertical: 8 },
   heroBtnText: { fontSize: FontSize.sm, color: '#fff', fontWeight: '700' },
-
   section: { marginTop: Spacing.lg },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, marginBottom: Spacing.sm },
   sectionTitle: { fontSize: FontSize.lg, fontWeight: '700', color: Colors.textMain, letterSpacing: -0.3 },
   seeAll: { fontSize: FontSize.sm, color: Colors.primary, fontWeight: '600' },
-
   catRow: { paddingHorizontal: Spacing.lg, gap: 16 },
   catBubble: { alignItems: 'center', gap: 6 },
   catCircle: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
   catEmoji: { fontSize: 26 },
   catLabel: { fontSize: FontSize.xs, color: Colors.textSecondary, fontWeight: '600', textAlign: 'center' },
-
   hList: { paddingHorizontal: Spacing.lg, gap: 12 },
-
   eventCard: { width: 220, backgroundColor: Colors.surface, borderRadius: Radius.md, overflow: 'hidden', ...Shadow.sm },
   eventImage: { width: '100%', height: 130, justifyContent: 'flex-start', padding: 8 },
   eventDateBadge: { alignSelf: 'flex-start', backgroundColor: Colors.surface, borderRadius: Radius.xs, paddingHorizontal: 8, paddingVertical: 3 },
@@ -361,14 +351,17 @@ const styles = StyleSheet.create({
   eventTitle: { fontSize: FontSize.md, fontWeight: '700', color: Colors.textMain, paddingHorizontal: 10, paddingTop: 8 },
   eventLocRow: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 10, paddingBottom: 10, marginTop: 2 },
   eventLoc: { fontSize: FontSize.xs, color: Colors.textMuted, flex: 1 },
-
   farmCard: { width: 160, backgroundColor: Colors.surface, borderRadius: Radius.md, overflow: 'hidden', ...Shadow.sm },
-  farmImage: { width: '100%', height: 120, justifyContent: 'space-between', flexDirection: 'row', padding: 8 },
+  farmImage: { width: '100%', height: 110, justifyContent: 'flex-start', padding: 8 },
   verifiedBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: Colors.surface, borderRadius: Radius.full, paddingHorizontal: 6, paddingVertical: 3, alignSelf: 'flex-start' },
   verifiedText: { fontSize: 10, color: Colors.primary, fontWeight: '700' },
-  distanceBadge: { backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: Radius.full, paddingHorizontal: 6, paddingVertical: 3, alignSelf: 'flex-start' },
-  distanceText: { fontSize: 10, color: '#fff', fontWeight: '600' },
   farmName: { fontSize: FontSize.sm, fontWeight: '700', color: Colors.textMain, paddingHorizontal: 10, paddingTop: 8 },
-
+  farmOwner: { fontSize: FontSize.xs, color: Colors.textMuted, paddingHorizontal: 10, marginTop: 1 },
+  forestCard: { width: 200, backgroundColor: Colors.surface, borderRadius: Radius.md, overflow: 'hidden', ...Shadow.sm },
+  forestImage: { width: '100%', height: 120, justifyContent: 'flex-end', padding: 8 },
+  forestAreaBadge: { alignSelf: 'flex-start', backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: Radius.full, paddingHorizontal: 8, paddingVertical: 3 },
+  forestAreaText: { fontSize: 10, color: '#fff', fontWeight: '700' },
+  forestName: { fontSize: FontSize.sm, fontWeight: '700', color: Colors.textMain, paddingHorizontal: 10, paddingTop: 8 },
+  forestDesc: { fontSize: FontSize.xs, color: Colors.textMuted, paddingHorizontal: 10, paddingBottom: 10, marginTop: 2, lineHeight: 16 },
   postsList: { paddingHorizontal: Spacing.lg, gap: 12 },
 });
