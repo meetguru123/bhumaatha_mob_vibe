@@ -22,7 +22,7 @@ type Props = NativeStackScreenProps<OnboardingStackParams, 'OTP'>;
 
 export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
-  const { phone } = route.params;
+  const { phone, name, role } = route.params;
   const [otp, setOtp] = useState('');
   const [timer, setTimer] = useState(30);
   const [loading, setLoading] = useState(false);
@@ -38,6 +38,20 @@ export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
   const handleVerify = async () => {
     if (otp.length !== 6) return;
     setLoading(true);
+
+    // Dev bypass: 000000 signs into a real Supabase dev account → real session → real data
+    if (__DEV__ && otp === '000000') {
+      const { error: devError } = await supabase.auth.signInWithPassword({
+        email: 'dev@bhumaatha.com',
+        password: 'BhumathaDev2025!',
+      });
+      setLoading(false);
+      if (devError) { Alert.alert('Dev login failed', devError.message); return; }
+      // onAuthStateChange handles setting the store
+      if (!isCompleted) navigation.replace('Preferences', {});
+      return;
+    }
+
     const { error } = await supabase.auth.verifyOtp({
       phone: `+91${phone}`,
       token: otp,
@@ -49,7 +63,6 @@ export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
       return;
     }
     // onAuthStateChange in useAuthStore picks up the session and sets isLoggedIn.
-    // Just handle preferences navigation here.
     if (!isCompleted) {
       navigation.replace('Preferences', {});
     }
@@ -109,6 +122,10 @@ export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
               {timer > 0 ? t('auth.resendIn', { seconds: timer }) : t('auth.resendOTP')}
             </Text>
           </TouchableOpacity>
+
+          {__DEV__ && (
+            <Text style={styles.devHint}>🛠 Dev: use 000000 to bypass OTP</Text>
+          )}
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -131,4 +148,5 @@ const styles = StyleSheet.create({
   resendRow: { alignItems: 'center', marginTop: Spacing.md },
   resendText: { fontSize: FontSize.sm, color: Colors.primary, fontWeight: '600' },
   resendDisabled: { color: Colors.textMuted },
+  devHint: { fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'center', marginTop: Spacing.md },
 });
