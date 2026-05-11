@@ -9,10 +9,12 @@ import { Colors } from '../constants/theme';
 
 export const RootNavigator = () => {
   const isLoggedIn = useAuthStore(s => s.isLoggedIn);
+  const isAuthReady = useAuthStore(s => s.isAuthReady);
   const isCompleted = usePreferencesStore(s => s.isCompleted);
   const isHydrated = useAppStore(s => s.isHydrated);
 
-  if (!isHydrated) {
+  // Wait for Zustand hydration AND Supabase to confirm session state
+  if (!isHydrated || !isAuthReady) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primary }}>
         <ActivityIndicator size="large" color="#fff" />

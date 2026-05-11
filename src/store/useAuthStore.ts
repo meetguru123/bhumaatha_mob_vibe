@@ -8,6 +8,7 @@ interface AuthState {
   user: User | null;
   token: string | null;
   isLoggedIn: boolean;
+  isAuthReady: boolean; // true after Supabase confirms session on startup
   login: (user: User, token: string) => void;
   logout: () => void;
   updateUser: (partial: Partial<User>) => void;
@@ -20,6 +21,7 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       token: null,
       isLoggedIn: false,
+      isAuthReady: false,
 
       login: (user, token) => set({ user, token, isLoggedIn: true }),
 
@@ -52,9 +54,10 @@ export const useAuthStore = create<AuthState>()(
               location: profile?.location ?? undefined,
               bio: profile?.bio ?? undefined,
             };
-            set({ user, token: session.access_token, isLoggedIn: true });
-          } else if (event === 'SIGNED_OUT') {
-            set({ user: null, token: null, isLoggedIn: false });
+            set({ user, token: session.access_token, isLoggedIn: true, isAuthReady: true });
+          } else {
+            // covers INITIAL_SESSION with null, SIGNED_OUT, USER_DELETED, etc.
+            set({ user: null, token: null, isLoggedIn: false, isAuthReady: true });
           }
         });
         return () => subscription.unsubscribe();
@@ -63,6 +66,12 @@ export const useAuthStore = create<AuthState>()(
     {
       name: 'bhumata-auth',
       storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) => ({
+        user: state.user,
+        token: state.token,
+        isLoggedIn: state.isLoggedIn,
+        // isAuthReady intentionally excluded — must re-confirm every launch
+      }),
     },
   ),
 );

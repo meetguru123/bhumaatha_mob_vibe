@@ -169,13 +169,13 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.sectionTitle}>{t('home.upcomingEvents')}</Text>
               <TouchableOpacity onPress={navToDiscover}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
             </View>
-            {eventsLoading ? (
+            {!userId || eventsLoading ? (
               <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 240, marginRight: 12 }}><SkeletonCard /></View>} />
             ) : (
               <FlatList
-                horizontal data={events?.slice(0, 5)} keyExtractor={i => i.id}
+                horizontal data={events?.slice(0, 5) ?? []} keyExtractor={i => i.id}
                 showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
                   <TouchableOpacity style={styles.eventCard} activeOpacity={0.9}
@@ -205,13 +205,13 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.sectionTitle}>{t('home.nearbyFarms')}</Text>
               <TouchableOpacity onPress={navToDiscover}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
             </View>
-            {farmsLoading ? (
+            {!userId || farmsLoading ? (
               <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 180, marginRight: 12 }}><SkeletonCard /></View>} />
             ) : (
               <FlatList
-                horizontal data={farms?.slice(0, 5)} keyExtractor={f => f.id}
+                horizontal data={farms?.slice(0, 5) ?? []} keyExtractor={f => f.id}
                 showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
                   <TouchableOpacity style={styles.farmCard} activeOpacity={0.9}
@@ -245,13 +245,13 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.sectionTitle}>🌳 Forest Spaces</Text>
               <TouchableOpacity onPress={navToDiscover}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
             </View>
-            {forestLoading ? (
+            {!userId || forestLoading ? (
               <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 200, marginRight: 12 }}><SkeletonCard /></View>} />
             ) : (
               <FlatList
-                horizontal data={forestSpaces?.slice(0, 5)} keyExtractor={f => f.id}
+                horizontal data={forestSpaces?.slice(0, 5) ?? []} keyExtractor={f => f.id}
                 showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
                   <TouchableOpacity style={styles.forestCard} activeOpacity={0.9}>
@@ -278,13 +278,13 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.sectionTitle}>{t('home.featuredProducts')}</Text>
               <TouchableOpacity onPress={navToMarketplace}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
             </View>
-            {productsLoading ? (
+            {!userId || productsLoading ? (
               <FlatList horizontal data={[1, 2, 3]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 160, marginRight: 12 }}><SkeletonCard /></View>} />
             ) : (
               <FlatList
-                horizontal data={products?.slice(0, 6)} keyExtractor={p => p.id}
+                horizontal data={products?.slice(0, 6) ?? []} keyExtractor={p => p.id}
                 showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
                   <ProductCard product={item}
@@ -303,8 +303,8 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             <TouchableOpacity onPress={navToCommunity}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
           </View>
           <View style={styles.postsList}>
-            {postsLoading ? [1, 2].map(i => <SkeletonCard key={i} />) : (
-              posts?.slice(0, 3).map(post => (
+            {!userId || postsLoading ? [1, 2].map(i => <SkeletonCard key={i} />) : (
+              (posts?.slice(0, 3) ?? []).map(post => (
                 <PostCard key={post.id} post={post}
                   onPress={() => (navigation as any).navigate('Community', { screen: 'PostDetail', params: { postId: post.id } })} />
               ))
