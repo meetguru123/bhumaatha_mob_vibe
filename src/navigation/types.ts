@@ -14,7 +14,7 @@ export type HomeTabParams = {
 };
 
 export type DiscoverTabParams = {
-  DiscoverScreen: undefined;
+  DiscoverScreen: { initialTab?: 'farms' | 'events' | 'seeds' } | undefined;
   FarmProfile: { farmId: string };
   EventDetail: { eventId: string };
   SeedDetail: { seedId: string };

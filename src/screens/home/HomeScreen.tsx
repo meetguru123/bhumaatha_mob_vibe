@@ -94,7 +94,10 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   const tabNav = navigation.getParent<any>();
-  const navToDiscover = () => tabNav?.navigate('Discover');
+  const navToFarms = () => tabNav?.navigate('Discover', { screen: 'DiscoverScreen', params: { initialTab: 'farms' } });
+  const navToEvents = () => tabNav?.navigate('Discover', { screen: 'DiscoverScreen', params: { initialTab: 'events' } });
+  const navToSeeds = () => tabNav?.navigate('Discover', { screen: 'DiscoverScreen', params: { initialTab: 'seeds' } });
+  const navToDiscover = () => tabNav?.navigate('Discover', { screen: 'DiscoverScreen', params: { initialTab: 'farms' } });
   const navToMarketplace = () => tabNav?.navigate('Marketplace');
   const navToCommunity = () => tabNav?.navigate('Community');
 
@@ -168,7 +171,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>{t('home.upcomingEvents')}</Text>
-              <TouchableOpacity onPress={navToDiscover}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
+              <TouchableOpacity onPress={navToEvents}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
             </View>
             {!userId || eventsLoading ? (
               <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
@@ -204,7 +207,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>{t('home.nearbyFarms')}</Text>
-              <TouchableOpacity onPress={navToDiscover}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
+              <TouchableOpacity onPress={navToFarms}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
             </View>
             {!userId || farmsLoading ? (
               <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
