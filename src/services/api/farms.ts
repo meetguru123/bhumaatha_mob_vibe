@@ -16,7 +16,7 @@ function mapRow(row: any): Farm {
   return {
     id: row.id,
     name: row.name ?? '',
-    owner: row.profiles?.full_name ?? 'Unknown',
+    owner: row.owner_id ?? '',
     location: row.location ?? '',
     lat: row.location_lat ?? 0,
     lng: row.location_lng ?? 0,
@@ -30,14 +30,13 @@ function mapRow(row: any): Farm {
 export const fetchFarms = async (categories?: CategoryKey[]): Promise<Farm[]> => {
   const { data, error } = await supabase
     .from('farms')
-    .select('*, profiles(full_name)')
+    .select('*')
     .eq('is_active', true)
     .order('created_at', { ascending: false });
 
   if (error) throw new Error(error.message);
 
   const farms = (data ?? []).map(mapRow);
-
   if (!categories || categories.length === 0) return farms;
   return farms.filter(f => f.methods.some(m => categories.includes(m)));
 };
@@ -45,7 +44,7 @@ export const fetchFarms = async (categories?: CategoryKey[]): Promise<Farm[]> =>
 export const fetchFarmById = async (id: string): Promise<Farm | undefined> => {
   const { data, error } = await supabase
     .from('farms')
-    .select('*, profiles(full_name)')
+    .select('*')
     .eq('id', id)
     .single();
 
