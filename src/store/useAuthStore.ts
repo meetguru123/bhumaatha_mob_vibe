@@ -43,13 +43,12 @@ export const useAuthStore = create<AuthState>()(
               .single();
 
             const rawPhone = profile?.phone ?? session.user.phone ?? '';
-            const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ')
-              || (session.user.user_metadata?.full_name as string | undefined)
-              || '';
+            const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ');
             const user: User = {
               id: session.user.id,
-              name: fullName || session.user.phone || 'User',
+              name: fullName || session.user.email || session.user.phone || 'User',
               phone: rawPhone.replace(/^\+91/, ''),
+              email: session.user.email,
               role: 'consumer' as UserRole,
               avatar: profile?.avatar_url ?? undefined,
               verificationBadge: profile?.is_verified ?? false,

@@ -20,26 +20,54 @@ import { LANGUAGES } from '../../constants/languages';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { Language } from '../../types';
 import { supabase } from '../../lib/supabase';
+import { useAuthStore } from '../../store/useAuthStore';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'Login'>;
 
+const ADMIN_EMAIL = 'admin@bhumata.in';
+const ADMIN_PASSWORD = 'Admin@123';
+
 export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
-  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState(ADMIN_EMAIL);
+  const [password, setPassword] = useState(ADMIN_PASSWORD);
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const { language, setLanguage } = usePreferencesStore();
+  const login = useAuthStore(s => s.login);
 
-  const handleSendOTP = async () => {
-    if (phone.length < 10) return;
-    if (__DEV__) {
-      navigation.navigate('OTP', { phone });
+  const handleLogin = async () => {
+    if (!email.trim() || !password) return;
+    setLoading(true);
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    setLoading(false);
+    if (error) {
+      Alert.alert('Login Failed', error.message);
       return;
     }
-    setLoading(true);
-    const { error } = await supabase.auth.signInWithOtp({ phone: `+91${phone}` });
-    setLoading(false);
-    if (error) { Alert.alert('Error', error.message); return; }
-    navigation.navigate('OTP', { phone });
+    if (data.session) {
+      const { data: profile } = await supabase
+        .from('users')
+        .select('first_name, last_name, phone, avatar_url, is_verified')
+        .eq('id', data.session.user.id)
+        .single();
+      const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ');
+      login(
+        {
+          id: data.session.user.id,
+          name: fullName || data.session.user.email || 'Admin',
+          phone: profile?.phone ?? '',
+          email: data.session.user.email,
+          role: 'consumer',
+          avatar: profile?.avatar_url ?? undefined,
+          verificationBadge: profile?.is_verified ?? false,
+        },
+        data.session.access_token,
+      );
+    }
   };
 
   return (
@@ -69,26 +97,39 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{t('auth.login')}</Text>
 
-          <Text style={styles.label}>{t('auth.phone')}</Text>
-          <View style={styles.inputRow}>
-            <Text style={styles.countryCode}>🇮🇳 +91</Text>
+          <Text style={styles.label}>Email</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Enter email"
+            placeholderTextColor={Colors.textMuted}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={email}
+            onChangeText={setEmail}
+          />
+
+          <Text style={[styles.label, { marginTop: Spacing.md }]}>Password</Text>
+          <View style={styles.passwordRow}>
             <TextInput
-              style={styles.input}
-              placeholder={t('auth.phonePlaceholder')}
+              style={styles.passwordInput}
+              placeholder="Enter password"
               placeholderTextColor={Colors.textMuted}
-              keyboardType="phone-pad"
-              maxLength={10}
-              value={phone}
-              onChangeText={setPhone}
+              secureTextEntry={!showPassword}
+              value={password}
+              onChangeText={setPassword}
             />
+            <TouchableOpacity onPress={() => setShowPassword(v => !v)} style={styles.eyeBtn}>
+              <Text style={styles.eyeText}>{showPassword ? '🙈' : '👁️'}</Text>
+            </TouchableOpacity>
           </View>
 
           <Button
-            title={t('auth.sendOTP')}
-            onPress={handleSendOTP}
+            title="Login"
+            onPress={handleLogin}
             loading={loading}
             fullWidth
-            disabled={phone.length < 10}
+            disabled={!email.trim() || !password}
             style={{ marginTop: Spacing.lg }}
           />
 
@@ -117,9 +158,27 @@ const styles = StyleSheet.create({
   card: { backgroundColor: Colors.surface, borderRadius: Radius.lg, padding: Spacing.lg, ...Shadow.md },
   cardTitle: { fontSize: FontSize.xl, fontWeight: '800', color: Colors.textMain, marginBottom: Spacing.lg },
   label: { fontSize: FontSize.sm, fontWeight: '600', color: Colors.textMain, marginBottom: 6 },
-  inputRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: Colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 52 },
-  countryCode: { fontSize: FontSize.md, marginRight: 8, color: Colors.textMain },
-  input: { flex: 1, fontSize: FontSize.lg, color: Colors.textMain },
+  input: {
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    borderRadius: Radius.md,
+    paddingHorizontal: Spacing.md,
+    height: 52,
+    fontSize: FontSize.md,
+    color: Colors.textMain,
+  },
+  passwordRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    borderRadius: Radius.md,
+    paddingHorizontal: Spacing.md,
+    height: 52,
+  },
+  passwordInput: { flex: 1, fontSize: FontSize.md, color: Colors.textMain },
+  eyeBtn: { padding: 4 },
+  eyeText: { fontSize: 18 },
   signupRow: { flexDirection: 'row', justifyContent: 'center', marginTop: Spacing.lg },
   signupText: { fontSize: FontSize.sm, color: Colors.textMuted },
   signupLink: { fontSize: FontSize.sm, color: Colors.primary, fontWeight: '700' },
