@@ -17,9 +17,11 @@ async function fetchOwnerNames(ownerIds: string[]): Promise<Record<string, strin
 }
 
 function inferMethods(row: any): CategoryKey[] {
-  const methods: CategoryKey[] = ['PALEKAR_NF'];
+  const methods: CategoryKey[] = [];
+  if (row.is_natural_farming !== false) methods.push('PALEKAR_NF');
   if (row.is_cattle) methods.push('DESI_COW_REARING');
   if (row.is_stay) methods.push('NATURE_EXPLORATION');
+  if (!methods.length) methods.push('PALEKAR_NF');
   return methods;
 }
 
@@ -38,7 +40,7 @@ function mapRow(row: any, ownerMap: Record<string, string> = {}): Farm {
   };
 }
 
-const FARM_SELECT = 'id, name, address, lat, long, photos, description, verification_status, owner1, is_cattle, is_stay, is_active';
+const FARM_SELECT = 'id, name, address, lat, long, photos, description, verification_status, owner1, is_cattle, is_stay, is_natural_farming, is_active';
 const FARM_DETAIL_SELECT = `${FARM_SELECT}, owner2, area_in_acres, phone1, phone2, founder_date`;
 
 export const fetchFarms = async (categories?: CategoryKey[]): Promise<Farm[]> => {

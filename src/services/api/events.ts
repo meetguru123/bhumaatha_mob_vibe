@@ -29,18 +29,15 @@ export const fetchEvents = async (categories?: CategoryKey[]): Promise<Event[]> 
   }
   const { data, error } = await supabase
     .from('events')
-    .select('id, name, start_date, address, host_name, host_id, category_id, description, photos, is_verified')
+    .select('id, name, start_date, address, host_name, host_id, description, photos, is_verified, event_category(name)')
     .eq('is_verified', true)
+    .gte('start_date', new Date().toISOString())
     .order('start_date', { ascending: true });
 
   if (error) throw new Error(error.message);
 
-  const { data: cats } = await supabase.from('event_category').select('id, name');
-  const catMap: Record<string, string> = {};
-  (cats ?? []).forEach(c => { catMap[c.id] = c.name; });
-
   const events: Event[] = (data ?? []).map(row => {
-    const catName = catMap[row.category_id] ?? '';
+    const catName = (row.event_category as any)?.name ?? '';
     const category: CategoryKey = CATEGORY_MAP[catName] ?? 'WORKSHOPS_EVENTS';
     return {
       id: row.id,
@@ -63,16 +60,13 @@ export const fetchEventById = async (id: string): Promise<Event | undefined> => 
   if (__DEV__) return mockEvents.find(e => e.id === id);
   const { data, error } = await supabase
     .from('events')
-    .select('id, name, start_date, end_date, address, host_name, category_id, description, photos, capacity, is_parking, is_pet_friendly')
+    .select('id, name, start_date, end_date, address, host_name, description, photos, capacity, is_parking, is_pet_friendly, event_category(name)')
     .eq('id', id)
     .single();
 
   if (error) return undefined;
 
-  const { data: cats } = await supabase.from('event_category').select('id, name');
-  const catMap: Record<string, string> = {};
-  (cats ?? []).forEach(c => { catMap[c.id] = c.name; });
-  const catName = catMap[data.category_id] ?? '';
+  const catName = (data.event_category as any)?.name ?? '';
 
   return {
     id: data.id,
