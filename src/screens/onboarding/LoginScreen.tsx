@@ -20,12 +20,11 @@ import { LANGUAGES } from '../../constants/languages';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { Language } from '../../types';
 import { supabase } from '../../lib/supabase';
-import { useAuthStore } from '../../store/useAuthStore';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'Login'>;
 
-const ADMIN_EMAIL = 'admin@bhumata.in';
-const ADMIN_PASSWORD = 'Admin@123';
+const ADMIN_EMAIL = 'admin@bhumaatha.com';
+const ADMIN_PASSWORD = '<dev-password>';
 
 export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
@@ -33,13 +32,12 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const [password, setPassword] = useState(ADMIN_PASSWORD);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { language, setLanguage } = usePreferencesStore();
-  const login = useAuthStore(s => s.login);
+  const { language, setLanguage, isCompleted } = usePreferencesStore();
 
   const handleLogin = async () => {
     if (!email.trim() || !password) return;
     setLoading(true);
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { error } = await supabase.auth.signInWithPassword({
       email: email.trim().toLowerCase(),
       password,
     });
@@ -48,25 +46,11 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
       Alert.alert('Login Failed', error.message);
       return;
     }
-    if (data.session) {
-      const { data: profile } = await supabase
-        .from('users')
-        .select('first_name, last_name, phone, avatar_url, is_verified')
-        .eq('id', data.session.user.id)
-        .single();
-      const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ');
-      login(
-        {
-          id: data.session.user.id,
-          name: fullName || data.session.user.email || 'Admin',
-          phone: profile?.phone ?? '',
-          email: data.session.user.email,
-          role: 'consumer',
-          avatar: profile?.avatar_url ?? undefined,
-          verificationBadge: profile?.is_verified ?? false,
-        },
-        data.session.access_token,
-      );
+    // onAuthStateChange in useAuthStore handles setting isLoggedIn.
+    // Navigate to Preferences for first-time users; returning users are
+    // picked up automatically by RootNavigator once isLoggedIn flips true.
+    if (!isCompleted) {
+      navigation.replace('Preferences', {});
     }
   };
 
