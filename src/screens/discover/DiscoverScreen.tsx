@@ -21,6 +21,7 @@ import { Badge } from '../../components/common/Badge';
 import { fetchFarms } from '../../services/api/farms';
 import { fetchEvents } from '../../services/api/events';
 import { fetchSeeds } from '../../services/api/seeds';
+import { useAuthStore } from '../../store/useAuthStore';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'DiscoverScreen'>;
 
@@ -28,13 +29,14 @@ type Tab = 'farms' | 'events' | 'seeds';
 
 export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
+  const userId = useAuthStore(s => s.user?.id);
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState<Tab>(route.params?.initialTab ?? 'farms');
   const [isMapView, setIsMapView] = useState(false);
 
-  const { data: farms, isLoading: farmsLoading } = useQuery({ queryKey: ['farms'], queryFn: () => fetchFarms() });
-  const { data: events, isLoading: eventsLoading } = useQuery({ queryKey: ['events'], queryFn: () => fetchEvents() });
-  const { data: seeds, isLoading: seedsLoading } = useQuery({ queryKey: ['seeds', query], queryFn: () => fetchSeeds(query) });
+  const { data: farms, isLoading: farmsLoading } = useQuery({ queryKey: ['farms', userId], queryFn: () => fetchFarms() });
+  const { data: events, isLoading: eventsLoading } = useQuery({ queryKey: ['events', userId], queryFn: () => fetchEvents() });
+  const { data: seeds, isLoading: seedsLoading } = useQuery({ queryKey: ['seeds', query, userId], queryFn: () => fetchSeeds(query) });
 
   const tabs: { key: Tab; label: string }[] = [
     { key: 'farms', label: t('discover.farms') },

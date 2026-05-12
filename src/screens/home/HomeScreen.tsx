@@ -55,23 +55,23 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const showForest = selectedCategories.includes('FOREST_FARMING') || selectedCategories.includes('NATURE_EXPLORATION') || selectedCategories.length === 0;
 
   const { data: events, isLoading: eventsLoading } = useQuery({
-    queryKey: ['events', selectedCategories],
+    queryKey: ['events', selectedCategories, userId],
     queryFn: () => fetchEvents(selectedCategories),
   });
   const { data: farms, isLoading: farmsLoading } = useQuery({
-    queryKey: ['farms', selectedCategories],
+    queryKey: ['farms', selectedCategories, userId],
     queryFn: () => fetchFarms(selectedCategories),
   });
   const { data: products, isLoading: productsLoading } = useQuery({
-    queryKey: ['products', selectedCategories],
+    queryKey: ['products', selectedCategories, userId],
     queryFn: () => fetchProducts(selectedCategories),
   });
   const { data: posts, isLoading: postsLoading } = useQuery({
-    queryKey: ['posts', selectedCategories],
+    queryKey: ['posts', selectedCategories, userId],
     queryFn: () => fetchPosts(selectedCategories),
   });
   const { data: forestSpaces, isLoading: forestLoading } = useQuery({
-    queryKey: ['forest_spaces'],
+    queryKey: ['forest_spaces', userId],
     queryFn: fetchForestSpaces,
   });
 

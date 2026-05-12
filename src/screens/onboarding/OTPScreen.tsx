@@ -39,11 +39,11 @@ export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
     if (otp.length !== 6) return;
     setLoading(true);
 
-    // Dev bypass: 000000 signs into a real Supabase dev account → real session → real data
+    // Dev bypass: 000000 signs into the admin account → real session → real data
     if (__DEV__ && otp === '000000') {
       const { error: devError } = await supabase.auth.signInWithPassword({
-        email: 'dev@bhumaatha.com',
-        password: 'BhumathaDev2025!',
+        email: 'admin@bhumaatha.com',
+        password: '<dev-password>',
       });
       setLoading(false);
       if (devError) { Alert.alert('Dev login failed', devError.message); return; }

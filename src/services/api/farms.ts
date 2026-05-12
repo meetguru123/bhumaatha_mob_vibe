@@ -31,19 +31,20 @@ function mapRow(row: any, ownerMap: Record<string, string> = {}): Farm {
     lat: row.lat ?? 0,
     lng: row.long ?? 0,
     methods: inferMethods(row),
-    images: row.photo ?? [],
+    images: row.photos ?? [],
     description: row.description ?? '',
     verified: row.verification_status === 'approved',
   };
 }
 
-const FARM_SELECT = 'id, name, address, lat, long, photo, description, verification_status, owner1, is_cattle, is_stay, is_active';
+const FARM_SELECT = 'id, name, address, lat, long, photos, description, verification_status, owner1, is_cattle, is_stay, is_active';
 const FARM_DETAIL_SELECT = `${FARM_SELECT}, owner2, area_in_acres, phone1, phone2, founder_date`;
 
 export const fetchFarms = async (categories?: CategoryKey[]): Promise<Farm[]> => {
   const { data, error } = await supabase
     .from('farms')
     .select(FARM_SELECT)
+    .eq('is_active', true)
     .eq('verification_status', 'approved')
     .order('created_at', { ascending: false });
 

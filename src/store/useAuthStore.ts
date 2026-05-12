@@ -43,7 +43,9 @@ export const useAuthStore = create<AuthState>()(
               .single();
 
             const rawPhone = profile?.phone ?? session.user.phone ?? '';
-            const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ');
+            const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ')
+              || (session.user.user_metadata?.full_name as string | undefined)
+              || '';
             const user: User = {
               id: session.user.id,
               name: fullName || session.user.phone || 'User',
