@@ -79,7 +79,14 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleLogin = () => doLogin(email, password);
 
-  const handleDevBypass = () => doLogin(ADMIN_EMAIL, ADMIN_PASSWORD);
+  // Skips Supabase entirely — emulator auth endpoint hangs; data queries still work
+  const handleDevBypass = () => {
+    login(
+      { id: 'dev-admin', name: 'Admin', phone: '', email: ADMIN_EMAIL, role: 'consumer', verificationBadge: true },
+      'dev-token',
+    );
+    if (!isCompleted) navigation.replace('Preferences', {});
+  };
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
