@@ -9,7 +9,6 @@ import {
   StatusBar,
   KeyboardAvoidingView,
   Platform,
-  Alert,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -33,47 +32,54 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const [password, setPassword] = useState(ADMIN_PASSWORD);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const { language, setLanguage, isCompleted } = usePreferencesStore();
   const login = useAuthStore(s => s.login);
 
-  const handleLogin = async () => {
-    if (!email.trim() || !password) return;
+  const doLogin = async (emailVal: string, passwordVal: string) => {
     setLoading(true);
+    setErrorMsg('');
+    console.log('[Login] attempting signInWithPassword for', emailVal);
     const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password,
+      email: emailVal.trim().toLowerCase(),
+      password: passwordVal,
     });
+    console.log('[Login] result — error:', error?.message, 'session:', !!data.session);
     setLoading(false);
     if (error) {
-      Alert.alert('Login Failed', error.message);
+      setErrorMsg(error.message);
       return;
     }
-    if (data.session) {
-      const { data: profile } = await supabase
-        .from('users')
-        .select('first_name, last_name, phone, avatar_url, is_verified')
-        .eq('id', data.session.user.id)
-        .single();
-      const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ');
-      // Set auth state immediately — don't wait for onAuthStateChange (async delay)
-      login(
-        {
-          id: data.session.user.id,
-          name: fullName || data.session.user.email || 'Admin',
-          phone: profile?.phone ?? '',
-          email: data.session.user.email,
-          role: 'consumer',
-          avatar: profile?.avatar_url ?? undefined,
-          verificationBadge: profile?.is_verified ?? false,
-        },
-        data.session.access_token,
-      );
-      if (!isCompleted) {
-        navigation.replace('Preferences', {});
-      }
-      // isCompleted: true → RootNavigator reacts to isLoggedIn:true and switches to MainNavigator
+    if (!data.session) {
+      setErrorMsg('No session returned — check Supabase email confirmation settings.');
+      return;
+    }
+    const { data: profile } = await supabase
+      .from('users')
+      .select('first_name, last_name, phone, avatar_url, is_verified')
+      .eq('id', data.session.user.id)
+      .single();
+    const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ');
+    login(
+      {
+        id: data.session.user.id,
+        name: fullName || data.session.user.email || 'Admin',
+        phone: profile?.phone ?? '',
+        email: data.session.user.email,
+        role: 'consumer',
+        avatar: profile?.avatar_url ?? undefined,
+        verificationBadge: profile?.is_verified ?? false,
+      },
+      data.session.access_token,
+    );
+    if (!isCompleted) {
+      navigation.replace('Preferences', {});
     }
   };
+
+  const handleLogin = () => doLogin(email, password);
+
+  const handleDevBypass = () => doLogin(ADMIN_EMAIL, ADMIN_PASSWORD);
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -129,6 +135,10 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             </TouchableOpacity>
           </View>
 
+          {!!errorMsg && (
+            <Text style={styles.errorText}>{errorMsg}</Text>
+          )}
+
           <Button
             title="Login"
             onPress={handleLogin}
@@ -137,6 +147,12 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             disabled={!email.trim() || !password}
             style={{ marginTop: Spacing.lg }}
           />
+
+          {__DEV__ && (
+            <TouchableOpacity style={styles.devBypass} onPress={handleDevBypass}>
+              <Text style={styles.devBypassText}>🛠 Dev: quick login as admin</Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity style={styles.signupRow} onPress={() => navigation.navigate('Signup')}>
             <Text style={styles.signupText}>{t('auth.newUser')} </Text>
@@ -184,6 +200,9 @@ const styles = StyleSheet.create({
   passwordInput: { flex: 1, fontSize: FontSize.md, color: Colors.textMain },
   eyeBtn: { padding: 4 },
   eyeText: { fontSize: 18 },
+  errorText: { fontSize: FontSize.sm, color: Colors.error, marginTop: Spacing.md, textAlign: 'center' },
+  devBypass: { alignItems: 'center', marginTop: Spacing.md, padding: 8 },
+  devBypassText: { fontSize: FontSize.xs, color: Colors.textMuted },
   signupRow: { flexDirection: 'row', justifyContent: 'center', marginTop: Spacing.lg },
   signupText: { fontSize: FontSize.sm, color: Colors.textMuted },
   signupLink: { fontSize: FontSize.sm, color: Colors.primary, fontWeight: '700' },
