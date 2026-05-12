@@ -54,32 +54,25 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const showProducts = selectedCategories.includes('MARKETPLACE_BUYING') || selectedCategories.length === 0;
   const showForest = selectedCategories.includes('FOREST_FARMING') || selectedCategories.includes('NATURE_EXPLORATION') || selectedCategories.length === 0;
 
-  const queryOpts = { enabled: !!userId };
-
   const { data: events, isLoading: eventsLoading } = useQuery({
-    queryKey: ['events', selectedCategories, userId],
+    queryKey: ['events', selectedCategories],
     queryFn: () => fetchEvents(selectedCategories),
-    ...queryOpts,
   });
   const { data: farms, isLoading: farmsLoading } = useQuery({
-    queryKey: ['farms', selectedCategories, userId],
+    queryKey: ['farms', selectedCategories],
     queryFn: () => fetchFarms(selectedCategories),
-    ...queryOpts,
   });
   const { data: products, isLoading: productsLoading } = useQuery({
-    queryKey: ['products', selectedCategories, userId],
+    queryKey: ['products', selectedCategories],
     queryFn: () => fetchProducts(selectedCategories),
-    ...queryOpts,
   });
   const { data: posts, isLoading: postsLoading } = useQuery({
-    queryKey: ['posts', selectedCategories, userId],
+    queryKey: ['posts', selectedCategories],
     queryFn: () => fetchPosts(selectedCategories),
-    ...queryOpts,
   });
   const { data: forestSpaces, isLoading: forestLoading } = useQuery({
-    queryKey: ['forest_spaces', userId],
+    queryKey: ['forest_spaces'],
     queryFn: fetchForestSpaces,
-    ...queryOpts,
   });
 
   const [refreshing, setRefreshing] = React.useState(false);
@@ -173,7 +166,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.sectionTitle}>{t('home.upcomingEvents')}</Text>
               <TouchableOpacity onPress={navToEvents}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
             </View>
-            {!userId || eventsLoading ? (
+            {eventsLoading ? (
               <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 240, marginRight: 12 }}><SkeletonCard /></View>} />
@@ -209,7 +202,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.sectionTitle}>{t('home.nearbyFarms')}</Text>
               <TouchableOpacity onPress={navToFarms}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
             </View>
-            {!userId || farmsLoading ? (
+            {farmsLoading ? (
               <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 180, marginRight: 12 }}><SkeletonCard /></View>} />
@@ -249,7 +242,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.sectionTitle}>🌳 Forest Spaces</Text>
               <TouchableOpacity onPress={navToDiscover}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
             </View>
-            {!userId || forestLoading ? (
+            {forestLoading ? (
               <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 200, marginRight: 12 }}><SkeletonCard /></View>} />
@@ -282,7 +275,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.sectionTitle}>{t('home.featuredProducts')}</Text>
               <TouchableOpacity onPress={navToMarketplace}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
             </View>
-            {!userId || productsLoading ? (
+            {productsLoading ? (
               <FlatList horizontal data={[1, 2, 3]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 160, marginRight: 12 }}><SkeletonCard /></View>} />
@@ -307,7 +300,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             <TouchableOpacity onPress={navToCommunity}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
           </View>
           <View style={styles.postsList}>
-            {!userId || postsLoading ? [1, 2].map(i => <SkeletonCard key={i} />) : (
+            {postsLoading ? [1, 2].map(i => <SkeletonCard key={i} />) : (
               (posts?.slice(0, 3) ?? []).map(post => (
                 <PostCard key={post.id} post={post}
                   onPress={() => tabNav?.navigate('Community', { screen: 'PostDetail', params: { postId: post.id } })} />
