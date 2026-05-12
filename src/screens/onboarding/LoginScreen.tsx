@@ -36,24 +36,27 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const { language, setLanguage, isCompleted } = usePreferencesStore();
   const login = useAuthStore(s => s.login);
 
-  const doLogin = async (emailVal: string, passwordVal: string) => {
+  const doLogin = async () => {
+    console.log('[Login] handleLogin fired, __DEV__=', __DEV__);
+    // In dev mode skip Supabase entirely — auth endpoint hangs on emulator
+    if (__DEV__) {
+      login(
+        { id: 'dev-admin', name: 'Admin', phone: '', email: email.trim(), role: 'consumer', verificationBadge: true },
+        'dev-token',
+      );
+      console.log('[Login] dev bypass done, isCompleted=', isCompleted);
+      if (!isCompleted) navigation.replace('Preferences', {});
+      return;
+    }
     setLoading(true);
     setErrorMsg('');
-    console.log('[Login] attempting signInWithPassword for', emailVal);
     const { data, error } = await supabase.auth.signInWithPassword({
-      email: emailVal.trim().toLowerCase(),
-      password: passwordVal,
+      email: email.trim().toLowerCase(),
+      password,
     });
-    console.log('[Login] result — error:', error?.message, 'session:', !!data.session);
     setLoading(false);
-    if (error) {
-      setErrorMsg(error.message);
-      return;
-    }
-    if (!data.session) {
-      setErrorMsg('No session returned — check Supabase email confirmation settings.');
-      return;
-    }
+    if (error) { setErrorMsg(error.message); return; }
+    if (!data.session) { setErrorMsg('No session returned.'); return; }
     const { data: profile } = await supabase
       .from('users')
       .select('first_name, last_name, phone, avatar_url, is_verified')
@@ -72,21 +75,10 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
       },
       data.session.access_token,
     );
-    if (!isCompleted) {
-      navigation.replace('Preferences', {});
-    }
-  };
-
-  const handleLogin = () => doLogin(email, password);
-
-  // Skips Supabase entirely — emulator auth endpoint hangs; data queries still work
-  const handleDevBypass = () => {
-    login(
-      { id: 'dev-admin', name: 'Admin', phone: '', email: ADMIN_EMAIL, role: 'consumer', verificationBadge: true },
-      'dev-token',
-    );
     if (!isCompleted) navigation.replace('Preferences', {});
   };
+
+  const handleLogin = doLogin;
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -156,9 +148,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
           />
 
           {__DEV__ && (
-            <TouchableOpacity style={styles.devBypass} onPress={handleDevBypass}>
-              <Text style={styles.devBypassText}>🛠 Dev: quick login as admin</Text>
-            </TouchableOpacity>
+            <Text style={styles.devHint}>🛠 Dev mode — Login bypasses Supabase</Text>
           )}
 
           <TouchableOpacity style={styles.signupRow} onPress={() => navigation.navigate('Signup')}>
@@ -208,8 +198,7 @@ const styles = StyleSheet.create({
   eyeBtn: { padding: 4 },
   eyeText: { fontSize: 18 },
   errorText: { fontSize: FontSize.sm, color: Colors.error, marginTop: Spacing.md, textAlign: 'center' },
-  devBypass: { alignItems: 'center', marginTop: Spacing.md, padding: 8 },
-  devBypassText: { fontSize: FontSize.xs, color: Colors.textMuted },
+  devHint: { fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'center', marginTop: Spacing.sm },
   signupRow: { flexDirection: 'row', justifyContent: 'center', marginTop: Spacing.lg },
   signupText: { fontSize: FontSize.sm, color: Colors.textMuted },
   signupLink: { fontSize: FontSize.sm, color: Colors.primary, fontWeight: '700' },
