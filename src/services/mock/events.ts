@@ -2,6 +2,17 @@ import { Event } from '../../types';
 
 export const mockEvents: Event[] = [
   {
+    id: 'e0',
+    title: 'BHUMATA Community Meetup',
+    description: 'Monthly gathering of natural farmers, seed savers and forest stewards. Talks, demos and networking.',
+    date: '2026-05-14',
+    time: '10:00 AM',
+    location: 'Nalgonda, Telangana',
+    organizer: 'BHUMATA',
+    category: 'WORKSHOPS_EVENTS',
+    image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400',
+  },
+  {
     id: 'e1',
     title: 'Permaculture Design Workshop',
     description: 'A 2-day hands-on workshop covering permaculture design principles, zones, and practical implementation on a working farm.',
@@ -9,7 +20,7 @@ export const mockEvents: Event[] = [
     time: '9:00 AM',
     location: 'Aranya Farm, Hyderabad',
     organizer: 'Aranya Agriculture Alternatives',
-    category: 'PERMACULTURE',
+    category: 'WORKSHOPS_EVENTS',
     image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400',
     agenda: [
       'Introduction to Permaculture Ethics',

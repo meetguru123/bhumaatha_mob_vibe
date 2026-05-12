@@ -13,17 +13,25 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 5 * 60 * 1000,
       retry: 1,
+      gcTime: 30 * 1000,
     },
   },
 });
 
 function App() {
   const initSupabaseAuth = useAuthStore(s => s.initSupabaseAuth);
+  const isLoggedIn = useAuthStore(s => s.isLoggedIn);
 
   useEffect(() => {
     const unsubscribe = initSupabaseAuth();
     return unsubscribe;
   }, [initSupabaseAuth]);
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      queryClient.clear();
+    }
+  }, [isLoggedIn]);
 
   return (
     <GestureHandlerRootView style={styles.flex}>

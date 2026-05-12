@@ -1,5 +1,6 @@
 import { Farm, CategoryKey } from '../../types';
 import { supabase } from '../../lib/supabase';
+import { mockFarms } from '../mock/farms';
 
 async function fetchOwnerNames(ownerIds: string[]): Promise<Record<string, string>> {
   const ids = [...new Set(ownerIds.filter(Boolean))];
@@ -41,6 +42,10 @@ const FARM_SELECT = 'id, name, address, lat, long, photos, description, verifica
 const FARM_DETAIL_SELECT = `${FARM_SELECT}, owner2, area_in_acres, phone1, phone2, founder_date`;
 
 export const fetchFarms = async (categories?: CategoryKey[]): Promise<Farm[]> => {
+  if (__DEV__) {
+    if (!categories || categories.length === 0) return mockFarms;
+    return mockFarms.filter(f => f.methods.some(m => categories.includes(m)));
+  }
   const { data, error } = await supabase
     .from('farms')
     .select(FARM_SELECT)
@@ -58,6 +63,7 @@ export const fetchFarms = async (categories?: CategoryKey[]): Promise<Farm[]> =>
 };
 
 export const fetchFarmById = async (id: string): Promise<Farm | undefined> => {
+  if (__DEV__) return mockFarms.find(f => f.id === id);
   const { data, error } = await supabase
     .from('farms')
     .select(FARM_DETAIL_SELECT)
