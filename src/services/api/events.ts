@@ -25,7 +25,7 @@ export const fetchEvents = async (categories?: CategoryKey[]): Promise<Event[]> 
   const { data, error } = await supabase
     .from('events')
     .select('id, name, start_date, address, host_name, host_id, category_id, description, photos, is_verified')
-    .eq('is_active', true)
+    .eq('is_verified', true)
     .order('start_date', { ascending: true });
 
   if (error) throw new Error(error.message);

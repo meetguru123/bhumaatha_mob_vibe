@@ -37,20 +37,20 @@ export const useAuthStore = create<AuthState>()(
         const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
           if (session?.user) {
             const { data: profile } = await supabase
-              .from('profiles')
-              .select('full_name, phone, role, avatar_url, location, bio')
+              .from('users')
+              .select('first_name, last_name, phone, avatar_url, is_verified')
               .eq('id', session.user.id)
               .single();
 
             const rawPhone = profile?.phone ?? session.user.phone ?? '';
+            const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ');
             const user: User = {
               id: session.user.id,
-              name: profile?.full_name ?? session.user.phone ?? 'User',
+              name: fullName || session.user.phone || 'User',
               phone: rawPhone.replace(/^\+91/, ''),
-              role: (profile?.role as UserRole) ?? 'consumer',
+              role: 'consumer' as UserRole,
               avatar: profile?.avatar_url ?? undefined,
-              location: profile?.location ?? undefined,
-              bio: profile?.bio ?? undefined,
+              verificationBadge: profile?.is_verified ?? false,
             };
             set({ user, token: session.access_token, isLoggedIn: true });
           } else if (event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') {

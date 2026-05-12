@@ -44,7 +44,6 @@ export const fetchFarms = async (categories?: CategoryKey[]): Promise<Farm[]> =>
   const { data, error } = await supabase
     .from('farms')
     .select(FARM_SELECT)
-    .eq('is_active', true)
     .eq('verification_status', 'approved')
     .order('created_at', { ascending: false });
 
