@@ -1,6 +1,5 @@
 import { Event, CategoryKey } from '../../types';
 import { supabase } from '../../lib/supabase';
-import { mockEvents } from '../mock/events';
 
 const CATEGORY_MAP: Record<string, CategoryKey> = {
   Workshop: 'WORKSHOPS_EVENTS',
@@ -10,6 +9,9 @@ const CATEGORY_MAP: Record<string, CategoryKey> = {
   Wellness: 'NATURE_EXPLORATION',
   'Seed Exchange': 'SEED_SAVING',
   'Volunteer Drive': 'VOLUNTEERING',
+  Permaculture: 'PERMACULTURE',
+  'Natural Building': 'WORKSHOPS_EVENTS',
+  'Community Gathering': 'WORKSHOPS_EVENTS',
 };
 
 function formatDate(iso: string): string {
@@ -23,14 +25,11 @@ function formatTime(iso: string): string {
 }
 
 export const fetchEvents = async (categories?: CategoryKey[]): Promise<Event[]> => {
-  if (__DEV__) {
-    if (!categories || categories.length === 0) return mockEvents;
-    return mockEvents.filter(e => categories.includes(e.category));
-  }
   const { data, error } = await supabase
     .from('events')
     .select('id, name, start_date, address, host_name, host_id, description, photos, is_verified, event_category(name)')
     .eq('is_verified', true)
+    .eq('is_active', true)
     .gte('start_date', new Date().toISOString())
     .order('start_date', { ascending: true });
 
@@ -57,7 +56,6 @@ export const fetchEvents = async (categories?: CategoryKey[]): Promise<Event[]> 
 };
 
 export const fetchEventById = async (id: string): Promise<Event | undefined> => {
-  if (__DEV__) return mockEvents.find(e => e.id === id);
   const { data, error } = await supabase
     .from('events')
     .select('id, name, start_date, end_date, address, host_name, description, photos, capacity, is_parking, is_pet_friendly, event_category(name)')

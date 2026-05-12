@@ -170,9 +170,11 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 240, marginRight: 12 }}><SkeletonCard /></View>} />
+            ) : !events?.length ? (
+              <View style={styles.emptyRow}><Text style={styles.emptyText}>No upcoming events found</Text></View>
             ) : (
               <FlatList
-                horizontal data={events?.slice(0, 5) ?? []} keyExtractor={i => i.id}
+                horizontal data={events.slice(0, 5)} keyExtractor={i => i.id}
                 showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
                   <TouchableOpacity style={styles.eventCard} activeOpacity={0.9}
@@ -206,9 +208,11 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 180, marginRight: 12 }}><SkeletonCard /></View>} />
+            ) : !farms?.length ? (
+              <View style={styles.emptyRow}><Text style={styles.emptyText}>No farms found</Text></View>
             ) : (
               <FlatList
-                horizontal data={farms?.slice(0, 5) ?? []} keyExtractor={f => f.id}
+                horizontal data={farms.slice(0, 5)} keyExtractor={f => f.id}
                 showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
                   <TouchableOpacity style={styles.farmCard} activeOpacity={0.9}
@@ -246,9 +250,11 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 200, marginRight: 12 }}><SkeletonCard /></View>} />
+            ) : !forestSpaces?.length ? (
+              <View style={styles.emptyRow}><Text style={styles.emptyText}>No forest spaces found</Text></View>
             ) : (
               <FlatList
-                horizontal data={forestSpaces?.slice(0, 5) ?? []} keyExtractor={f => f.id}
+                horizontal data={forestSpaces.slice(0, 5)} keyExtractor={f => f.id}
                 showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
                   <TouchableOpacity style={styles.forestCard} activeOpacity={0.9}>
@@ -279,9 +285,11 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               <FlatList horizontal data={[1, 2, 3]} keyExtractor={String} showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.hList}
                 renderItem={() => <View style={{ width: 160, marginRight: 12 }}><SkeletonCard /></View>} />
+            ) : !products?.length ? (
+              <View style={styles.emptyRow}><Text style={styles.emptyText}>No products found</Text></View>
             ) : (
               <FlatList
-                horizontal data={products?.slice(0, 6) ?? []} keyExtractor={p => p.id}
+                horizontal data={products.slice(0, 6)} keyExtractor={p => p.id}
                 showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
                   <ProductCard product={item}
@@ -300,12 +308,12 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             <TouchableOpacity onPress={navToCommunity}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
           </View>
           <View style={styles.postsList}>
-            {postsLoading ? [1, 2].map(i => <SkeletonCard key={i} />) : (
-              (posts?.slice(0, 3) ?? []).map(post => (
-                <PostCard key={post.id} post={post}
-                  onPress={() => tabNav?.navigate('Community', { screen: 'PostDetail', params: { postId: post.id } })} />
-              ))
-            )}
+            {postsLoading ? [1, 2].map(i => <SkeletonCard key={i} />) :
+             !posts?.length ? <View style={styles.emptyRow}><Text style={styles.emptyText}>No posts yet</Text></View> :
+             posts.slice(0, 3).map(post => (
+              <PostCard key={post.id} post={post}
+                onPress={() => tabNav?.navigate('Community', { screen: 'PostDetail', params: { postId: post.id } })} />
+            ))}
           </View>
         </View>
 
@@ -361,4 +369,6 @@ const styles = StyleSheet.create({
   forestName: { fontSize: FontSize.sm, fontWeight: '700', color: Colors.textMain, paddingHorizontal: 10, paddingTop: 8 },
   forestDesc: { fontSize: FontSize.xs, color: Colors.textMuted, paddingHorizontal: 10, paddingBottom: 10, marginTop: 2, lineHeight: 16 },
   postsList: { paddingHorizontal: Spacing.lg, gap: 12 },
+  emptyRow: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md },
+  emptyText: { fontSize: FontSize.sm, color: Colors.textMuted, fontStyle: 'italic' },
 });

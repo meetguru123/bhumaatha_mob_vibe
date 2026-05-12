@@ -1,23 +1,13 @@
 import { Seed } from '../../types';
 import { supabase } from '../../lib/supabase';
-import { mockSeeds } from '../mock/seeds';
 
 function toAvailability(row: any): 'available' | 'limited' | 'unavailable' {
   if (!row.is_available) return 'unavailable';
-  if (row.quantity_available > 0 && row.quantity_available <= 50) return 'limited';
+  if (row.quantity_available != null && row.quantity_available <= 50) return 'limited';
   return 'available';
 }
 
 export const fetchSeeds = async (query?: string): Promise<Seed[]> => {
-  if (__DEV__) {
-    if (!query) return mockSeeds;
-    const q2 = query.toLowerCase();
-    return mockSeeds.filter(s =>
-      s.name.toLowerCase().includes(q2) ||
-      s.cropType.toLowerCase().includes(q2) ||
-      (s.localName ?? '').toLowerCase().includes(q2),
-    );
-  }
   let q = supabase
     .from('seed_plant_hub')
     .select('id, name, botanical_name, common_name, owner_id, quantity_available, species, description, photos, exchange_type, is_available')
@@ -52,7 +42,6 @@ export const fetchSeeds = async (query?: string): Promise<Seed[]> => {
 };
 
 export const fetchSeedById = async (id: string): Promise<Seed | undefined> => {
-  if (__DEV__) return mockSeeds.find(s => s.id === id);
   const { data, error } = await supabase
     .from('seed_plant_hub')
     .select('*')

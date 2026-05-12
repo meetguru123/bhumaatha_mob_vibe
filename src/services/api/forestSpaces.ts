@@ -1,5 +1,4 @@
 import { supabase } from '../../lib/supabase';
-import { mockForestSpaces } from '../mock/forestSpaces';
 
 export interface ForestSpace {
   id: string;
@@ -13,7 +12,6 @@ export interface ForestSpace {
 }
 
 export const fetchForestSpaces = async (): Promise<ForestSpace[]> => {
-  if (__DEV__) return mockForestSpaces;
   const { data, error } = await supabase
     .from('forest_spaces')
     .select('id, name, area_in_acres, photos, lat, long, description, registered_by')

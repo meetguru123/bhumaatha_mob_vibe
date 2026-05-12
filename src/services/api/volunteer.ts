@@ -1,9 +1,25 @@
 import { VolunteerListing } from '../../types';
-import { mockVolunteer } from '../mock/volunteer';
-
-const delay = (ms: number) => new Promise<void>(r => { setTimeout(r, ms); });
+import { supabase } from '../../lib/supabase';
 
 export const fetchVolunteerListings = async (): Promise<VolunteerListing[]> => {
-  await delay(500);
-  return mockVolunteer;
+  const { data, error } = await supabase
+    .from('volunteers')
+    .select('id, user_id, bio, availability, hours_contributed, is_active')
+    .eq('is_active', true)
+    .order('created_at', { ascending: false });
+
+  if (error) throw new Error(error.message);
+
+  return (data ?? []).map(row => ({
+    id: row.id,
+    farmName: '',
+    farmId: row.user_id ?? '',
+    location: '',
+    duration: row.availability ?? '',
+    skills: [],
+    accommodation: false,
+    meals: false,
+    description: row.bio ?? '',
+    startDate: '',
+  }));
 };
