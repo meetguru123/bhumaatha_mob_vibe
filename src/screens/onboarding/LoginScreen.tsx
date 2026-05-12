@@ -37,17 +37,6 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const login = useAuthStore(s => s.login);
 
   const doLogin = async () => {
-    console.log('[Login] handleLogin fired, __DEV__=', __DEV__);
-    // In dev mode skip Supabase entirely — auth endpoint hangs on emulator
-    if (__DEV__) {
-      login(
-        { id: 'dev-admin', name: 'Admin', phone: '', email: email.trim(), role: 'consumer', verificationBadge: true },
-        'dev-token',
-      );
-      console.log('[Login] dev bypass done, isCompleted=', isCompleted);
-      if (!isCompleted) navigation.replace('Preferences', {});
-      return;
-    }
     setLoading(true);
     setErrorMsg('');
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -147,11 +136,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             style={{ marginTop: Spacing.lg }}
           />
 
-          {__DEV__ && (
-            <Text style={styles.devHint}>🛠 Dev mode — Login bypasses Supabase</Text>
-          )}
-
-          <TouchableOpacity style={styles.signupRow} onPress={() => navigation.navigate('Signup')}>
+<TouchableOpacity style={styles.signupRow} onPress={() => navigation.navigate('Signup')}>
             <Text style={styles.signupText}>{t('auth.newUser')} </Text>
             <Text style={styles.signupLink}>{t('auth.signup')}</Text>
           </TouchableOpacity>

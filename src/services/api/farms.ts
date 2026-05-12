@@ -16,7 +16,7 @@ async function fetchOwnerNames(ownerIds: string[]): Promise<Record<string, strin
 }
 
 function inferMethods(row: any): CategoryKey[] {
-  const methods: CategoryKey[] = ['PALEKAR_NF'];
+  const methods: CategoryKey[] = ['PALEKAR_NF', 'PERMACULTURE'];
   if (row.is_cattle) methods.push('DESI_COW_REARING');
   if (row.is_stay) methods.push('NATURE_EXPLORATION');
   return methods;

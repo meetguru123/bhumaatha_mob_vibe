@@ -8,7 +8,7 @@ const SUPABASE_ANON_KEY =
 
 function fetchWithTimeout(url: RequestInfo | URL, options?: RequestInit): Promise<Response> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 10000);
+  const timer = setTimeout(() => controller.abort(), 30000);
   return fetch(url as string, { ...options, signal: controller.signal })
     .finally(() => clearTimeout(timer));
 }
