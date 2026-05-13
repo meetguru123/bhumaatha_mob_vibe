@@ -51,6 +51,7 @@ export const fetchFarms = async (): Promise<Farm[]> => {
   console.log('[src/services/api/farms.ts] 🚀 fetchFarms — starting Supabase query');
 
   try {
+    console.log('[src/services/api/farms.ts] 🌐 about to await Supabase — if nothing prints after this, network is hanging');
     const { data, error } = await supabase
       .from('farms')
       .select(FARM_SELECT)
