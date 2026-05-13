@@ -1,12 +1,13 @@
 import React from 'react';
 import {
-  View, Text, ScrollView, Image, StyleSheet, TouchableOpacity, FlatList, StatusBar,
+  View, Text, ScrollView, StyleSheet, TouchableOpacity, StatusBar,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
 import { DiscoverTabParams } from '../../navigation/types';
 import { Colors, FontSize, Spacing, Radius } from '../../constants/theme';
 import { SkeletonCard } from '../../components/common/SkeletonCard';
+import { ImageSlider } from '../../components/common/ImageSlider';
 import { fetchForestSpaceById } from '../../services/api/forestSpaces';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'ForestSpaceDetail'>;
@@ -28,12 +29,8 @@ export const ForestSpaceDetailScreen: React.FC<Props> = ({ navigation, route }) 
       <StatusBar barStyle="light-content" />
       <ScrollView showsVerticalScrollIndicator={false}>
 
-        <View style={styles.heroWrapper}>
-          <Image
-            source={{ uri: space.images[0] ?? FALLBACK_IMAGE }}
-            style={styles.hero}
-            resizeMode="cover"
-          />
+        <View style={styles.sliderWrapper}>
+          <ImageSlider images={space.images} fallback={FALLBACK_IMAGE} height={280} />
           <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
             <Text style={styles.backArrow}>←</Text>
           </TouchableOpacity>
@@ -52,22 +49,6 @@ export const ForestSpaceDetailScreen: React.FC<Props> = ({ navigation, route }) 
           <Text style={styles.sectionTitle}>About</Text>
           <Text style={styles.description}>{space.description || 'No description available.'}</Text>
 
-          {space.images.length > 1 && (
-            <>
-              <Text style={styles.sectionTitle}>Gallery</Text>
-              <FlatList
-                horizontal
-                data={space.images}
-                keyExtractor={(_, i) => `${i}`}
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: 10 }}
-                renderItem={({ item }) => (
-                  <Image source={{ uri: item }} style={styles.galleryImg} resizeMode="cover" />
-                )}
-              />
-            </>
-          )}
-
           <View style={{ height: Spacing.xl }} />
         </View>
       </ScrollView>
@@ -83,8 +64,7 @@ export const ForestSpaceDetailScreen: React.FC<Props> = ({ navigation, route }) 
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: Colors.background },
-  heroWrapper: { position: 'relative' },
-  hero: { width: '100%', height: 280 },
+  sliderWrapper: { position: 'relative' },
   backBtn: {
     position: 'absolute', top: 48, left: 16,
     backgroundColor: 'rgba(0,0,0,0.45)', width: 36, height: 36,
@@ -92,7 +72,7 @@ const styles = StyleSheet.create({
   },
   backArrow: { color: '#fff', fontSize: 18 },
   areaBadge: {
-    position: 'absolute', bottom: 14, right: 14,
+    position: 'absolute', bottom: 44, right: 14,
     backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 12,
     paddingVertical: 5, borderRadius: Radius.full,
   },
@@ -106,7 +86,6 @@ const styles = StyleSheet.create({
     marginTop: Spacing.lg, marginBottom: Spacing.sm,
   },
   description: { fontSize: FontSize.md, color: Colors.textMain, lineHeight: 24 },
-  galleryImg: { width: 180, height: 130, borderRadius: Radius.md },
   footer: {
     padding: Spacing.md, borderTopWidth: 1,
     borderTopColor: Colors.border, backgroundColor: Colors.surface,
