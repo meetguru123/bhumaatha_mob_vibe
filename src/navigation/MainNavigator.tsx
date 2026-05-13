@@ -9,6 +9,7 @@ import { Colors } from '../constants/theme';
 import { HomeScreen } from '../screens/home/HomeScreen';
 import { DiscoverScreen } from '../screens/discover/DiscoverScreen';
 import { FarmProfileScreen } from '../screens/discover/FarmProfileScreen';
+import { ForestSpaceDetailScreen } from '../screens/discover/ForestSpaceDetailScreen';
 import { EventDetailScreen } from '../screens/events/EventDetailScreen';
 import { SeedDetailScreen } from '../screens/seeds/SeedDetailScreen';
 import { MarketplaceScreen } from '../screens/marketplace/MarketplaceScreen';
@@ -40,6 +41,7 @@ const DiscoverNavigator = () => (
   <DiscoverStack.Navigator screenOptions={{ headerShown: false }}>
     <DiscoverStack.Screen name="DiscoverScreen" component={DiscoverScreen} />
     <DiscoverStack.Screen name="FarmProfile" component={FarmProfileScreen} />
+    <DiscoverStack.Screen name="ForestSpaceDetail" component={ForestSpaceDetailScreen} />
     <DiscoverStack.Screen name="EventDetail" component={EventDetailScreen} />
     <DiscoverStack.Screen name="SeedDetail" component={SeedDetailScreen} />
   </DiscoverStack.Navigator>

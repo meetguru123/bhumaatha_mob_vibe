@@ -21,11 +21,12 @@ import { Badge } from '../../components/common/Badge';
 import { fetchFarms } from '../../services/api/farms';
 import { fetchEvents } from '../../services/api/events';
 import { fetchSeeds } from '../../services/api/seeds';
+import { fetchForestSpaces } from '../../services/api/forestSpaces';
 import { useAuthStore } from '../../store/useAuthStore';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'DiscoverScreen'>;
 
-type Tab = 'farms' | 'events' | 'seeds';
+type Tab = 'farms' | 'events' | 'seeds' | 'forest';
 
 export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
@@ -37,11 +38,13 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
   const { data: farms, isLoading: farmsLoading } = useQuery({ queryKey: ['farms', userId], queryFn: () => fetchFarms() });
   const { data: events, isLoading: eventsLoading } = useQuery({ queryKey: ['events', userId], queryFn: () => fetchEvents() });
   const { data: seeds, isLoading: seedsLoading } = useQuery({ queryKey: ['seeds', query, userId], queryFn: () => fetchSeeds(query) });
+  const { data: forestSpaces, isLoading: forestLoading } = useQuery({ queryKey: ['forest_spaces', userId], queryFn: fetchForestSpaces });
 
   const tabs: { key: Tab; label: string }[] = [
     { key: 'farms', label: t('discover.farms') },
     { key: 'events', label: t('discover.events') },
     { key: 'seeds', label: t('discover.seeds') },
+    { key: 'forest', label: '🌳 Forest' },
   ];
 
   const filteredFarms = (farms ?? []).filter(f =>
@@ -51,8 +54,15 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
     !query || e.title.toLowerCase().includes(query.toLowerCase()) || e.location.toLowerCase().includes(query.toLowerCase()),
   );
   const filteredSeeds = seeds ?? [];
+  const filteredForest = (forestSpaces ?? []).filter(f =>
+    !query || f.name.toLowerCase().includes(query.toLowerCase()) || f.description.toLowerCase().includes(query.toLowerCase()),
+  );
 
-  const isLoading = (activeTab === 'farms' && farmsLoading) || (activeTab === 'events' && eventsLoading) || (activeTab === 'seeds' && seedsLoading);
+  const isLoading =
+    (activeTab === 'farms' && farmsLoading) ||
+    (activeTab === 'events' && eventsLoading) ||
+    (activeTab === 'seeds' && seedsLoading) ||
+    (activeTab === 'forest' && forestLoading);
 
   return (
     <View style={styles.flex}>
@@ -93,7 +103,7 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
           <Text style={styles.mapMockText}>🗺️</Text>
           <Text style={styles.mapMockLabel}>Map View</Text>
           <Text style={styles.mapMockSub}>Interactive map coming soon</Text>
-          {(activeTab === 'farms' ? filteredFarms : activeTab === 'events' ? filteredEvents : seeds)?.map(item => (
+          {(activeTab === 'farms' ? filteredFarms : activeTab === 'events' ? filteredEvents : activeTab === 'forest' ? filteredForest : seeds)?.map(item => (
             <View key={item.id} style={styles.mapPin}>
               <Text>📍 {'name' in item ? item.name : ('title' in item ? item.title : '')}</Text>
             </View>
@@ -166,6 +176,32 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
               </TouchableOpacity>
             )}
             ListEmptyComponent={isLoading ? <View style={{ padding: Spacing.md }}>{[1, 2, 3].map(i => <SkeletonCard key={i} />)}</View> : <View style={styles.empty}><Text style={styles.emptyText}>No results found</Text></View>}
+          />
+        )}
+        {activeTab === 'forest' && (
+          <FlatList
+            data={filteredForest}
+            keyExtractor={item => item.id}
+            contentContainerStyle={styles.list}
+            showsVerticalScrollIndicator={false}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={styles.card}
+                onPress={() => navigation.navigate('ForestSpaceDetail', { forestSpaceId: item.id })}>
+                <Image
+                  source={{ uri: item.images[0] ?? 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=400' }}
+                  style={styles.cardImage}
+                />
+                <View style={styles.cardBody}>
+                  <Text style={styles.cardTitle}>{item.name}</Text>
+                  <Text style={styles.cardSub}>🌳 {item.areaInAcres} acres</Text>
+                  {!!item.description && (
+                    <Text style={styles.cardSub} numberOfLines={2}>{item.description}</Text>
+                  )}
+                </View>
+              </TouchableOpacity>
+            )}
+            ListEmptyComponent={isLoading ? <View style={{ padding: Spacing.md }}>{[1, 2, 3].map(i => <SkeletonCard key={i} />)}</View> : <View style={styles.empty}><Text style={styles.emptyText}>No forest spaces found</Text></View>}
           />
         )}
         </View>

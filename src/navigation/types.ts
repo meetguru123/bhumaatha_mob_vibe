@@ -14,10 +14,11 @@ export type HomeTabParams = {
 };
 
 export type DiscoverTabParams = {
-  DiscoverScreen: { initialTab?: 'farms' | 'events' | 'seeds' } | undefined;
+  DiscoverScreen: { initialTab?: 'farms' | 'events' | 'seeds' | 'forest' } | undefined;
   FarmProfile: { farmId: string };
   EventDetail: { eventId: string };
   SeedDetail: { seedId: string };
+  ForestSpaceDetail: { forestSpaceId: string };
 };
 
 export type MarketplaceTabParams = {
