@@ -14,7 +14,7 @@ import { Colors, FontSize, Spacing, Radius, Shadow } from '../../constants/theme
 import { SkeletonCard } from '../../components/common/SkeletonCard';
 import { useAuthStore } from '../../store/useAuthStore';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
-import { FARMING_CATEGORIES, CATEGORIES } from '../../constants/categories';
+import { CATEGORIES } from '../../constants/categories';
 import { fetchEvents } from '../../services/api/events';
 import { fetchFarms } from '../../services/api/farms';
 import { fetchProducts } from '../../services/api/marketplace';
@@ -50,28 +50,27 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const userId = user?.id;
 
   const showEvents = selectedCategories.includes('WORKSHOPS_EVENTS') || selectedCategories.length === 0;
-  const showFarms = selectedCategories.some(c => FARMING_CATEGORIES.includes(c)) || selectedCategories.length === 0;
   const showProducts = selectedCategories.includes('MARKETPLACE_BUYING') || selectedCategories.length === 0;
   const showForest = selectedCategories.includes('FOREST_FARMING') || selectedCategories.includes('NATURE_EXPLORATION') || selectedCategories.length === 0;
 
   const { data: events, isLoading: eventsLoading } = useQuery({
-    queryKey: ['events', selectedCategories, userId],
+    queryKey: ['events', selectedCategories],
     queryFn: () => fetchEvents(selectedCategories),
   });
   const { data: farms, isLoading: farmsLoading } = useQuery({
-    queryKey: ['farms', selectedCategories, userId],
-    queryFn: () => fetchFarms(selectedCategories),
+    queryKey: ['farms'],
+    queryFn: () => fetchFarms(),
   });
   const { data: products, isLoading: productsLoading } = useQuery({
-    queryKey: ['products', selectedCategories, userId],
+    queryKey: ['products', selectedCategories],
     queryFn: () => fetchProducts(selectedCategories),
   });
   const { data: posts, isLoading: postsLoading } = useQuery({
-    queryKey: ['posts', selectedCategories, userId],
+    queryKey: ['posts', selectedCategories],
     queryFn: () => fetchPosts(selectedCategories),
   });
   const { data: forestSpaces, isLoading: forestLoading } = useQuery({
-    queryKey: ['forest_spaces', userId],
+    queryKey: ['forest_spaces'],
     queryFn: fetchForestSpaces,
   });
 
@@ -198,46 +197,44 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         )}
 
         {/* Nearby Farms */}
-        {showFarms && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>{t('home.nearbyFarms')}</Text>
-              <TouchableOpacity onPress={navToFarms}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
-            </View>
-            {farmsLoading ? (
-              <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.hList}
-                renderItem={() => <View style={{ width: 180, marginRight: 12 }}><SkeletonCard /></View>} />
-            ) : !farms?.length ? (
-              <View style={styles.emptyRow}><Text style={styles.emptyText}>No farms found</Text></View>
-            ) : (
-              <FlatList
-                horizontal data={farms.slice(0, 5)} keyExtractor={f => f.id}
-                showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
-                renderItem={({ item }) => (
-                  <TouchableOpacity style={styles.farmCard} activeOpacity={0.9}
-                    onPress={() => tabNav?.navigate('Discover', { screen: 'FarmProfile', params: { farmId: item.id } })}>
-                    <ImageBackground source={{ uri: item.images[0] }}
-                      style={styles.farmImage} imageStyle={{ borderRadius: Radius.md }}>
-                      {item.verified && (
-                        <View style={styles.verifiedBadge}>
-                          <Icon name="check-circle" size={12} color={Colors.primaryBright} />
-                          <Text style={styles.verifiedText}>Verified</Text>
-                        </View>
-                      )}
-                    </ImageBackground>
-                    <Text style={styles.farmName} numberOfLines={1}>{item.name}</Text>
-                    <Text style={styles.farmOwner} numberOfLines={1}>{item.owner}</Text>
-                    <View style={styles.eventLocRow}>
-                      <Icon name="map-marker-outline" size={12} color={Colors.textMuted} />
-                      <Text style={styles.eventLoc} numberOfLines={1}>{item.location}</Text>
-                    </View>
-                  </TouchableOpacity>
-                )}
-              />
-            )}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>{t('home.nearbyFarms')}</Text>
+            <TouchableOpacity onPress={navToFarms}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
           </View>
-        )}
+          {farmsLoading ? (
+            <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.hList}
+              renderItem={() => <View style={{ width: 180, marginRight: 12 }}><SkeletonCard /></View>} />
+          ) : !farms?.length ? (
+            <View style={styles.emptyRow}><Text style={styles.emptyText}>No farms found</Text></View>
+          ) : (
+            <FlatList
+              horizontal data={farms.slice(0, 5)} keyExtractor={f => f.id}
+              showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
+              renderItem={({ item }) => (
+                <TouchableOpacity style={styles.farmCard} activeOpacity={0.9}
+                  onPress={() => tabNav?.navigate('Discover', { screen: 'FarmProfile', params: { farmId: item.id } })}>
+                  <ImageBackground source={{ uri: item.images[0] }}
+                    style={styles.farmImage} imageStyle={{ borderRadius: Radius.md }}>
+                    {item.verified && (
+                      <View style={styles.verifiedBadge}>
+                        <Icon name="check-circle" size={12} color={Colors.primaryBright} />
+                        <Text style={styles.verifiedText}>Verified</Text>
+                      </View>
+                    )}
+                  </ImageBackground>
+                  <Text style={styles.farmName} numberOfLines={1}>{item.name}</Text>
+                  <Text style={styles.farmOwner} numberOfLines={1}>{item.owner}</Text>
+                  <View style={styles.eventLocRow}>
+                    <Icon name="map-marker-outline" size={12} color={Colors.textMuted} />
+                    <Text style={styles.eventLoc} numberOfLines={1}>{item.location}</Text>
+                  </View>
+                </TouchableOpacity>
+              )}
+            />
+          )}
+        </View>
 
         {/* Forest Spaces */}
         {showForest && (
