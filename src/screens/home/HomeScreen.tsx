@@ -214,7 +214,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
               renderItem={({ item }) => (
                 <TouchableOpacity style={styles.farmCard} activeOpacity={0.9}
-                  onPress={() => tabNav?.navigate('Discover', { screen: 'FarmProfile', params: { farmId: item.id } })}>
+                  onPress={() => navigation.navigate('FarmProfile', { farmId: item.id })}>
                   <ImageBackground source={{ uri: item.images[0] }}
                     style={styles.farmImage} imageStyle={{ borderRadius: Radius.md }}>
                     {item.verified && (
@@ -255,7 +255,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                 showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
                   <TouchableOpacity style={styles.forestCard} activeOpacity={0.9}
-                    onPress={() => tabNav?.navigate('Discover', { screen: 'ForestSpaceDetail', params: { forestSpaceId: item.id } })}>
+                    onPress={() => navigation.navigate('ForestSpaceDetail', { forestSpaceId: item.id })}>
                     <ImageBackground
                       source={item.images[0] ? { uri: item.images[0] } : { uri: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=600' }}
                       style={styles.forestImage} imageStyle={{ borderRadius: Radius.md }}>

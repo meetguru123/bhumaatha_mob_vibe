@@ -11,6 +11,8 @@ export type OnboardingStackParams = {
 
 export type HomeTabParams = {
   HomeScreen: undefined;
+  FarmProfile: { farmId: string };
+  ForestSpaceDetail: { forestSpaceId: string };
 };
 
 export type DiscoverTabParams = {

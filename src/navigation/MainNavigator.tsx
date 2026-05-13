@@ -34,6 +34,8 @@ const ProfileStack = createNativeStackNavigator<ProfileTabParams>();
 const HomeNavigator = () => (
   <HomeStack.Navigator screenOptions={{ headerShown: false }}>
     <HomeStack.Screen name="HomeScreen" component={HomeScreen} />
+    <HomeStack.Screen name="FarmProfile" component={FarmProfileScreen} />
+    <HomeStack.Screen name="ForestSpaceDetail" component={ForestSpaceDetailScreen} />
   </HomeStack.Navigator>
 );
 
