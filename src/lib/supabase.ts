@@ -13,9 +13,30 @@ function fetchWithTimeout(url: RequestInfo | URL, options?: RequestInit): Promis
     .finally(() => clearTimeout(timer));
 }
 
+// Wraps AsyncStorage with a 3s timeout per operation.
+// If AsyncStorage hangs (stale/corrupt state), falls back to null/void
+// so the Supabase client proceeds without a session instead of blocking forever.
+const timedStorage = {
+  getItem: (key: string): Promise<string | null> =>
+    Promise.race([
+      AsyncStorage.getItem(key),
+      new Promise<null>(resolve => setTimeout(() => resolve(null), 3000)),
+    ]),
+  setItem: (key: string, value: string): Promise<void> =>
+    Promise.race([
+      AsyncStorage.setItem(key, value),
+      new Promise<void>(resolve => setTimeout(resolve, 3000)),
+    ]),
+  removeItem: (key: string): Promise<void> =>
+    Promise.race([
+      AsyncStorage.removeItem(key),
+      new Promise<void>(resolve => setTimeout(resolve, 3000)),
+    ]),
+};
+
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
-    storage: AsyncStorage,
+    storage: timedStorage,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
