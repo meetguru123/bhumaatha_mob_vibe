@@ -254,7 +254,8 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                 horizontal data={forestSpaces.slice(0, 5)} keyExtractor={f => f.id}
                 showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
                 renderItem={({ item }) => (
-                  <TouchableOpacity style={styles.forestCard} activeOpacity={0.9}>
+                  <TouchableOpacity style={styles.forestCard} activeOpacity={0.9}
+                    onPress={() => tabNav?.navigate('Discover', { screen: 'ForestSpaceDetail', params: { forestSpaceId: item.id } })}>
                     <ImageBackground
                       source={item.images[0] ? { uri: item.images[0] } : { uri: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=600' }}
                       style={styles.forestImage} imageStyle={{ borderRadius: Radius.md }}>
