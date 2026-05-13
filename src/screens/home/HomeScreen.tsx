@@ -87,6 +87,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
   const tabNav = navigation.getParent<any>();
   const navToFarms = () => tabNav?.navigate('Discover', { screen: 'DiscoverScreen', params: { initialTab: 'farms' } });
+  const navToForest = () => tabNav?.navigate('Discover', { screen: 'DiscoverScreen', params: { initialTab: 'forest' } });
   const navToEvents = () => tabNav?.navigate('Discover', { screen: 'DiscoverScreen', params: { initialTab: 'events' } });
   const navToSeeds = () => tabNav?.navigate('Discover', { screen: 'DiscoverScreen', params: { initialTab: 'seeds' } });
   const navToDiscover = () => tabNav?.navigate('Discover', { screen: 'DiscoverScreen', params: { initialTab: 'farms' } });
@@ -241,7 +242,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>🌳 Forest Spaces</Text>
-              <TouchableOpacity onPress={navToDiscover}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
+              <TouchableOpacity onPress={navToForest}><Text style={styles.seeAll}>See all →</Text></TouchableOpacity>
             </View>
             {forestLoading ? (
               <FlatList horizontal data={[1, 2]} keyExtractor={String} showsHorizontalScrollIndicator={false}
