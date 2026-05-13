@@ -53,13 +53,10 @@ export const fetchFarms = async (): Promise<Farm[]> => {
   try {
     console.log('[src/services/api/farms.ts] 🌐 about to await Supabase — if nothing prints after this, network is hanging');
 
-    // connectivity check
-    try {
-      const ping = await fetch('https://ylysmprjzzfswvyclqwo.supabase.co');
-      console.log('[src/services/api/farms.ts] 📡 connectivity check — status:', ping.status);
-    } catch (pingErr: any) {
-      console.log('[src/services/api/farms.ts] 📡 connectivity check FAILED — emulator cannot reach Supabase:', pingErr?.message ?? pingErr);
-    }
+    // session check — if this hangs, AsyncStorage is the problem
+    console.log('[src/services/api/farms.ts] 🔑 checking auth session...');
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    console.log('[src/services/api/farms.ts] 🔑 session result — userId:', sessionData?.session?.user?.id ?? 'no session', '| error:', sessionError?.message ?? null);
 
     const { data, error } = await supabase
       .from('farms')
