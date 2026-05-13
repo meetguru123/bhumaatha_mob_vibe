@@ -32,14 +32,13 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
   const userId = useAuthStore(s => s.user?.id);
   const [query, setQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<Tab>(route.params?.initialTab ?? 'farms');
+  const initialTab = route.params?.initialTab;
+  const [activeTab, setActiveTab] = useState<Tab>(initialTab ?? 'farms');
   const [isMapView, setIsMapView] = useState(false);
 
   useEffect(() => {
-    if (route.params?.initialTab) {
-      setActiveTab(route.params.initialTab);
-    }
-  }, [route.params?.initialTab]);
+    if (initialTab) setActiveTab(initialTab);
+  }, [initialTab]);
 
   const { data: farms, isLoading: farmsLoading } = useQuery({ queryKey: ['farms', userId], queryFn: () => fetchFarms() });
   const { data: events, isLoading: eventsLoading } = useQuery({ queryKey: ['events', userId], queryFn: () => fetchEvents() });
