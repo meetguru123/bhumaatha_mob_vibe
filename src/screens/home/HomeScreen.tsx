@@ -59,8 +59,13 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   });
   const { data: farms, isLoading: farmsLoading } = useQuery({
     queryKey: ['farms'],
-    queryFn: () => fetchFarms(),
+    queryFn: () => {
+      console.log('[HomeScreen] 🔃 useQuery — queryFn triggered for farms');
+      return fetchFarms();
+    },
   });
+
+  console.log('[HomeScreen] 🖥️ render — farmsLoading:', farmsLoading, '| farms count:', farms?.length ?? 'undefined');
   const { data: products, isLoading: productsLoading } = useQuery({
     queryKey: ['products', selectedCategories],
     queryFn: () => fetchProducts(selectedCategories),

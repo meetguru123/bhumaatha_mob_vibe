@@ -13,6 +13,18 @@ function mapRow(row: any): Farm {
   const owner = ownerData
     ? [ownerData.first_name, ownerData.last_name].filter(Boolean).join(' ') || 'Unknown'
     : 'Unknown';
+
+  console.log('[farms] 🔄 mapRow — raw row:', {
+    id: row.id,
+    name: row.name,
+    owner1: row.owner1,
+    ownerData,
+    resolvedOwner: owner,
+    verification_status: row.verification_status,
+    is_active: row.is_active,
+    photos: row.photos,
+  });
+
   return {
     id: row.id,
     name: row.name ?? '',
@@ -31,6 +43,8 @@ const FARM_SELECT = 'id, name, address, lat, long, photos, description, verifica
 const FARM_DETAIL_SELECT = `id, name, address, lat, long, photos, description, verification_status, owner1, is_cattle, is_stay, is_active, owner2, area_in_acres, phone1, phone2, founder_date, users!owner1(first_name, last_name)`;
 
 export const fetchFarms = async (): Promise<Farm[]> => {
+  console.log('[farms] 🚀 fetchFarms — starting Supabase query');
+
   const { data, error } = await supabase
     .from('farms')
     .select(FARM_SELECT)
@@ -38,9 +52,17 @@ export const fetchFarms = async (): Promise<Farm[]> => {
     .eq('verification_status', 'approved')
     .order('created_at', { ascending: false });
 
-  if (error) throw new Error(error.message);
+  console.log('[farms] 📦 Supabase raw response — error:', error, '| row count:', data?.length ?? 0);
 
-  return (data ?? []).map(mapRow);
+  if (error) {
+    console.log('[farms] ❌ Supabase error:', error.message);
+    throw new Error(error.message);
+  }
+
+  const mapped = (data ?? []).map(mapRow);
+  console.log('[farms] ✅ fetchFarms done — mapped farms:', mapped.map(f => ({ id: f.id, name: f.name, owner: f.owner, verified: f.verified })));
+
+  return mapped;
 };
 
 export const fetchFarmById = async (id: string): Promise<Farm | undefined> => {
