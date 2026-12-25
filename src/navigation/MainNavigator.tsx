@@ -26,6 +26,8 @@ import { ShareSeedScreen } from '../screens/farmer/ShareSeedScreen';
 import { MyListingsScreen } from '../screens/profile/MyListingsScreen';
 import { SavedScreen } from '../screens/profile/SavedScreen';
 import { AboutScreen } from '../screens/profile/AboutScreen';
+import { BadgesScreen } from '../screens/profile/BadgesScreen';
+import { BadgeCelebration } from '../components/badges/BadgeCelebration';
 
 const App = createNativeStackNavigator<AppStackParams>();
 const Tab = createBottomTabNavigator<MainTabParams>();
@@ -91,6 +93,7 @@ const Tabs = () => {
 };
 
 export const MainNavigator = () => (
+  <>
   <App.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
     <App.Screen name="Tabs" component={Tabs} />
     <App.Screen name="RegisterFarm" component={RegisterFarmScreen} />
@@ -99,5 +102,9 @@ export const MainNavigator = () => (
     <App.Screen name="MyListings" component={MyListingsScreen} />
     <App.Screen name="Saved" component={SavedScreen} />
     <App.Screen name="About" component={AboutScreen} />
+    <App.Screen name="Badges" component={BadgesScreen} />
   </App.Navigator>
+  {/* Celebrates newly earned badges anywhere in the app */}
+  <BadgeCelebration />
+  </>
 );

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
@@ -16,6 +16,9 @@ import { NatureScene } from '../../components/nature/NatureScene';
 import { getCategoryByKey } from '../../constants/categories';
 import { fetchFarmById } from '../../services/api/farms';
 import { contactPerson, openMaps, shareText } from '../../lib/contact';
+import { fetchFarmNatureStars } from '../../services/api/badges';
+import { BADGE_EMOJI, BadgeType } from '../../services/api/natureStars';
+import { useActivityStore } from '../../store/useActivityStore';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'FarmProfile'>;
 
@@ -49,6 +52,10 @@ export const FarmProfileScreen: React.FC<Props> = ({ navigation, route }) => {
   const scrollY = useRef(new Animated.Value(0)).current;
   const [verifiedOpen, setVerifiedOpen] = useState(false);
   const { data: farm, isLoading } = useQuery({ queryKey: ['farm', farmId], queryFn: () => fetchFarmById(farmId) });
+  const starsQ = useQuery({ queryKey: ['farmStars', farmId], queryFn: () => fetchFarmNatureStars(farmId) });
+  const visitFarm = useActivityStore(s => s.visitFarm);
+  // Counts toward the Farm Explorer badge.
+  useEffect(() => { if (farm) visitFarm(farm.id); }, [farm, visitFarm]);
 
   if (isLoading) return <DetailSkeleton />;
   if (!farm) return <NotFound label={t('actions.findFarms')} onBack={() => navigation.goBack()} />;
@@ -104,6 +111,26 @@ export const FarmProfileScreen: React.FC<Props> = ({ navigation, route }) => {
                 </View>
               ))}
             </View>
+          )}
+
+          {(farm.verified || !!starsQ.data?.length) && (
+            <>
+              <Text style={styles.sectionTitle}>🏅  {t('badges.recognitions')}</Text>
+              <View style={styles.chips}>
+                {farm.verified && (
+                  <PressableScale style={styles.recog} onPress={() => setVerifiedOpen(true)}>
+                    <Text style={styles.recogEmoji}>✅</Text>
+                    <Text style={styles.recogText}>{t('verified.badge')}</Text>
+                  </PressableScale>
+                )}
+                {starsQ.data?.map(s => (
+                  <View key={s.id} style={[styles.recog, styles.recogStar]}>
+                    <Text style={styles.recogEmoji}>{BADGE_EMOJI[s.badge as BadgeType] ?? '⭐'}</Text>
+                    <Text style={styles.recogText}>{t(`badges.stars.${s.badge}`)}</Text>
+                  </View>
+                ))}
+              </View>
+            </>
           )}
 
           <Text style={styles.sectionTitle}>{t('farmDetail.practices')}</Text>
@@ -174,6 +201,10 @@ const styles = StyleSheet.create({
   factText: { fontSize: FontSize.sm, fontWeight: '800', color: Colors.primaryDark },
   sectionTitle: { fontSize: FontSize.xl, fontWeight: '900', color: Colors.textMain, letterSpacing: -0.5, marginTop: 28, marginBottom: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  recog: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radius.full, backgroundColor: Colors.primaryLight },
+  recogStar: { backgroundColor: '#FFF6DE' },
+  recogEmoji: { fontSize: 16 },
+  recogText: { fontSize: FontSize.sm, fontWeight: '800', color: Colors.primaryDark },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radius.full, borderWidth: 1 },
   chipText: { fontSize: FontSize.sm, fontWeight: '700' },
   muted: { fontSize: FontSize.sm, color: Colors.textMuted },

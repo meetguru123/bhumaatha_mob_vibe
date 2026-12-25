@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { ProfileTabParams } from '../../navigation/types';
@@ -17,8 +16,7 @@ import { useSavedStore } from '../../store/useSavedStore';
 import { LANGUAGES } from '../../constants/languages';
 import { getCategoryByKey } from '../../constants/categories';
 import { Language, UserRole } from '../../types';
-import { BADGE_EMOJI, fetchMyNatureStars } from '../../services/api/natureStars';
-import { SkeletonBox } from '../../components/common/SkeletonCard';
+import { LevelCard } from '../../components/badges/LevelCard';
 
 type Props = NativeStackScreenProps<ProfileTabParams, 'ProfileScreen'>;
 
@@ -38,7 +36,6 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   const savedCount = useSavedStore(s => s.items.length);
   const [showLangPicker, setShowLangPicker] = useState(false);
   const scrollY = useRef(new Animated.Value(0)).current;
-  const starsQ = useQuery({ queryKey: ['natureStars', user?.id], queryFn: () => fetchMyNatureStars(user!.id), enabled: !!user });
 
   const handleLogout = () => {
     Alert.alert(t('profile.logoutTitle'), t('profile.logoutBody'), [
@@ -107,21 +104,9 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
             </View>
           </View>
 
-          {/* Nature Stars */}
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>⭐  {t('profile.badges')}</Text>
-            {starsQ.isLoading ? (
-              <View style={styles.badges}>{[0, 1, 2].map(i => <SkeletonBox key={i} width={84} height={84} borderRadius={Radius.md} />)}</View>
-            ) : starsQ.data?.length ? (
-              <View style={styles.badges}>
-                {starsQ.data.map(s => (
-                  <View key={s.id} style={styles.badge}>
-                    <Text style={styles.badgeEmoji}>{BADGE_EMOJI[s.badge]}</Text>
-                    <Text style={styles.badgeName} numberOfLines={2}>{s.badge.replace(/_/g, ' ')}</Text>
-                  </View>
-                ))}
-              </View>
-            ) : <Text style={styles.muted}>{t('profile.noBadges')}</Text>}
+          {/* Badges & eco level — tap to see every badge and how to earn it */}
+          <View style={styles.badgesWrap}>
+            <LevelCard compact onPress={() => appNav.navigate('Badges')} />
           </View>
 
           <View style={styles.card}>
@@ -223,6 +208,7 @@ const styles = StyleSheet.create({
   roleTextOn: { color: '#fff' },
   roleDesc: { fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
   roleDescOn: { color: 'rgba(255,255,255,0.8)' },
+  badgesWrap: { marginBottom: 14 },
   card: { backgroundColor: Colors.surface, borderRadius: Radius.lg, padding: 20, marginBottom: 14, ...Shadow.sm },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardTitle: { fontSize: FontSize.lg, fontWeight: '900', color: Colors.textMain, marginBottom: 12, letterSpacing: -0.3 },

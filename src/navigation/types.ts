@@ -56,4 +56,5 @@ export type AppStackParams = {
   MyListings: undefined;
   Saved: undefined;
   About: undefined;
+  Badges: undefined;
 };

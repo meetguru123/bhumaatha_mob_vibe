@@ -58,6 +58,7 @@ export const EventDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   const reserve = useMutation({
     mutationFn: () => reserveEvent(eventId, userId, type!, adults, kids),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['badgeStats'] }); // may unlock a badge
       queryClient.invalidateQueries({ queryKey: ['myReservation', eventId] });
       if (total > 0) Alert.alert(t('eventDetail.reserved'), t('eventDetail.payLater'));
     },
@@ -65,12 +66,12 @@ export const EventDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   });
   const cancel = useMutation({
     mutationFn: () => cancelReservation(myResQ.data!.id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['myReservation', eventId] }),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['myReservation', eventId] }); queryClient.invalidateQueries({ queryKey: ['badgeStats'] }); },
     onError: (e: Error) => Alert.alert(t('common.error'), e.message),
   });
   const volunteer = useMutation({
     mutationFn: () => (volunteering ? withdrawFromEvent(volQ.data!.id, eventId) : signUpForEvent(volQ.data!.id, eventId)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['volunteerSignups'] }),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['volunteerSignups'] }); queryClient.invalidateQueries({ queryKey: ['badgeStats'] }); },
     onError: (e: Error) => Alert.alert(t('common.error'), e.message),
   });
 

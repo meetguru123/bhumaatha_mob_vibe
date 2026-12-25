@@ -36,6 +36,7 @@ export const VolunteerScreen: React.FC = () => {
   const save = useMutation({
     mutationFn: () => saveVolunteerProfile(userId, bio, avail),
     onSuccess: p => {
+      queryClient.invalidateQueries({ queryKey: ['badgeStats'] }); // may unlock a badge
       queryClient.setQueryData(['volunteerProfile', userId], p);
       Alert.alert(t('volunteerScreen.saved'));
     },
@@ -44,7 +45,7 @@ export const VolunteerScreen: React.FC = () => {
 
   const toggleSignup = useMutation({
     mutationFn: ({ eventId, on }: { eventId: string; on: boolean }) => (on ? signUpForEvent(profile!.id, eventId) : withdrawFromEvent(profile!.id, eventId)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['volunteerSignups'] }),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['volunteerSignups'] }); queryClient.invalidateQueries({ queryKey: ['badgeStats'] }); },
     onError: (e: Error) => Alert.alert(t('common.error'), e.message),
   });
 

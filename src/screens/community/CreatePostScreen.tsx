@@ -24,6 +24,7 @@ export const CreatePostScreen: React.FC<Props> = ({ navigation }) => {
   const mutation = useMutation({
     mutationFn: () => createPost(userId, content, category),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['badgeStats'] }); // may unlock a badge
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       navigation.goBack();
     },

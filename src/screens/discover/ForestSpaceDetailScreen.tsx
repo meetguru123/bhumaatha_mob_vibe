@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Animated, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
@@ -13,6 +13,7 @@ import { StatusScrim } from '../../components/common/StatusScrim';
 import { fetchForestSpaceById } from '../../services/api/forestSpaces';
 import { openMaps, shareText } from '../../lib/contact';
 import { DetailSkeleton, NotFound } from './FarmProfileScreen';
+import { useActivityStore } from '../../store/useActivityStore';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'ForestSpaceDetail'>;
 
@@ -30,6 +31,9 @@ export const ForestSpaceDetailScreen: React.FC<Props> = ({ navigation, route }) 
   const insets = useSafeAreaInsets();
   const scrollY = useRef(new Animated.Value(0)).current;
   const { data: space, isLoading } = useQuery({ queryKey: ['forest_space', forestSpaceId], queryFn: () => fetchForestSpaceById(forestSpaceId) });
+  const visitForest = useActivityStore(s => s.visitForest);
+  // Counts toward the Forest Friend badge.
+  useEffect(() => { if (space) visitForest(space.id); }, [space, visitForest]);
 
   if (isLoading) return <DetailSkeleton />;
   if (!space) return <NotFound label={t('home.forestSpaces')} onBack={() => navigation.goBack()} />;

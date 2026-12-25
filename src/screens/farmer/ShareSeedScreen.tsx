@@ -35,6 +35,7 @@ export const ShareSeedScreen: React.FC = () => {
       price: how === 'sale' ? Number(price) : undefined,
     }),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['badgeStats'] }); // may unlock a badge
       queryClient.invalidateQueries({ queryKey: ['seeds'] });
       queryClient.invalidateQueries({ queryKey: ['mySeeds'] });
       Alert.alert(t('shareSeed.successTitle'), t('shareSeed.successBody'), [{ text: t('common.ok'), onPress: () => navigation.goBack() }]);

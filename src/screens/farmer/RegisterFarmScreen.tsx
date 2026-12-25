@@ -44,6 +44,7 @@ export const RegisterFarmScreen: React.FC = () => {
       lat: coords?.lat, lng: coords?.lng,
     }),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['badgeStats'] }); // may unlock a badge
       queryClient.invalidateQueries({ queryKey: ['myFarms'] });
       Alert.alert(t('registerFarm.successTitle'), t('registerFarm.successBody', { phone }), [
         { text: t('common.ok'), onPress: () => navigation.replace('MyListings') },

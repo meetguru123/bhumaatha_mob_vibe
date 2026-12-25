@@ -1,5 +1,28 @@
 // New strings for the user-centric redesign. Merged over locales/en.json.
 export default {
+  badges: {
+    title: 'Badges', subtitle: 'Every badge is a small act for nature', seeAll: 'See all badges',
+    points: '{{n}} eco points', earnedCount: '{{n}} earned', nextLevel: '{{n}} points to {{level}}', maxLevel: 'Highest level reached 🌏',
+    progress: '{{cur}} / {{goal}}', toGo: '{{n}} more to unlock', tier: 'Level {{n}}', done: 'All levels earned', comingSoon: 'Coming soon', go: 'Start',
+    natureStars: 'Nature Stars', natureStarsSub: 'Special recognition from the BHUMATA team', noStars: 'Volunteer, share seeds or protect a forest — our team notices.',
+    newTitle: 'New badge! 🎉', newBody: 'You earned {{badge}}', newTier: '{{badge}} — level {{n}}', more: '+{{n}} more', awesome: 'Wonderful',
+    recognitions: 'Recognitions',
+    levels: { seed: 'Seed', sprout: 'Sprout', sapling: 'Sapling', tree: 'Tree', forest: 'Forest' },
+    stars: { green_champion: 'Green Champion', water_guardian: 'Water Guardian', seed_saver_hero: 'Seed Saver Hero', forest_keeper: 'Forest Keeper', solar_farmer: 'Solar Farmer', community_star: 'Community Star' },
+    welcome: { title: 'Welcome Sprout', desc: 'Joined the BHUMATA community' },
+    seedKeeper: { title: 'Seed Keeper', desc: 'Share native seeds with others' },
+    farmSteward: { title: 'Farm Steward', desc: 'Register your farm' },
+    verifiedFarm: { title: 'Verified Farmer', desc: 'Get your farm verified' },
+    desiGuardian: { title: 'Desi Guardian', desc: 'Run a verified farm with desi cows' },
+    openGate: { title: 'Open Gate', desc: 'Welcome guests with a verified farm stay' },
+    helpingHands: { title: 'Helping Hands', desc: 'Volunteer at events' },
+    earthHours: { title: 'Earth Hours', desc: 'Give hours as a volunteer' },
+    gatherer: { title: 'Gatherer', desc: 'Reserve a spot at community events' },
+    explorer: { title: 'Farm Explorer', desc: 'Discover natural farms' },
+    forestFriend: { title: 'Forest Friend', desc: 'Discover forest spaces' },
+    natureLover: { title: 'Nature Lover', desc: 'Save farms and forests you love' },
+    voice: { title: 'Voice of the Soil', desc: 'Share posts with the community' },
+  },
   common: { done: 'Done', ok: 'OK', error: 'Something went wrong', tryAgain: 'Please try again.', comingSoon: 'Coming soon', required: 'Please fill the required fields' },
   home: {
     greetMorning: 'Good morning', greetAfternoon: 'Good afternoon', greetEvening: 'Good evening', friend: 'Friend',
