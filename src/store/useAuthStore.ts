@@ -93,20 +93,27 @@ export const useAuthStore = create<AuthState>()(
             });
 
             setTimeout(async () => {
-              const { data: profile } = await supabase
-                .from('users')
-                .select('first_name, last_name, phone, avatar_url, is_verified')
-                .eq('id', authUser.id)
-                .single();
-              if (!profile || get().user?.id !== authUser.id) return;
+              // The cached session can hold stale metadata (e.g. roles changed on another
+              // device), so read the account fresh from the server.
+              const [{ data: fresh }, { data: profile }] = await Promise.all([
+                supabase.auth.getUser(),
+                supabase.from('users').select('first_name, last_name, phone, avatar_url, is_verified').eq('id', authUser.id).single(),
+              ]);
+              if (get().user?.id !== authUser.id) return;
+              const freshRoles = fresh.user && !get().pendingRoles ? rolesFrom(fresh.user.user_metadata, null) : get().user?.roles ?? roles;
+              if (!profile) {
+                const cur = get().user;
+                if (cur) set({ user: { ...cur, role: freshRoles[0], roles: freshRoles } });
+                return;
+              }
               const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(' ');
               const user: User = {
                 id: authUser.id,
                 name: fullName || authUser.email || authUser.phone || 'User',
                 phone: (profile.phone ?? authUser.phone ?? '').replace(/^\+91/, ''),
                 email: authUser.email,
-                role: get().user?.role ?? role,
-                roles: get().user?.roles ?? roles,
+                role: freshRoles[0],
+                roles: freshRoles,
                 avatar: profile.avatar_url ?? undefined,
                 verificationBadge: profile.is_verified ?? false,
               };
