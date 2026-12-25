@@ -1,0 +1,66 @@
+import React from 'react';
+import { LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { Colors, FontSize, Radius, Shadow } from '../constants/theme';
+
+const ICONS: Record<string, [string, string]> = {
+  Home: ['home-variant', 'home-variant-outline'],
+  Discover: ['compass', 'compass-outline'],
+  Marketplace: ['storefront', 'storefront-outline'],
+  Community: ['account-group', 'account-group-outline'],
+  Profile: ['account-circle', 'account-circle-outline'],
+};
+
+/** Floating dark pill tab bar; the active tab expands into a lime capsule with its label. */
+export const FloatingTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation, insets }) => {
+  // Hide on pushed detail screens (farm profile, product, etc.) so their footers stay usable.
+  const focused = state.routes[state.index];
+  const nested = focused.state as { index?: number } | undefined;
+  if (nested?.index && nested.index > 0) return null;
+
+  return (
+    <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, 10) + 6 }]}>
+      <View style={styles.bar}>
+        {state.routes.map((route, i) => {
+          const isFocused = state.index === i;
+          const { options } = descriptors[route.key];
+          const label = typeof options.tabBarLabel === 'string' ? options.tabBarLabel : route.name;
+          const [on, off] = ICONS[route.name] ?? ['circle', 'circle-outline'];
+
+          const onPress = () => {
+            const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+            if (!isFocused && !event.defaultPrevented) {
+              LayoutAnimation.configureNext(LayoutAnimation.create(220, 'easeInEaseOut', 'scaleXY'));
+              navigation.navigate(route.name, route.params);
+            }
+          };
+
+          return (
+            <Pressable
+              key={route.key}
+              onPress={onPress}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isFocused }}
+              accessibilityLabel={label}
+              style={[styles.item, isFocused && styles.itemActive]}>
+              <Icon name={isFocused ? on : off} size={22} color={isFocused ? Colors.primaryDark : 'rgba(255,255,255,0.62)'} />
+              {isFocused && <Text style={styles.label} numberOfLines={1}>{label}</Text>}
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  wrap: { position: 'absolute', left: 16, right: 16 },
+  bar: {
+    flexDirection: 'row', alignItems: 'center', height: 66, borderRadius: Radius.full,
+    backgroundColor: 'rgba(12,38,26,0.97)', paddingHorizontal: 8, ...Shadow.lg,
+  },
+  item: { flex: 1, height: 50, borderRadius: Radius.full, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' },
+  itemActive: { flex: 2.1, backgroundColor: Colors.lime, gap: 6, paddingHorizontal: 10 },
+  label: { color: Colors.primaryDark, fontSize: FontSize.sm, fontWeight: '800' },
+});

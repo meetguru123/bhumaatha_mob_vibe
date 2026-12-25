@@ -1,10 +1,11 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
-import { MainTabParams, HomeTabParams, DiscoverTabParams, MarketplaceTabParams, CommunityTabParams, ProfileTabParams } from './types';
-import { Colors } from '../constants/theme';
+import {
+  AppStackParams, MainTabParams, HomeTabParams, DiscoverTabParams, MarketplaceTabParams, CommunityTabParams, ProfileTabParams,
+} from './types';
+import { FloatingTabBar } from './FloatingTabBar';
 
 import { HomeScreen } from '../screens/home/HomeScreen';
 import { DiscoverScreen } from '../screens/discover/DiscoverScreen';
@@ -14,16 +15,19 @@ import { EventDetailScreen } from '../screens/events/EventDetailScreen';
 import { SeedDetailScreen } from '../screens/seeds/SeedDetailScreen';
 import { MarketplaceScreen } from '../screens/marketplace/MarketplaceScreen';
 import { ProductDetailScreen } from '../screens/marketplace/ProductDetailScreen';
-import { AddProductScreen } from '../screens/marketplace/AddProductScreen';
 import { CommunityScreen } from '../screens/community/CommunityScreen';
 import { PostDetailScreen } from '../screens/community/PostDetailScreen';
 import { CreatePostScreen } from '../screens/community/CreatePostScreen';
 import { ProfileScreen } from '../screens/profile/ProfileScreen';
-import { SettingsScreen } from '../screens/profile/SettingsScreen';
-import { SeedDatabaseScreen } from '../screens/seeds/SeedDatabaseScreen';
-import { VolunteerScreen } from '../screens/volunteer/VolunteerScreen';
 import { PreferencesScreen } from '../screens/onboarding/PreferencesScreen';
+import { VolunteerScreen } from '../screens/volunteer/VolunteerScreen';
+import { RegisterFarmScreen } from '../screens/farmer/RegisterFarmScreen';
+import { ShareSeedScreen } from '../screens/farmer/ShareSeedScreen';
+import { MyListingsScreen } from '../screens/profile/MyListingsScreen';
+import { SavedScreen } from '../screens/profile/SavedScreen';
+import { AboutScreen } from '../screens/profile/AboutScreen';
 
+const App = createNativeStackNavigator<AppStackParams>();
 const Tab = createBottomTabNavigator<MainTabParams>();
 const HomeStack = createNativeStackNavigator<HomeTabParams>();
 const DiscoverStack = createNativeStackNavigator<DiscoverTabParams>();
@@ -31,8 +35,10 @@ const MarketplaceStack = createNativeStackNavigator<MarketplaceTabParams>();
 const CommunityStack = createNativeStackNavigator<CommunityTabParams>();
 const ProfileStack = createNativeStackNavigator<ProfileTabParams>();
 
+const stackOptions = { headerShown: false, animation: 'fade_from_bottom' } as const;
+
 const HomeNavigator = () => (
-  <HomeStack.Navigator screenOptions={{ headerShown: false }}>
+  <HomeStack.Navigator screenOptions={stackOptions}>
     <HomeStack.Screen name="HomeScreen" component={HomeScreen} />
     <HomeStack.Screen name="FarmProfile" component={FarmProfileScreen} />
     <HomeStack.Screen name="ForestSpaceDetail" component={ForestSpaceDetailScreen} />
@@ -40,7 +46,7 @@ const HomeNavigator = () => (
 );
 
 const DiscoverNavigator = () => (
-  <DiscoverStack.Navigator screenOptions={{ headerShown: false }}>
+  <DiscoverStack.Navigator screenOptions={stackOptions}>
     <DiscoverStack.Screen name="DiscoverScreen" component={DiscoverScreen} />
     <DiscoverStack.Screen name="FarmProfile" component={FarmProfileScreen} />
     <DiscoverStack.Screen name="ForestSpaceDetail" component={ForestSpaceDetailScreen} />
@@ -50,15 +56,14 @@ const DiscoverNavigator = () => (
 );
 
 const MarketplaceNavigator = () => (
-  <MarketplaceStack.Navigator screenOptions={{ headerShown: false }}>
+  <MarketplaceStack.Navigator screenOptions={stackOptions}>
     <MarketplaceStack.Screen name="MarketplaceScreen" component={MarketplaceScreen} />
     <MarketplaceStack.Screen name="ProductDetail" component={ProductDetailScreen} />
-    <MarketplaceStack.Screen name="AddProduct" component={AddProductScreen} />
   </MarketplaceStack.Navigator>
 );
 
 const CommunityNavigator = () => (
-  <CommunityStack.Navigator screenOptions={{ headerShown: false }}>
+  <CommunityStack.Navigator screenOptions={stackOptions}>
     <CommunityStack.Screen name="CommunityScreen" component={CommunityScreen} />
     <CommunityStack.Screen name="PostDetail" component={PostDetailScreen} />
     <CommunityStack.Screen name="CreatePost" component={CreatePostScreen} />
@@ -66,49 +71,16 @@ const CommunityNavigator = () => (
 );
 
 const ProfileNavigator = () => (
-  <ProfileStack.Navigator screenOptions={{ headerShown: false }}>
+  <ProfileStack.Navigator screenOptions={stackOptions}>
     <ProfileStack.Screen name="ProfileScreen" component={ProfileScreen} />
     <ProfileStack.Screen name="EditPreferences" component={PreferencesScreen as any} initialParams={{ fromProfile: true }} />
-    <ProfileStack.Screen name="SeedDatabase" component={SeedDatabaseScreen} />
-    <ProfileStack.Screen name="VolunteerListings" component={VolunteerScreen} />
-    <ProfileStack.Screen name="Settings" component={SettingsScreen} />
   </ProfileStack.Navigator>
 );
 
-export const MainNavigator = () => {
+const Tabs = () => {
   const { t } = useTranslation();
-
   return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: Colors.primaryBright,
-        tabBarInactiveTintColor: '#8E8E93',
-        tabBarStyle: {
-          backgroundColor: '#1C1C1E',
-          borderTopWidth: 0,
-          paddingBottom: 8,
-          paddingTop: 8,
-          height: 68,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: -4 },
-          shadowOpacity: 0.15,
-          shadowRadius: 12,
-          elevation: 10,
-        },
-        tabBarLabelStyle: { fontSize: 10, fontWeight: '600', marginTop: 2 },
-        tabBarIcon: ({ color, size, focused }) => {
-          const icons: Record<string, [string, string]> = {
-            Home: ['home', 'home-outline'],
-            Discover: ['compass', 'compass-outline'],
-            Marketplace: ['storefront', 'storefront-outline'],
-            Community: ['account-group', 'account-group-outline'],
-            Profile: ['account-circle', 'account-circle-outline'],
-          };
-          const [active, inactive] = icons[route.name] ?? ['circle', 'circle-outline'];
-          return <Icon name={focused ? active : inactive} size={size} color={color} />;
-        },
-      })}>
+    <Tab.Navigator tabBar={props => <FloatingTabBar {...props} />} screenOptions={{ headerShown: false }}>
       <Tab.Screen name="Home" component={HomeNavigator} options={{ tabBarLabel: t('tabs.home') }} />
       <Tab.Screen name="Discover" component={DiscoverNavigator} options={{ tabBarLabel: t('tabs.discover') }} />
       <Tab.Screen name="Marketplace" component={MarketplaceNavigator} options={{ tabBarLabel: t('tabs.marketplace') }} />
@@ -117,3 +89,15 @@ export const MainNavigator = () => {
     </Tab.Navigator>
   );
 };
+
+export const MainNavigator = () => (
+  <App.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+    <App.Screen name="Tabs" component={Tabs} />
+    <App.Screen name="RegisterFarm" component={RegisterFarmScreen} />
+    <App.Screen name="ShareSeed" component={ShareSeedScreen} />
+    <App.Screen name="Volunteer" component={VolunteerScreen} />
+    <App.Screen name="MyListings" component={MyListingsScreen} />
+    <App.Screen name="Saved" component={SavedScreen} />
+    <App.Screen name="About" component={AboutScreen} />
+  </App.Navigator>
+);

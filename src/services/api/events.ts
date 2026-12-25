@@ -58,7 +58,7 @@ export const fetchEvents = async (categories?: CategoryKey[]): Promise<Event[]> 
 export const fetchEventById = async (id: string): Promise<Event | undefined> => {
   const { data, error } = await supabase
     .from('events')
-    .select('id, name, start_date, end_date, address, host_name, description, photos, capacity, is_parking, is_pet_friendly, event_category(name)')
+    .select('id, name, start_date, end_date, address, lat, long, host_name, description, photos, capacity, is_parking, is_pet_friendly, event_category(name)')
     .eq('id', id)
     .single();
 
@@ -76,5 +76,64 @@ export const fetchEventById = async (id: string): Promise<Event | undefined> => 
     organizer: data.host_name ?? 'BHUMATA',
     category: CATEGORY_MAP[catName] ?? 'WORKSHOPS_EVENTS',
     image: data.photos?.[0],
+    lat: data.lat ?? 0,
+    lng: data.long ?? 0,
+    capacity: data.capacity ?? undefined,
+    parking: !!data.is_parking,
+    petFriendly: !!data.is_pet_friendly,
   };
+};
+
+export interface ReservationType {
+  id: string;
+  name: string;
+  adultPrice: number;
+  kidPrice: number;
+}
+
+export const fetchReservationTypes = async (eventId: string): Promise<ReservationType[]> => {
+  const { data, error } = await supabase
+    .from('reservation_types')
+    .select('id, name, adult_price, kid_price, adult_d_price, kid_d_price')
+    .eq('event_id', eventId)
+    .order('adult_price', { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(r => ({
+    id: r.id,
+    name: r.name,
+    adultPrice: Number(r.adult_d_price ?? r.adult_price ?? 0),
+    kidPrice: Number(r.kid_d_price ?? r.kid_price ?? 0),
+  }));
+};
+
+export const fetchMyReservation = async (eventId: string, userId: string) => {
+  const { data, error } = await supabase
+    .from('reservations')
+    .select('id, adult_count, kid_count, total_amount, is_paid')
+    .eq('event_id', eventId)
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? { id: data.id, adults: data.adult_count ?? 1, kids: data.kid_count ?? 0, total: Number(data.total_amount ?? 0), paid: !!data.is_paid } : null;
+};
+
+/** Reserves spots. Paid reservations stay unpaid until online payment launches; organisers confirm. */
+export const reserveEvent = async (eventId: string, userId: string, type: ReservationType, adults: number, kids: number) => {
+  const total = adults * type.adultPrice + kids * type.kidPrice;
+  const { error } = await supabase.from('reservations').insert({
+    event_id: eventId,
+    reservation_type_id: type.id,
+    user_id: userId,
+    adult_count: adults,
+    kid_count: kids,
+    total_amount: total,
+    is_paid: total === 0,
+    notes: 'Reserved from the BHUMATA app',
+  });
+  if (error) throw new Error(error.message);
+};
+
+export const cancelReservation = async (reservationId: string) => {
+  const { error } = await supabase.from('reservations').delete().eq('id', reservationId).eq('is_paid', false);
+  if (error) throw new Error(error.message);
 };

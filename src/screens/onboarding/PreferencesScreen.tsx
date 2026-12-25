@@ -55,7 +55,7 @@ export const PreferencesScreen: React.FC<Props> = ({ navigation, route }) => {
             color={cat.color}
           />
         ))}
-        <View style={{ height: 100 }} />
+        <View style={styles.spacer} />
       </ScrollView>
 
       <View style={styles.footer}>
@@ -84,7 +84,8 @@ const styles = StyleSheet.create({
   title: { fontSize: FontSize.xxxl, fontWeight: '900', color: Colors.textMain, marginBottom: Spacing.sm },
   subtitle: { fontSize: FontSize.md, color: Colors.textMuted, lineHeight: 22 },
   scroll: { flex: 1 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', padding: Spacing.md },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', padding: Spacing.md },
+  spacer: { width: '100%', height: 40 },
   footer: { padding: Spacing.lg, paddingBottom: 32, backgroundColor: Colors.background, borderTopWidth: 1, borderTopColor: Colors.border },
   minError: { fontSize: FontSize.xs, color: Colors.error, marginBottom: 6, textAlign: 'center' },
   countBadge: { alignItems: 'center', marginBottom: Spacing.sm },

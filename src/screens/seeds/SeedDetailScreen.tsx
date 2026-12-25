@@ -1,98 +1,105 @@
-import React, { useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, StatusBar, Image } from 'react-native';
+import React from 'react';
+import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { DiscoverTabParams } from '../../navigation/types';
-import { Colors, FontSize, Spacing, Radius } from '../../constants/theme';
+import { Colors, FontSize, Radius, Spacing } from '../../constants/theme';
 import { fetchSeedById } from '../../services/api/seeds';
-import { Badge } from '../../components/common/Badge';
+import { DetailHero } from '../../components/common/DetailHero';
+import { PressableScale } from '../../components/common/PressableScale';
+import { DetailSkeleton, NotFound } from '../discover/FarmProfileScreen';
+import { contactPerson, shareText } from '../../lib/contact';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'SeedDetail'>;
+
+const SEED_FALLBACK = 'https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?w=800';
 
 export const SeedDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   const { seedId } = route.params;
   const { t } = useTranslation();
-  const [requested, setRequested] = useState(false);
+  const insets = useSafeAreaInsets();
   const { data: seed, isLoading } = useQuery({ queryKey: ['seed', seedId], queryFn: () => fetchSeedById(seedId) });
 
-  if (isLoading || !seed) return <View style={styles.flex} />;
+  if (isLoading) return <DetailSkeleton />;
+  if (!seed) return <NotFound label={t('actions.seeds')} onBack={() => navigation.goBack()} />;
 
-  const availColor = seed.availability === 'available' ? Colors.success : seed.availability === 'limited' ? Colors.warning : Colors.error;
-  const availBg = seed.availability === 'available' ? '#E8F5E9' : seed.availability === 'limited' ? '#FFF8E1' : '#FFEBEE';
+  const how = seed.exchangeType === 'sale' ? t('seedDetail.sale', { price: seed.price ?? 0 }) : t(`seedDetail.${seed.exchangeType ?? 'exchange'}`);
+  const grower = seed.grower || t('seedDetail.noGrower');
+  const rows = [
+    { label: t('seedDetail.type'), value: how, icon: seed.exchangeType === 'free' ? 'gift-outline' : seed.exchangeType === 'sale' ? 'currency-inr' : 'swap-horizontal' },
+    seed.quantity != null ? { label: t('seedDetail.quantity'), value: `${seed.quantity} ${seed.uom ?? ''}`.trim(), icon: 'counter' } : null,
+    seed.cropType ? { label: t('seedDetail.crop'), value: seed.cropType, icon: 'sprout-outline' } : null,
+    seed.origin && seed.origin !== seed.cropType ? { label: t('seedDetail.botanical'), value: seed.origin, icon: 'flask-outline' } : null,
+    { label: t('seedDetail.grower'), value: grower, icon: 'account-heart-outline' },
+  ].filter(Boolean) as { label: string; value: string; icon: string }[];
 
   return (
-    <View style={styles.flex}>
-      <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
-      <ScrollView>
-        <View style={styles.hero}>
-          <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-            <Text style={styles.backText}>← {t('common.back')}</Text>
-          </TouchableOpacity>
-          {seed.image ? (
-            <Image source={{ uri: seed.image }} style={styles.seedImg} resizeMode="cover" />
-          ) : (
-            <View style={styles.seedPlaceholder}><Text style={{ fontSize: 64 }}>🌱</Text></View>
-          )}
-        </View>
-
-        <View style={styles.body}>
+    <View style={styles.root}>
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <DetailHero
+          images={seed.image ? [seed.image] : []}
+          fallback={SEED_FALLBACK}
+          height={340}
+          onBack={() => navigation.goBack()}
+          badge={`🌱 ${how}`}
+          onShare={() => shareText(`${seed.name}${seed.localName ? ` (${seed.localName})` : ''} — ${how} · BHUMATA 🌱`)}
+          saveItem={{ id: seed.id, kind: 'seed', title: seed.name, subtitle: seed.localName, image: seed.image }}
+        />
+        <View style={styles.sheet}>
+          <View style={styles.handle} />
           <Text style={styles.name}>{seed.name}</Text>
-          {seed.localName && <Text style={styles.localName}>{seed.localName}</Text>}
-          <Badge label={t(`seeds.${seed.availability}`)} color={availBg} textColor={availColor} />
+          {!!seed.localName && <Text style={styles.local}>{seed.localName}</Text>}
 
-          <View style={styles.infoGrid}>
-            <InfoRow label={t('seeds.origin')} value={seed.origin} />
-            <InfoRow label={t('seeds.grower')} value={seed.grower} />
-            <InfoRow label="Crop Type" value={seed.cropType} />
-            <InfoRow label="Location" value={seed.location} />
-            <InfoRow label="Variety" value={t(`seeds.${seed.category}`)} />
+          <View style={styles.rows}>
+            {rows.map(r => (
+              <View key={r.label} style={styles.row}>
+                <View style={styles.rowIcon}><Icon name={r.icon} size={18} color={Colors.primary} /></View>
+                <Text style={styles.rowLabel}>{r.label}</Text>
+                <Text style={styles.rowValue} numberOfLines={1}>{r.value}</Text>
+              </View>
+            ))}
           </View>
 
-          <Text style={styles.sectionTitle}>About this Seed</Text>
-          <Text style={styles.description}>{seed.description}</Text>
+          {!!seed.description && (
+            <>
+              <Text style={styles.sectionTitle}>{t('seedDetail.about')}</Text>
+              <Text style={styles.description}>{seed.description}</Text>
+            </>
+          )}
         </View>
       </ScrollView>
 
-      <View style={styles.footer}>
-        <TouchableOpacity
-          style={[styles.requestBtn, requested && styles.requestedBtn, seed.availability === 'unavailable' && styles.disabledBtn]}
-          onPress={() => seed.availability !== 'unavailable' && setRequested(r => !r)}>
-          <Text style={styles.requestText}>
-            {seed.availability === 'unavailable' ? t('seeds.unavailable') : requested ? '✓ Requested' : t('seeds.requestSeed')}
-          </Text>
-        </TouchableOpacity>
+      <View style={[styles.footer, { paddingBottom: insets.bottom + 14 }]}>
+        <PressableScale
+          style={styles.primaryBtn}
+          onPress={() => contactPerson(seed.growerPhone, grower, t('seedDetail.askMsg', { name: grower, seed: seed.name }))}>
+          <Icon name="whatsapp" size={22} color={Colors.primaryDark} />
+          <Text style={styles.primaryText}>{t('seedDetail.ask')}</Text>
+        </PressableScale>
       </View>
     </View>
   );
 };
 
-const InfoRow = ({ label, value }: { label: string; value: string }) => (
-  <View style={styles.infoRow}>
-    <Text style={styles.infoLabel}>{label}</Text>
-    <Text style={styles.infoValue}>{value}</Text>
-  </View>
-);
-
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: Colors.background },
-  hero: { backgroundColor: Colors.accent, padding: Spacing.lg, paddingTop: 48 },
-  backBtn: { marginBottom: Spacing.md },
-  backText: { fontSize: FontSize.md, color: Colors.primary, fontWeight: '600' },
-  seedImg: { width: '100%', height: 200, borderRadius: Radius.md },
-  seedPlaceholder: { height: 180, alignItems: 'center', justifyContent: 'center' },
-  body: { padding: Spacing.lg },
-  name: { fontSize: FontSize.xxl, fontWeight: '900', color: Colors.textMain, marginBottom: 4 },
-  localName: { fontSize: FontSize.md, color: Colors.secondary, fontStyle: 'italic', marginBottom: Spacing.sm },
-  infoGrid: { backgroundColor: Colors.surface, borderRadius: Radius.md, padding: Spacing.md, marginTop: Spacing.lg },
-  infoRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: Colors.border },
-  infoLabel: { fontSize: FontSize.sm, color: Colors.textMuted, fontWeight: '600' },
-  infoValue: { fontSize: FontSize.sm, color: Colors.textMain, fontWeight: '500' },
-  sectionTitle: { fontSize: FontSize.lg, fontWeight: '700', color: Colors.textMain, marginTop: Spacing.lg, marginBottom: Spacing.sm },
-  description: { fontSize: FontSize.md, color: Colors.textMain, lineHeight: 24 },
-  footer: { padding: Spacing.md, borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.surface },
-  requestBtn: { backgroundColor: Colors.primary, paddingVertical: 16, borderRadius: Radius.md, alignItems: 'center' },
-  requestedBtn: { backgroundColor: Colors.success },
-  disabledBtn: { backgroundColor: Colors.border },
-  requestText: { color: '#fff', fontWeight: '700', fontSize: FontSize.lg },
+  root: { flex: 1, backgroundColor: Colors.background },
+  scroll: { paddingBottom: 130 },
+  sheet: { marginTop: -36, backgroundColor: Colors.background, borderTopLeftRadius: 36, borderTopRightRadius: 36, paddingHorizontal: Spacing.lg, paddingTop: 14 },
+  handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: Colors.separator, marginBottom: 18 },
+  name: { fontSize: FontSize.xxl + 2, fontWeight: '900', color: Colors.textMain, letterSpacing: -0.8 },
+  local: { fontSize: FontSize.md, color: Colors.secondary, fontStyle: 'italic', marginTop: 4 },
+  rows: { marginTop: 18, borderRadius: Radius.lg, backgroundColor: Colors.surface, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border },
+  rowIcon: { width: 34, height: 34, borderRadius: 11, backgroundColor: Colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  rowLabel: { fontSize: FontSize.sm, color: Colors.textMuted, flex: 1 },
+  rowValue: { fontSize: FontSize.md, fontWeight: '800', color: Colors.textMain, maxWidth: '55%' },
+  sectionTitle: { fontSize: FontSize.xl, fontWeight: '900', color: Colors.textMain, letterSpacing: -0.5, marginTop: 26, marginBottom: 10 },
+  description: { fontSize: FontSize.md, color: Colors.textSecondary, lineHeight: 25 },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: Spacing.lg, paddingTop: 14, backgroundColor: 'rgba(243,248,240,0.97)', borderTopWidth: 1, borderTopColor: Colors.border },
+  primaryBtn: { height: 56, borderRadius: 28, backgroundColor: Colors.lime, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  primaryText: { fontSize: FontSize.md, fontWeight: '900', color: Colors.primaryDark },
 });

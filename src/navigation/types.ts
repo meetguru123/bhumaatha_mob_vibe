@@ -24,9 +24,8 @@ export type DiscoverTabParams = {
 };
 
 export type MarketplaceTabParams = {
-  MarketplaceScreen: undefined;
+  MarketplaceScreen: { mode?: 'buy' | 'sell' } | undefined;
   ProductDetail: { productId: string };
-  AddProduct: undefined;
 };
 
 export type CommunityTabParams = {
@@ -38,9 +37,6 @@ export type CommunityTabParams = {
 export type ProfileTabParams = {
   ProfileScreen: undefined;
   EditPreferences: { fromProfile?: boolean };
-  SeedDatabase: undefined;
-  VolunteerListings: undefined;
-  Settings: undefined;
 };
 
 export type MainTabParams = {
@@ -49,4 +45,15 @@ export type MainTabParams = {
   Marketplace: NavigatorScreenParams<MarketplaceTabParams>;
   Community: NavigatorScreenParams<CommunityTabParams>;
   Profile: NavigatorScreenParams<ProfileTabParams>;
+};
+
+/** Top-level stack: the tabs plus screens any tab can open. */
+export type AppStackParams = {
+  Tabs: NavigatorScreenParams<MainTabParams> | undefined;
+  RegisterFarm: undefined;
+  ShareSeed: undefined;
+  Volunteer: undefined;
+  MyListings: undefined;
+  Saved: undefined;
+  About: undefined;
 };

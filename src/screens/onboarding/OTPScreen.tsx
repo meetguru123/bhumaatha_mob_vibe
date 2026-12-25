@@ -22,7 +22,7 @@ type Props = NativeStackScreenProps<OnboardingStackParams, 'OTP'>;
 
 export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
-  const { phone, name, role } = route.params;
+  const { phone } = route.params;
   const [otp, setOtp] = useState('');
   const [timer, setTimer] = useState(30);
   const [loading, setLoading] = useState(false);
@@ -41,6 +41,7 @@ export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
 
     // Dev bypass: 000000 signs into the admin account → real session → real data
     if (__DEV__ && otp === '000000') {
+      // Dev-only test account; this branch is removed from release bundles.
       const { error: devError } = await supabase.auth.signInWithPassword({
         email: 'admin@bhumaatha.com',
         password: '<dev-password>',
@@ -84,7 +85,7 @@ export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
         </TouchableOpacity>
 
         <Text style={styles.title}>{t('auth.verifyOTP')}</Text>
-        <Text style={styles.subtitle}>OTP sent to +91 {phone}</Text>
+        <Text style={styles.subtitle}>{t('auth.otpPlaceholder')} · +91 {phone}</Text>
 
         <View style={styles.card}>
           <View style={styles.otpRow}>

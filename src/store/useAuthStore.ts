@@ -11,8 +11,26 @@ interface AuthState {
   login: (user: User, token: string) => void;
   logout: () => void;
   updateUser: (partial: Partial<User>) => void;
+  /** roles picked on the signup screen, applied once the account signs in */
+  pendingRoles: UserRole[] | null;
+  setPendingRoles: (roles: UserRole[] | null) => void;
+  /** people can be several things at once (farmer + buyer…); saved to their account */
+  setRoles: (roles: UserRole[]) => Promise<void>;
   initSupabaseAuth: () => () => void;
 }
+
+export const ALL_ROLES: UserRole[] = ['farmer', 'consumer', 'volunteer', 'explorer'];
+const valid = (list: unknown): UserRole[] =>
+  Array.isArray(list) ? ALL_ROLES.filter(r => list.includes(r)) : [];
+
+/** Roles saved on the account (`roles`, or the older single `role`), else what was picked at signup. */
+const rolesFrom = (meta: Record<string, unknown> | undefined, pending: UserRole[] | null): UserRole[] => {
+  const saved = valid(meta?.roles);
+  if (saved.length) return saved;
+  const single = valid([meta?.role]);
+  if (single.length) return single;
+  return pending?.length ? pending : ['consumer'];
+};
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -33,27 +51,67 @@ export const useAuthStore = create<AuthState>()(
         if (current) set({ user: { ...current, ...partial } });
       },
 
-      initSupabaseAuth: () => {
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-          if (session?.user) {
-            const { data: profile } = await supabase
-              .from('users')
-              .select('first_name, last_name, phone, avatar_url, is_verified')
-              .eq('id', session.user.id)
-              .single();
+      pendingRoles: null,
+      setPendingRoles: (roles) => set({ pendingRoles: roles }),
 
-            const rawPhone = profile?.phone ?? session.user.phone ?? '';
-            const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ');
-            const user: User = {
-              id: session.user.id,
-              name: fullName || session.user.email || session.user.phone || 'User',
-              phone: rawPhone.replace(/^\+91/, ''),
-              email: session.user.email,
-              role: 'consumer' as UserRole,
-              avatar: profile?.avatar_url ?? undefined,
-              verificationBadge: profile?.is_verified ?? false,
-            };
-            set({ user, token: session.access_token, isLoggedIn: true });
+      setRoles: async (roles) => {
+        const clean = valid(roles);
+        if (!clean.length) return;
+        const current = get().user;
+        if (current) set({ user: { ...current, role: clean[0], roles: clean } });
+        const { error } = await supabase.auth.updateUser({ data: { roles: clean, role: clean[0] } });
+        if (error) throw error;
+      },
+
+      initSupabaseAuth: () => {
+        // The callback must stay synchronous: awaiting another Supabase call inside it
+        // deadlocks the client's auth lock, so every later query hangs. Defer the profile fetch.
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+          if (session?.user) {
+            const authUser = session.user;
+            const current = get().user;
+            const pending = get().pendingRoles;
+            const savedRoles = valid(authUser.user_metadata?.roles);
+            const roles = pending?.length && !savedRoles.length ? pending : rolesFrom(authUser.user_metadata, pending);
+            const role = roles[0];
+            if (pending?.length && !savedRoles.length) {
+              // Remember the roles chosen at signup on the account itself.
+              setTimeout(() => { supabase.auth.updateUser({ data: { roles: pending, role: pending[0] } }).catch(() => {}); }, 0);
+            }
+            if (pending) set({ pendingRoles: null });
+            set({
+              token: session.access_token,
+              isLoggedIn: true,
+              user: current?.id === authUser.id ? { ...current, role, roles } : {
+                id: authUser.id,
+                name: (authUser.user_metadata?.full_name as string) || authUser.email || authUser.phone || 'User',
+                phone: (authUser.phone ?? '').replace(/^\+91/, ''),
+                email: authUser.email,
+                role,
+                roles,
+              },
+            });
+
+            setTimeout(async () => {
+              const { data: profile } = await supabase
+                .from('users')
+                .select('first_name, last_name, phone, avatar_url, is_verified')
+                .eq('id', authUser.id)
+                .single();
+              if (!profile || get().user?.id !== authUser.id) return;
+              const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(' ');
+              const user: User = {
+                id: authUser.id,
+                name: fullName || authUser.email || authUser.phone || 'User',
+                phone: (profile.phone ?? authUser.phone ?? '').replace(/^\+91/, ''),
+                email: authUser.email,
+                role: get().user?.role ?? role,
+                roles: get().user?.roles ?? roles,
+                avatar: profile.avatar_url ?? undefined,
+                verificationBadge: profile.is_verified ?? false,
+              };
+              set({ user });
+            }, 0);
           } else if (event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') {
             if (!session) set({ user: null, token: null, isLoggedIn: false });
           }
@@ -64,6 +122,7 @@ export const useAuthStore = create<AuthState>()(
     {
       name: 'bhumata-auth',
       storage: createJSONStorage(() => AsyncStorage),
+      partialize: (s) => ({ user: s.user, token: s.token, isLoggedIn: s.isLoggedIn, pendingRoles: s.pendingRoles }),
     },
   ),
 );

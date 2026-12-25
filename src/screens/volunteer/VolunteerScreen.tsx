@@ -1,95 +1,134 @@
-import React, { useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, Image, StatusBar } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Alert, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ProfileTabParams } from '../../navigation/types';
-import { Colors, FontSize, Spacing, Radius, Shadow } from '../../constants/theme';
-import { Badge } from '../../components/common/Badge';
-import { SkeletonCard } from '../../components/common/SkeletonCard';
-import { fetchVolunteerListings } from '../../services/api/volunteer';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { Colors, FontSize, Radius, Shadow, Spacing } from '../../constants/theme';
+import { useAuthStore } from '../../store/useAuthStore';
+import { fetchEvents } from '../../services/api/events';
+import { fetchMySignups, fetchMyVolunteerProfile, saveVolunteerProfile, signUpForEvent, withdrawFromEvent } from '../../services/api/volunteer';
+import { useAppNavigation } from '../../navigation/useAppNavigation';
+import { Card, ChoiceChips, Field, SectionTitle, TopBar } from '../../components/common/ui';
+import { Button } from '../../components/common/Button';
+import { PressableScale } from '../../components/common/PressableScale';
+import { KenBurnsImage } from '../../components/common/KenBurnsImage';
+import { SkeletonBox } from '../../components/common/SkeletonCard';
 
-type Props = NativeStackScreenProps<ProfileTabParams, 'VolunteerListings'>;
+type Avail = 'weekends' | 'weekdays' | 'occasional' | 'fullTime';
 
-export const VolunteerScreen: React.FC<Props> = ({ navigation }) => {
+export const VolunteerScreen: React.FC = () => {
   const { t } = useTranslation();
-  const { data: listings, isLoading } = useQuery({ queryKey: ['volunteer'], queryFn: fetchVolunteerListings });
-  const [applied, setApplied] = useState<string[]>([]);
+  const navigation = useAppNavigation();
+  const queryClient = useQueryClient();
+  const userId = useAuthStore(s => s.user?.id)!;
+
+  const profileQ = useQuery({ queryKey: ['volunteerProfile', userId], queryFn: () => fetchMyVolunteerProfile(userId) });
+  const eventsQ = useQuery({ queryKey: ['events', 'all'], queryFn: () => fetchEvents() });
+  const profile = profileQ.data;
+  const signupsQ = useQuery({ queryKey: ['volunteerSignups', profile?.id], queryFn: () => fetchMySignups(profile!.id), enabled: !!profile });
+
+  const [bio, setBio] = useState('');
+  const [avail, setAvail] = useState<Avail>('weekends');
+  useEffect(() => {
+    if (profile) { setBio(profile.bio); setAvail((profile.availability as Avail) || 'weekends'); }
+  }, [profile]);
+
+  const save = useMutation({
+    mutationFn: () => saveVolunteerProfile(userId, bio, avail),
+    onSuccess: p => {
+      queryClient.setQueryData(['volunteerProfile', userId], p);
+      Alert.alert(t('volunteerScreen.saved'));
+    },
+    onError: (e: Error) => Alert.alert(t('common.error'), e.message),
+  });
+
+  const toggleSignup = useMutation({
+    mutationFn: ({ eventId, on }: { eventId: string; on: boolean }) => (on ? signUpForEvent(profile!.id, eventId) : withdrawFromEvent(profile!.id, eventId)),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['volunteerSignups'] }),
+    onError: (e: Error) => Alert.alert(t('common.error'), e.message),
+  });
+
+  const signedUp = new Set((signupsQ.data ?? []).map(s => s.eventId));
+  const availOptions: { key: Avail; label: string }[] = (['weekends', 'weekdays', 'occasional', 'fullTime'] as Avail[]).map(k => ({ key: k, label: t(`volunteerScreen.${k}`) }));
 
   return (
-    <View style={styles.flex}>
-      <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.back}>← {t('common.back')}</Text>
-        </TouchableOpacity>
-        <Text style={styles.title}>{t('volunteer.title')}</Text>
-        <Text style={styles.subtitle}>{t('volunteer.subtitle')}</Text>
-      </View>
-
-      <FlatList
-        data={listings}
-        keyExtractor={l => l.id}
-        contentContainerStyle={styles.list}
-        showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            {item.image && <Image source={{ uri: item.image }} style={styles.cardImage} resizeMode="cover" />}
-            <View style={styles.cardBody}>
-              <Text style={styles.farmName}>{item.farmName}</Text>
-              <Text style={styles.location}>📍 {item.location}</Text>
-              <Text style={styles.dates}>🗓 Starts {item.startDate}  •  {item.duration}</Text>
-              <Text style={styles.desc} numberOfLines={2}>{item.description}</Text>
-
-              <View style={styles.tagsRow}>
-                {item.skills.slice(0, 3).map((s, i) => (
-                  <Badge key={i} label={s} color={Colors.accent} textColor={Colors.primary} size="sm" />
-                ))}
-              </View>
-
-              <View style={styles.amenities}>
-                <Text style={styles.amenity}>🏠 {item.accommodation ? t('volunteer.provided') : t('volunteer.notProvided')}</Text>
-                <Text style={styles.amenity}>🍽 {item.meals ? t('volunteer.provided') : t('volunteer.notProvided')}</Text>
-              </View>
-
-              <TouchableOpacity
-                style={[styles.applyBtn, applied.includes(item.id) && styles.appliedBtn]}
-                onPress={() => setApplied(a => a.includes(item.id) ? a.filter(x => x !== item.id) : [...a, item.id])}>
-                <Text style={styles.applyText}>
-                  {applied.includes(item.id) ? '✓ Applied' : t('volunteer.apply')}
-                </Text>
-              </TouchableOpacity>
-            </View>
+    <View style={styles.root}>
+      <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
+      <TopBar title={t('volunteerScreen.title')} subtitle={t('volunteerScreen.subtitle')} onBack={() => navigation.goBack()} />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {profile && (
+          <View style={styles.hours}>
+            <Text style={styles.hoursNum}>{profile.hours}</Text>
+            <Text style={styles.hoursLabel}>🤝  {t('volunteerScreen.hours')}</Text>
           </View>
         )}
-        ListEmptyComponent={
-          isLoading
-            ? <View style={{ padding: Spacing.md }}>{[1, 2].map(i => <SkeletonCard key={i} />)}</View>
-            : null
-        }
-      />
+
+        <Card>
+          <Text style={styles.cardTitle}>{t('volunteerScreen.becomeTitle')}</Text>
+          {profileQ.isLoading ? <SkeletonBox height={120} style={styles.mt} /> : (
+            <>
+              <Field label={t('volunteerScreen.bio')} placeholder={t('volunteerScreen.bioPh')} value={bio} onChangeText={setBio} multiline />
+              <Text style={styles.label}>{t('volunteerScreen.availability')}</Text>
+              <ChoiceChips options={availOptions} value={avail} onChange={setAvail} />
+              <Button
+                title={profile ? t('volunteerScreen.update') : t('volunteerScreen.join')}
+                onPress={() => save.mutate()}
+                loading={save.isPending}
+                fullWidth
+                style={styles.mt}
+              />
+            </>
+          )}
+        </Card>
+
+        <SectionTitle>{t('volunteerScreen.opportunities')}</SectionTitle>
+        {!profile && <Text style={styles.hint}>{t('volunteerScreen.profileFirst')}</Text>}
+        {eventsQ.isLoading ? <SkeletonBox height={110} borderRadius={Radius.lg} /> : !eventsQ.data?.length ? (
+          <View style={styles.empty}><Text style={styles.emptyText}>🌱  {t('volunteerScreen.noOpportunities')}</Text></View>
+        ) : eventsQ.data.map(e => {
+          const on = signedUp.has(e.id);
+          return (
+            <View key={e.id} style={styles.event}>
+              <KenBurnsImage uri={e.image} style={styles.eventImg} active={false} />
+              <View style={styles.flex}>
+                <Text style={styles.eventTitle} numberOfLines={2}>{e.title}</Text>
+                <Text style={styles.eventMeta} numberOfLines={1}>📅 {e.date} · 📍 {e.location}</Text>
+                <PressableScale
+                  disabled={!profile || toggleSignup.isPending}
+                  onPress={() => toggleSignup.mutate({ eventId: e.id, on: !on })}
+                  style={[styles.signBtn, on && styles.signBtnOn, !profile && styles.disabled]}>
+                  <Icon name={on ? 'check' : 'hand-heart'} size={16} color={on ? Colors.success : Colors.primaryDark} />
+                  <Text style={[styles.signText, on && styles.signTextOn]}>{on ? t('volunteerScreen.signedUp') : t('volunteerScreen.signUp')}</Text>
+                </PressableScale>
+              </View>
+            </View>
+          );
+        })}
+      </ScrollView>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: Colors.background },
-  header: { paddingTop: 48, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.sm },
-  back: { fontSize: FontSize.md, color: Colors.primary, fontWeight: '600', marginBottom: Spacing.sm },
-  title: { fontSize: FontSize.xxl, fontWeight: '900', color: Colors.textMain },
-  subtitle: { fontSize: FontSize.sm, color: Colors.textMuted, marginTop: 2, marginBottom: Spacing.sm },
-  list: { padding: Spacing.md },
-  card: { backgroundColor: Colors.surface, borderRadius: Radius.md, overflow: 'hidden', marginBottom: Spacing.md, ...Shadow.sm },
-  cardImage: { width: '100%', height: 150 },
-  cardBody: { padding: Spacing.md },
-  farmName: { fontSize: FontSize.lg, fontWeight: '800', color: Colors.textMain },
-  location: { fontSize: FontSize.sm, color: Colors.textMuted, marginTop: 2 },
-  dates: { fontSize: FontSize.sm, color: Colors.textMuted, marginTop: 2, marginBottom: Spacing.sm },
-  desc: { fontSize: FontSize.sm, color: Colors.textMain, lineHeight: 20, marginBottom: Spacing.sm },
-  tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: Spacing.sm },
-  amenities: { flexDirection: 'row', gap: Spacing.md, marginBottom: Spacing.md },
-  amenity: { fontSize: FontSize.xs, color: Colors.textMuted },
-  applyBtn: { backgroundColor: Colors.primary, paddingVertical: 12, borderRadius: Radius.md, alignItems: 'center' },
-  appliedBtn: { backgroundColor: Colors.success },
-  applyText: { color: '#fff', fontWeight: '700', fontSize: FontSize.md },
+  root: { flex: 1, backgroundColor: Colors.background },
+  content: { paddingHorizontal: Spacing.lg, paddingBottom: 48 },
+  flex: { flex: 1 },
+  mt: { marginTop: 18 },
+  hours: { flexDirection: 'row', alignItems: 'baseline', gap: 10, marginBottom: 16, padding: 18, borderRadius: Radius.lg, backgroundColor: Colors.lime },
+  hoursNum: { fontSize: 40, fontWeight: '900', color: Colors.primaryDark },
+  hoursLabel: { fontSize: FontSize.md, fontWeight: '700', color: Colors.primaryDark },
+  cardTitle: { fontSize: FontSize.lg, fontWeight: '900', color: Colors.textMain },
+  label: { fontSize: FontSize.sm, fontWeight: '800', color: Colors.textMain, marginTop: 18, marginBottom: 8 },
+  hint: { fontSize: FontSize.sm, color: Colors.textMuted, marginBottom: 12 },
+  empty: { padding: 20, borderRadius: Radius.lg, backgroundColor: Colors.surface, borderWidth: 1, borderStyle: 'dashed', borderColor: Colors.border },
+  emptyText: { fontSize: FontSize.sm, color: Colors.textMuted, textAlign: 'center', lineHeight: 20 },
+  event: { flexDirection: 'row', gap: 14, padding: 12, borderRadius: Radius.lg, backgroundColor: Colors.surface, marginBottom: 12, ...Shadow.sm },
+  eventImg: { width: 88, height: 104, borderRadius: Radius.md },
+  eventTitle: { fontSize: FontSize.md, fontWeight: '800', color: Colors.textMain },
+  eventMeta: { fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 4 },
+  signBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 10, paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.full, backgroundColor: Colors.lime },
+  signBtnOn: { backgroundColor: '#DDF5E6' },
+  signText: { fontSize: FontSize.sm, fontWeight: '800', color: Colors.primaryDark },
+  signTextOn: { color: Colors.success },
+  disabled: { opacity: 0.45 },
 });

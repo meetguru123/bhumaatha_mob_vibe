@@ -1,145 +1,171 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  StatusBar,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { OnboardingStackParams } from '../../navigation/types';
 import { Colors, FontSize, Spacing, Radius, Shadow } from '../../constants/theme';
 import { Button } from '../../components/common/Button';
+import { NatureScene } from '../../components/nature/NatureScene';
+import { PressableScale } from '../../components/common/PressableScale';
 import { LANGUAGES } from '../../constants/languages';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { Language } from '../../types';
 import { supabase } from '../../lib/supabase';
-import { useAuthStore } from '../../store/useAuthStore';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'Login'>;
+type Mode = 'phone' | 'email';
 
-const ADMIN_EMAIL = 'admin@bhumaatha.com';
-const ADMIN_PASSWORD = '<dev-password>';
+/** Test account for development builds only — this whole block is stripped from release bundles. */
+const devCredentials = () => {
+  if (__DEV__) return { email: 'admin@bhumaatha.com', password: '<dev-password>' };
+  return null;
+};
 
 export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
-  const [email, setEmail] = useState(ADMIN_EMAIL);
-  const [password, setPassword] = useState(ADMIN_PASSWORD);
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const { language, setLanguage, isCompleted } = usePreferencesStore();
+  const [mode, setMode] = useState<Mode>('phone');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const { language, setLanguage, isCompleted } = usePreferencesStore();
-  const login = useAuthStore(s => s.login);
 
-  const doLogin = async () => {
+  const digits = phone.replace(/\D/g, '');
+  const phoneOk = digits.length === 10;
+
+  const sendCode = async () => {
+    if (!phoneOk) { setErrorMsg(t('auth.invalidPhone')); return; }
+    setErrorMsg('');
+    if (!__DEV__) {
+      setLoading(true);
+      const { error } = await supabase.auth.signInWithOtp({ phone: `+91${digits}` });
+      setLoading(false);
+      if (error) { setErrorMsg(error.message); return; }
+    }
+    navigation.navigate('OTP', { phone: digits });
+  };
+
+  const emailLogin = async () => {
     setLoading(true);
     setErrorMsg('');
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password,
-    });
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
     setLoading(false);
     if (error) { setErrorMsg(error.message); return; }
-    if (!data.session) { setErrorMsg('No session returned.'); return; }
-    const { data: profile } = await supabase
-      .from('users')
-      .select('first_name, last_name, phone, avatar_url, is_verified')
-      .eq('id', data.session.user.id)
-      .single();
-    const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ');
-    login(
-      {
-        id: data.session.user.id,
-        name: fullName || data.session.user.email || 'Admin',
-        phone: profile?.phone ?? '',
-        email: data.session.user.email,
-        role: 'consumer',
-        avatar: profile?.avatar_url ?? undefined,
-        verificationBadge: profile?.is_verified ?? false,
-      },
-      data.session.access_token,
-    );
+    // The auth listener sets the user (and their saved role).
     if (!isCompleted) navigation.replace('Preferences', {});
   };
 
-  const handleLogin = doLogin;
+  const fillDev = () => {
+    const c = devCredentials();
+    if (c) { setMode('email'); setEmail(c.email); setPassword(c.password); }
+  };
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
-      <ScrollView style={styles.flex} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
+      <ScrollView style={styles.flex} contentContainerStyle={styles.grow} keyboardShouldPersistTaps="handled" bounces={false}>
+        <NatureScene height={height * 0.3} variant="dawn" fadeTo={Colors.background}>
+          <View style={[styles.brand, { paddingTop: insets.top + 18 }]}>
+            <View style={styles.logo}><Text style={styles.logoEmoji}>🌿</Text></View>
+            <View>
+              <Text style={styles.appName}>BHUMATA</Text>
+              <Text style={styles.tagline}>{t('common.tagline')}</Text>
+            </View>
+          </View>
+        </NatureScene>
 
-        <View style={styles.header}>
-          <Text style={styles.logo}>🌿</Text>
-          <Text style={styles.appName}>BHUMATA</Text>
-          <Text style={styles.tagline}>{t('common.tagline')}</Text>
-        </View>
+        <View style={[styles.sheet, { paddingBottom: insets.bottom + 24 }]}>
+          <Text style={styles.welcome}>{t('auth.welcome')}</Text>
+          <Text style={styles.sub}>{t('auth.welcomeSub')}</Text>
 
-        <View style={styles.langRow}>
-          {LANGUAGES.map(lang => (
-            <TouchableOpacity
-              key={lang.code}
-              style={[styles.langBtn, language === lang.code && styles.langBtnActive]}
-              onPress={() => setLanguage(lang.code as Language)}>
-              <Text style={[styles.langText, language === lang.code && styles.langTextActive]}>
-                {lang.nativeLabel}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>{t('auth.login')}</Text>
-
-          <Text style={styles.label}>Email</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Enter email"
-            placeholderTextColor={Colors.textMuted}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            value={email}
-            onChangeText={setEmail}
-          />
-
-          <Text style={[styles.label, { marginTop: Spacing.md }]}>Password</Text>
-          <View style={styles.passwordRow}>
-            <TextInput
-              style={styles.passwordInput}
-              placeholder="Enter password"
-              placeholderTextColor={Colors.textMuted}
-              secureTextEntry={!showPassword}
-              value={password}
-              onChangeText={setPassword}
-            />
-            <TouchableOpacity onPress={() => setShowPassword(v => !v)} style={styles.eyeBtn}>
-              <Text style={styles.eyeText}>{showPassword ? '🙈' : '👁️'}</Text>
-            </TouchableOpacity>
+          <View style={styles.langRow}>
+            {LANGUAGES.map(lang => {
+              const active = language === lang.code;
+              return (
+                <PressableScale key={lang.code} style={[styles.langBtn, active && styles.langBtnActive]} onPress={() => setLanguage(lang.code as Language)}>
+                  <Text style={[styles.langText, active && styles.langTextActive]}>{lang.nativeLabel}</Text>
+                </PressableScale>
+              );
+            })}
           </View>
 
+          <View style={styles.modes}>
+            {(['phone', 'email'] as Mode[]).map(m => (
+              <PressableScale key={m} onPress={() => { setMode(m); setErrorMsg(''); }} style={[styles.modeBtn, mode === m && styles.modeOn]} accessibilityRole="tab" accessibilityState={{ selected: mode === m }}>
+                <Icon name={m === 'phone' ? 'cellphone' : 'email-outline'} size={18} color={mode === m ? '#fff' : Colors.textSecondary} />
+                <Text style={[styles.modeText, mode === m && styles.modeTextOn]}>{m === 'phone' ? t('auth.phoneTab') : t('auth.emailTab')}</Text>
+              </PressableScale>
+            ))}
+          </View>
+
+          {mode === 'phone' ? (
+            <>
+              <View style={styles.field}>
+                <Text style={styles.code}>🇮🇳 +91</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder={t('auth.phonePlaceholder')}
+                  placeholderTextColor={Colors.textMuted}
+                  keyboardType="phone-pad"
+                  maxLength={10}
+                  value={phone}
+                  onChangeText={setPhone}
+                  autoComplete="tel"
+                />
+              </View>
+              <Text style={styles.hint}>{t('auth.phoneHint')}</Text>
+            </>
+          ) : (
+            <>
+              <View style={styles.field}>
+                <Icon name="email-outline" size={20} color={Colors.primary} />
+                <TextInput style={styles.input} placeholder={t('auth.emailPh')} placeholderTextColor={Colors.textMuted}
+                  keyboardType="email-address" autoCapitalize="none" autoCorrect={false} value={email} onChangeText={setEmail} autoComplete="email" />
+              </View>
+              <View style={styles.field}>
+                <Icon name="lock-outline" size={20} color={Colors.primary} />
+                <TextInput style={styles.input} placeholder={t('auth.passwordPh')} placeholderTextColor={Colors.textMuted}
+                  secureTextEntry={!showPassword} value={password} onChangeText={setPassword} autoComplete="password" />
+                <PressableScale onPress={() => setShowPassword(v => !v)} accessibilityLabel="toggle password">
+                  <Icon name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={Colors.textMuted} />
+                </PressableScale>
+              </View>
+            </>
+          )}
+
           {!!errorMsg && (
-            <Text style={styles.errorText}>{errorMsg}</Text>
+            <View style={styles.errorBox}>
+              <Icon name="alert-circle-outline" size={18} color={Colors.error} />
+              <Text style={styles.errorText}>{errorMsg}</Text>
+            </View>
           )}
 
           <Button
-            title="Login"
-            onPress={handleLogin}
+            title={mode === 'phone' ? t('auth.sendCode') : t('auth.login')}
+            onPress={mode === 'phone' ? sendCode : emailLogin}
             loading={loading}
             fullWidth
-            disabled={!email.trim() || !password}
-            style={{ marginTop: Spacing.lg }}
+            size="lg"
+            disabled={mode === 'phone' ? !phoneOk : !email.trim() || !password}
+            style={styles.loginBtn}
           />
 
-<TouchableOpacity style={styles.signupRow} onPress={() => navigation.navigate('Signup')}>
+          <PressableScale style={styles.signupRow} onPress={() => navigation.navigate('Signup')}>
             <Text style={styles.signupText}>{t('auth.newUser')} </Text>
             <Text style={styles.signupLink}>{t('auth.signup')}</Text>
-          </TouchableOpacity>
+          </PressableScale>
+
+          {__DEV__ && (
+            <PressableScale onPress={fillDev} style={styles.devBtn}>
+              <Text style={styles.devText}>🛠 Dev: use test account · OTP 000000</Text>
+            </PressableScale>
+          )}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -148,43 +174,35 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: Colors.background },
-  container: { flexGrow: 1, padding: Spacing.lg, paddingTop: 60 },
-  header: { alignItems: 'center', marginBottom: Spacing.xl },
-  logo: { fontSize: 48 },
-  appName: { fontSize: 32, fontWeight: '900', color: Colors.primary, letterSpacing: 3, marginTop: 8 },
-  tagline: { fontSize: FontSize.sm, color: Colors.textMuted, marginTop: 4, letterSpacing: 0.5 },
-  langRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: Spacing.lg, flexWrap: 'wrap' },
-  langBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: Radius.full, borderWidth: 1, borderColor: Colors.border },
-  langBtnActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-  langText: { fontSize: FontSize.sm, color: Colors.textMuted },
-  langTextActive: { color: '#fff', fontWeight: '600' },
-  card: { backgroundColor: Colors.surface, borderRadius: Radius.lg, padding: Spacing.lg, ...Shadow.md },
-  cardTitle: { fontSize: FontSize.xl, fontWeight: '800', color: Colors.textMain, marginBottom: Spacing.lg },
-  label: { fontSize: FontSize.sm, fontWeight: '600', color: Colors.textMain, marginBottom: 6 },
-  input: {
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-    height: 52,
-    fontSize: FontSize.md,
-    color: Colors.textMain,
-  },
-  passwordRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-    height: 52,
-  },
-  passwordInput: { flex: 1, fontSize: FontSize.md, color: Colors.textMain },
-  eyeBtn: { padding: 4 },
-  eyeText: { fontSize: 18 },
-  errorText: { fontSize: FontSize.sm, color: Colors.error, marginTop: Spacing.md, textAlign: 'center' },
-  devHint: { fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'center', marginTop: Spacing.sm },
-  signupRow: { flexDirection: 'row', justifyContent: 'center', marginTop: Spacing.lg },
-  signupText: { fontSize: FontSize.sm, color: Colors.textMuted },
-  signupLink: { fontSize: FontSize.sm, color: Colors.primary, fontWeight: '700' },
+  grow: { flexGrow: 1 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: Spacing.lg },
+  logo: { width: 56, height: 56, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center', ...Shadow.md },
+  logoEmoji: { fontSize: 30 },
+  appName: { fontSize: FontSize.xxl, fontWeight: '900', color: Colors.primaryDark, letterSpacing: 4 },
+  tagline: { fontSize: FontSize.sm, color: Colors.primaryDark, opacity: 0.75, fontWeight: '600' },
+  sheet: { flex: 1, marginTop: -28, backgroundColor: Colors.background, borderTopLeftRadius: 36, borderTopRightRadius: 36, paddingHorizontal: Spacing.lg, paddingTop: 26 },
+  welcome: { fontSize: FontSize.xxxl, fontWeight: '900', color: Colors.textMain, letterSpacing: -1 },
+  sub: { fontSize: FontSize.md, color: Colors.textMuted, marginTop: 6, lineHeight: 22 },
+  langRow: { flexDirection: 'row', gap: 8, marginTop: 18, flexWrap: 'wrap' },
+  langBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radius.full, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  langBtnActive: { backgroundColor: Colors.primaryDark, borderColor: Colors.primaryDark },
+  langText: { fontSize: FontSize.sm, color: Colors.textSecondary, fontWeight: '600' },
+  langTextActive: { color: '#fff', fontWeight: '800' },
+  modes: { flexDirection: 'row', gap: 8, marginTop: 20, padding: 5, borderRadius: Radius.full, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  modeBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, borderRadius: Radius.full },
+  modeOn: { backgroundColor: Colors.primaryDark },
+  modeText: { fontSize: FontSize.sm, fontWeight: '800', color: Colors.textSecondary },
+  modeTextOn: { color: '#fff' },
+  field: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, height: 58, paddingHorizontal: 18, borderRadius: Radius.md, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, ...Shadow.sm },
+  code: { fontSize: FontSize.md, fontWeight: '700', color: Colors.textMain },
+  input: { flex: 1, fontSize: FontSize.lg, color: Colors.textMain, padding: 0 },
+  hint: { fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 8 },
+  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, padding: 12, borderRadius: Radius.sm, backgroundColor: '#FDECEC' },
+  errorText: { flex: 1, fontSize: FontSize.sm, color: Colors.error },
+  loginBtn: { marginTop: 22 },
+  signupRow: { flexDirection: 'row', justifyContent: 'center', marginTop: 22 },
+  signupText: { fontSize: FontSize.md, color: Colors.textMuted },
+  signupLink: { fontSize: FontSize.md, color: Colors.primary, fontWeight: '800' },
+  devBtn: { alignSelf: 'center', marginTop: 18, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.full, backgroundColor: '#F1F1F1' },
+  devText: { fontSize: FontSize.xs, color: Colors.textMuted },
 });

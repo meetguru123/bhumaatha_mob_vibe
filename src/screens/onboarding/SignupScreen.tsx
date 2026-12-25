@@ -18,6 +18,7 @@ import { Colors, FontSize, Spacing, Radius, Shadow } from '../../constants/theme
 import { Button } from '../../components/common/Button';
 import { UserRole } from '../../types';
 import { supabase } from '../../lib/supabase';
+import { useAuthStore } from '../../store/useAuthStore';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'Signup'>;
 
@@ -32,11 +33,18 @@ export const SignupScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [role, setRole] = useState<UserRole>('consumer');
+  const [roles, setRoles] = useState<UserRole[]>(['consumer']);
   const [loading, setLoading] = useState(false);
+  const setPendingRoles = useAuthStore(st => st.setPendingRoles);
+  const role = roles[0];
+  // Pick as many as fit; keep at least one.
+  const toggleRole = (r: UserRole) =>
+    setRoles(prev => (prev.includes(r) ? (prev.length > 1 ? prev.filter(x => x !== r) : prev) : [...prev, r]));
 
   const handleSignup = async () => {
     if (!name || phone.length < 10) return;
+    // Saved to the account once the OTP is verified.
+    setPendingRoles(roles);
     if (__DEV__) {
       navigation.navigate('OTP', { phone, name, role });
       return;
@@ -44,7 +52,7 @@ export const SignupScreen: React.FC<Props> = ({ navigation }) => {
     setLoading(true);
     const { error } = await supabase.auth.signInWithOtp({
       phone: `+91${phone}`,
-      options: { data: { full_name: name, role } },
+      options: { data: { full_name: name, role, roles } },
     });
     setLoading(false);
     if (error) { Alert.alert('Error', error.message); return; }
@@ -60,7 +68,7 @@ export const SignupScreen: React.FC<Props> = ({ navigation }) => {
         </TouchableOpacity>
 
         <Text style={styles.title}>{t('auth.signup')}</Text>
-        <Text style={styles.subtitle}>Join the BHUMATA community</Text>
+        <Text style={styles.subtitle}>{t('auth.joinSub')}</Text>
 
         <View style={styles.card}>
           <Text style={styles.label}>{t('auth.name')}</Text>
@@ -87,14 +95,17 @@ export const SignupScreen: React.FC<Props> = ({ navigation }) => {
           </View>
 
           <Text style={[styles.label, { marginTop: Spacing.sm }]}>{t('auth.selectRole')}</Text>
+          <Text style={styles.hint}>{t('roles.multiHint')}</Text>
           <View style={styles.roleRow}>
             {ROLES.map(r => (
               <TouchableOpacity
                 key={r.key}
-                style={[styles.roleBtn, role === r.key && styles.roleBtnActive]}
-                onPress={() => setRole(r.key)}>
+                style={[styles.roleBtn, roles.includes(r.key) && styles.roleBtnActive]}
+                onPress={() => toggleRole(r.key)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: roles.includes(r.key) }}>
                 <Text style={styles.roleIcon}>{r.icon}</Text>
-                <Text style={[styles.roleText, role === r.key && styles.roleTextActive]}>
+                <Text style={[styles.roleText, roles.includes(r.key) && styles.roleTextActive]}>
                   {t(`auth.roles.${r.key}`)}
                 </Text>
               </TouchableOpacity>
@@ -133,6 +144,7 @@ const styles = StyleSheet.create({
   inputRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: Colors.border, borderRadius: Radius.md, paddingHorizontal: Spacing.md, height: 52 },
   countryCode: { fontSize: FontSize.md, marginRight: 8, color: Colors.textMain },
   inputFlex: { flex: 1, fontSize: FontSize.lg, color: Colors.textMain },
+  hint: { fontSize: FontSize.xs, color: Colors.textMuted, marginTop: -2 },
   roleRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
   roleBtn: { flex: 1, minWidth: '45%', alignItems: 'center', padding: Spacing.sm, borderRadius: Radius.md, borderWidth: 1.5, borderColor: Colors.border },
   roleBtnActive: { borderColor: Colors.primary, backgroundColor: `${Colors.primary}15` },

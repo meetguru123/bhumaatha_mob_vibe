@@ -1,249 +1,275 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  FlatList,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  StatusBar,
-  Image,
-} from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { DiscoverTabParams } from '../../navigation/types';
-import { Colors, FontSize, Spacing, Radius, Shadow } from '../../constants/theme';
-import { SkeletonCard } from '../../components/common/SkeletonCard';
-import { Badge } from '../../components/common/Badge';
+import { Colors, FontSize, Radius, Shadow, Spacing, TAB_BAR_SPACE } from '../../constants/theme';
+import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { fetchFarms } from '../../services/api/farms';
 import { fetchEvents } from '../../services/api/events';
 import { fetchSeeds } from '../../services/api/seeds';
 import { fetchForestSpaces } from '../../services/api/forestSpaces';
-import { useAuthStore } from '../../store/useAuthStore';
+import { ScreenHeader } from '../../components/nature/ScreenHeader';
+import { PressableScale } from '../../components/common/PressableScale';
+import { KenBurnsImage } from '../../components/common/KenBurnsImage';
+import { GradientOverlay } from '../../components/common/GradientOverlay';
+import { Event, Farm, Seed } from '../../types';
+import { ForestSpace } from '../../services/api/forestSpaces';
+import { StatusScrim } from '../../components/common/StatusScrim';
+import { VerifiedSheet } from '../../components/common/VerifiedSheet';
+import { formatKm, sortByDistance, useUserLocation } from '../../lib/geo';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'DiscoverScreen'>;
-
 type Tab = 'farms' | 'events' | 'seeds' | 'forest';
+
+const FOREST_FALLBACK = 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=800';
+const TABS: { key: Tab; emoji: string }[] = [
+  { key: 'farms', emoji: '🌾' },
+  { key: 'events', emoji: '🗓️' },
+  { key: 'seeds', emoji: '🌱' },
+  { key: 'forest', emoji: '🌳' },
+];
+
+const AVAIL: Record<Seed['availability'], { bg: string; fg: string }> = {
+  available: { bg: '#DDF5E6', fg: Colors.success },
+  limited: { bg: '#FFF1DB', fg: Colors.warning },
+  unavailable: { bg: '#FDE4E4', fg: Colors.error },
+};
 
 export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
-  const userId = useAuthStore(s => s.user?.id);
   const [query, setQuery] = useState('');
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const coords = useUserLocation();
+  const [verifiedOpen, setVerifiedOpen] = useState(false);
   const initialTab = route.params?.initialTab;
-  const [activeTab, setActiveTab] = useState<Tab>(initialTab ?? 'farms');
-  const [isMapView, setIsMapView] = useState(false);
+  const [tab, setTab] = useState<Tab>(initialTab ?? 'farms');
 
   useEffect(() => {
-    if (initialTab) setActiveTab(initialTab);
-  }, [initialTab]);
+    if (initialTab) setTab(initialTab);
+  }, [initialTab, route.params]);
 
-  const { data: farms, isLoading: farmsLoading } = useQuery({ queryKey: ['farms', userId], queryFn: () => fetchFarms() });
-  const { data: events, isLoading: eventsLoading } = useQuery({ queryKey: ['events', userId], queryFn: () => fetchEvents() });
-  const { data: seeds, isLoading: seedsLoading } = useQuery({ queryKey: ['seeds', query, userId], queryFn: () => fetchSeeds(query) });
-  const { data: forestSpaces, isLoading: forestLoading } = useQuery({ queryKey: ['forest_spaces', userId], queryFn: fetchForestSpaces });
+  const farmsQ = useQuery({ queryKey: ['farms'], queryFn: () => fetchFarms() });
+  const eventsQ = useQuery({ queryKey: ['events', 'all'], queryFn: () => fetchEvents() });
+  const seedsQ = useQuery({ queryKey: ['seeds'], queryFn: () => fetchSeeds() });
+  const forestQ = useQuery({ queryKey: ['forest_spaces'], queryFn: fetchForestSpaces });
 
-  const tabs: { key: Tab; label: string }[] = [
-    { key: 'farms', label: t('discover.farms') },
-    { key: 'events', label: t('discover.events') },
-    { key: 'seeds', label: t('discover.seeds') },
-    { key: 'forest', label: '🌳 Forest' },
-  ];
+  const q = query.trim().toLowerCase();
+  const match = (...fields: (string | undefined)[]) => !q || fields.some(f => f?.toLowerCase().includes(q));
 
-  const filteredFarms = (farms ?? []).filter(f =>
-    !query || f.name.toLowerCase().includes(query.toLowerCase()) || f.location.toLowerCase().includes(query.toLowerCase()),
+  const data: (Farm | Event | Seed | ForestSpace)[] =
+    tab === 'farms' ? sortByDistance(farmsQ.data ?? [], coords).filter(f => match(f.name, f.location, f.owner))
+      : tab === 'events' ? (eventsQ.data ?? []).filter(e => match(e.title, e.location))
+        : tab === 'seeds' ? (seedsQ.data ?? []).filter(s => match(s.name, s.cropType, s.localName))
+          : (forestQ.data ?? []).filter(f => match(f.name, f.description));
+
+  const loading = { farms: farmsQ.isLoading, events: eventsQ.isLoading, seeds: seedsQ.isLoading, forest: forestQ.isLoading }[tab];
+  const counts = { farms: farmsQ.data?.length, events: eventsQ.data?.length, seeds: seedsQ.data?.length, forest: forestQ.data?.length };
+  const labels: Record<Tab, string> = { farms: t('discover.farms'), events: t('discover.events'), seeds: t('discover.seeds'), forest: t('discover.forest') };
+
+  const header = (
+    <View>
+      <ScreenHeader title={t('discover.title')} subtitle={t('discover.subtitle')} />
+      <View style={styles.search}>
+        <Icon name="magnify" size={22} color={Colors.primary} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder={t('discover.searchPlaceholder')}
+          placeholderTextColor={Colors.textMuted}
+          value={query}
+          onChangeText={setQuery}
+          returnKeyType="search"
+        />
+        {!!query && (
+          <PressableScale onPress={() => setQuery('')} accessibilityLabel="Clear search">
+            <Icon name="close-circle" size={20} color={Colors.textMuted} />
+          </PressableScale>
+        )}
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
+        {TABS.map(({ key, emoji }) => {
+          const active = tab === key;
+          return (
+            <PressableScale key={key} onPress={() => setTab(key)} style={[styles.tab, active && styles.tabActive]}>
+              <Text style={styles.tabEmoji}>{emoji}</Text>
+              <Text style={[styles.tabText, active && styles.tabTextActive]}>{labels[key]}</Text>
+              {counts[key] != null && (
+                <View style={[styles.count, active && styles.countActive]}>
+                  <Text style={[styles.countText, active && styles.countTextActive]}>{counts[key]}</Text>
+                </View>
+              )}
+            </PressableScale>
+          );
+        })}
+      </ScrollView>
+    </View>
   );
-  const filteredEvents = (events ?? []).filter(e =>
-    !query || e.title.toLowerCase().includes(query.toLowerCase()) || e.location.toLowerCase().includes(query.toLowerCase()),
-  );
-  const filteredSeeds = seeds ?? [];
-  const filteredForest = (forestSpaces ?? []).filter(f =>
-    !query || f.name.toLowerCase().includes(query.toLowerCase()) || f.description.toLowerCase().includes(query.toLowerCase()),
+
+  const renderPhotoCard = (title: string, sub: string, image: string | undefined, badge: string | null, onPress: () => void, extra?: string, km?: number) => (
+    <PressableScale style={styles.photoCard} onPress={onPress} to={0.98}>
+      <KenBurnsImage uri={image} style={StyleSheet.absoluteFill} active={false} />
+      <GradientOverlay start={0.35} toOpacity={0.9} />
+      {badge && (
+        <PressableScale style={styles.badge} onPress={() => setVerifiedOpen(true)} accessibilityLabel={t('verified.title')}>
+          <Icon name="check-decagram" size={13} color={Colors.primary} />
+          <Text style={styles.badgeText}>{badge}</Text>
+        </PressableScale>
+      )}
+      {extra && <View style={styles.extra}><Text style={styles.extraText}>{extra}</Text></View>}
+      <View style={styles.photoBody}>
+        <Text style={styles.photoTitle} numberOfLines={2}>{title}</Text>
+        <View style={styles.metaRow}>
+          <Icon name="map-marker" size={14} color={Colors.lime} />
+          <Text style={styles.photoSub} numberOfLines={1}>{km != null ? `${t('home.kmAway', { km: formatKm(km) })} · ` : ''}{sub}</Text>
+        </View>
+      </View>
+      <View style={styles.go}><Icon name="arrow-top-right" size={18} color={Colors.primaryDark} /></View>
+    </PressableScale>
   );
 
-  const isLoading =
-    (activeTab === 'farms' && farmsLoading) ||
-    (activeTab === 'events' && eventsLoading) ||
-    (activeTab === 'seeds' && seedsLoading) ||
-    (activeTab === 'forest' && forestLoading);
+  const renderItem = ({ item }: { item: Farm | Event | Seed | ForestSpace }) => {
+    if (tab === 'farms') {
+      const f = item as Farm & { km?: number };
+      return renderPhotoCard(f.name, f.location, f.images[0], f.verified ? t('verified.badge') : null, () => navigation.navigate('FarmProfile', { farmId: f.id }), f.owner, f.km);
+    }
+    if (tab === 'forest') {
+      const f = item as ForestSpace;
+      return renderPhotoCard(f.name, f.description || t('forestDetail.defaultAbout'), f.images[0] ?? FOREST_FALLBACK, null, () => navigation.navigate('ForestSpaceDetail', { forestSpaceId: f.id }), `🌳 ${t('farmDetail.acres', { n: f.areaInAcres })}`);
+    }
+    if (tab === 'events') {
+      const e = item as Event;
+      const [day, mon] = e.date.split(' ');
+      return (
+        <PressableScale style={styles.eventCard} onPress={() => navigation.navigate('EventDetail', { eventId: e.id })} to={0.98}>
+          <KenBurnsImage uri={e.image} style={styles.eventImage} active={false} />
+          <View style={styles.eventBody}>
+            <View style={styles.dateBlock}>
+              <Text style={styles.dateDay}>{day}</Text>
+              <Text style={styles.dateMon}>{mon}</Text>
+            </View>
+            <View style={styles.flex}>
+              <Text style={styles.eventTitle} numberOfLines={2}>{e.title}</Text>
+              <Text style={styles.eventMeta} numberOfLines={1}>🕒 {e.time}  ·  📍 {e.location}</Text>
+              <Text style={styles.eventOrg} numberOfLines={1}>{t('eventDetail.host', { name: e.organizer })}</Text>
+            </View>
+          </View>
+        </PressableScale>
+      );
+    }
+    const s = item as Seed;
+    const a = AVAIL[s.availability];
+    return (
+      <PressableScale style={styles.seedCard} onPress={() => navigation.navigate('SeedDetail', { seedId: s.id })}>
+        {s.image ? <KenBurnsImage uri={s.image} style={styles.seedImage} active={false} /> : (
+          <View style={[styles.seedImage, styles.seedPlaceholder]}><Text style={styles.seedEmoji}>🌱</Text></View>
+        )}
+        <View style={styles.seedBody}>
+          <Text style={styles.seedName} numberOfLines={1}>{s.name}</Text>
+          {!!s.localName && <Text style={styles.seedLocal} numberOfLines={1}>{s.localName}</Text>}
+          <View style={[styles.avail, { backgroundColor: a.bg }]}>
+            <View style={[styles.availDot, { backgroundColor: a.fg }]} />
+            <Text style={[styles.availText, { color: a.fg }]}>
+              {s.exchangeType === 'sale' ? t('seedDetail.sale', { price: s.price ?? 0 }) : t(`seedDetail.${s.exchangeType ?? 'exchange'}`)}
+            </Text>
+          </View>
+        </View>
+      </PressableScale>
+    );
+  };
 
   return (
-    <View style={styles.flex}>
-      <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
-
-      <View style={styles.header}>
-        <Text style={styles.title}>{t('discover.title')}</Text>
-        <View style={styles.searchRow}>
-          <View style={styles.searchBox}>
-            <Icon name="magnify" size={20} color={Colors.textMuted} style={{ marginRight: 8 }} />
-            <TextInput
-              style={styles.searchInput}
-              placeholder={t('discover.searchPlaceholder')}
-              placeholderTextColor={Colors.textMuted}
-              value={query}
-              onChangeText={setQuery}
-            />
+    <View style={styles.root}>
+      <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
+      <Animated.FlatList
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+        scrollEventThrottle={16}
+        key={tab === 'seeds' ? 'grid' : 'list'}
+        data={data}
+        numColumns={tab === 'seeds' ? 2 : 1}
+        columnWrapperStyle={tab === 'seeds' ? styles.gridRow : undefined}
+        keyExtractor={i => i.id}
+        renderItem={renderItem}
+        ListHeaderComponent={header}
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={loading ? (
+          <View style={styles.pad}>{[0, 1, 2].map(i => <SkeletonBox key={i} height={220} borderRadius={Radius.lg} style={styles.skeleton} />)}</View>
+        ) : (
+          <View style={styles.empty}>
+            <Text style={styles.emptyEmoji}>🔍</Text>
+            <Text style={styles.emptyTitle}>{t('discover.emptyTitle')}</Text>
+            <Text style={styles.emptySub}>{q ? t('discover.emptySearch') : t('discover.emptySub')}</Text>
           </View>
-          <TouchableOpacity style={styles.mapToggle} onPress={() => setIsMapView(v => !v)}>
-            <Icon name={isMapView ? 'format-list-bulleted' : 'map'} size={20} color={Colors.primary} />
-          </TouchableOpacity>
-        </View>
-
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScroll}>
-          {tabs.map(tab => (
-            <TouchableOpacity
-              key={tab.key}
-              style={[styles.tab, activeTab === tab.key && styles.tabActive]}
-              onPress={() => setActiveTab(tab.key)}>
-              <Text style={[styles.tabText, activeTab === tab.key && styles.tabTextActive]}>{tab.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
-
-      {isMapView ? (
-        <View style={styles.mapMock}>
-          <Text style={styles.mapMockText}>🗺️</Text>
-          <Text style={styles.mapMockLabel}>Map View</Text>
-          <Text style={styles.mapMockSub}>Interactive map coming soon</Text>
-          {(activeTab === 'farms' ? filteredFarms : activeTab === 'events' ? filteredEvents : activeTab === 'forest' ? filteredForest : seeds)?.map(item => (
-            <View key={item.id} style={styles.mapPin}>
-              <Text>📍 {'name' in item ? item.name : ('title' in item ? item.title : '')}</Text>
-            </View>
-          ))}
-        </View>
-      ) : (
-        <View style={styles.flex}>
-        {activeTab === 'farms' && (
-          <FlatList
-            data={filteredFarms}
-            keyExtractor={item => item.id}
-            contentContainerStyle={styles.list}
-            showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => (
-              <TouchableOpacity style={styles.card} onPress={() => navigation.navigate('FarmProfile', { farmId: item.id })}>
-                {item.images[0] && <Image source={{ uri: item.images[0] }} style={styles.cardImage} />}
-                <View style={styles.cardBody}>
-                  <View style={styles.cardTitleRow}>
-                    <Text style={styles.cardTitle}>{item.name}</Text>
-                    {item.verified && <Badge label="✓ Verified" color="#E8F5E9" textColor={Colors.success} size="sm" />}
-                  </View>
-                  <Text style={styles.cardSub}>📍 {item.location}</Text>
-                  {item.distance && <Text style={styles.distance}>{item.distance} km away</Text>}
-                </View>
-              </TouchableOpacity>
-            )}
-            ListEmptyComponent={isLoading ? <View style={{ padding: Spacing.md }}>{[1, 2, 3].map(i => <SkeletonCard key={i} />)}</View> : <View style={styles.empty}><Text style={styles.emptyText}>No results found</Text></View>}
-          />
         )}
-        {activeTab === 'events' && (
-          <FlatList
-            data={filteredEvents}
-            keyExtractor={item => item.id}
-            contentContainerStyle={styles.list}
-            showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => (
-              <TouchableOpacity style={styles.card} onPress={() => navigation.navigate('EventDetail', { eventId: item.id })}>
-                {item.image && <Image source={{ uri: item.image }} style={styles.cardImage} />}
-                <View style={styles.cardBody}>
-                  <Text style={styles.cardTitle}>{item.title}</Text>
-                  <Text style={styles.cardSub}>📅 {item.date}  •  {item.time}</Text>
-                  <Text style={styles.cardSub}>📍 {item.location}</Text>
-                  <Text style={styles.cardOrg}>By {item.organizer}</Text>
-                </View>
-              </TouchableOpacity>
-            )}
-            ListEmptyComponent={isLoading ? <View style={{ padding: Spacing.md }}>{[1, 2, 3].map(i => <SkeletonCard key={i} />)}</View> : <View style={styles.empty}><Text style={styles.emptyText}>No results found</Text></View>}
-          />
-        )}
-        {activeTab === 'seeds' && (
-          <FlatList
-            data={filteredSeeds}
-            keyExtractor={item => item.id}
-            contentContainerStyle={styles.list}
-            showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => (
-              <TouchableOpacity style={styles.card} onPress={() => navigation.navigate('SeedDetail', { seedId: item.id })}>
-                <View style={styles.seedIcon}><Text style={{ fontSize: 32 }}>🌱</Text></View>
-                <View style={styles.cardBody}>
-                  <Text style={styles.cardTitle}>{item.name}</Text>
-                  {item.localName && <Text style={styles.localName}>{item.localName}</Text>}
-                  <Text style={styles.cardSub}>{item.cropType}  •  {item.origin}</Text>
-                  <Badge
-                    label={item.availability}
-                    color={item.availability === 'available' ? '#E8F5E9' : item.availability === 'limited' ? '#FFF8E1' : '#FFEBEE'}
-                    textColor={item.availability === 'available' ? Colors.success : item.availability === 'limited' ? Colors.warning : Colors.error}
-                    size="sm"
-                  />
-                </View>
-              </TouchableOpacity>
-            )}
-            ListEmptyComponent={isLoading ? <View style={{ padding: Spacing.md }}>{[1, 2, 3].map(i => <SkeletonCard key={i} />)}</View> : <View style={styles.empty}><Text style={styles.emptyText}>No results found</Text></View>}
-          />
-        )}
-        {activeTab === 'forest' && (
-          <FlatList
-            data={filteredForest}
-            keyExtractor={item => item.id}
-            contentContainerStyle={styles.list}
-            showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={styles.card}
-                onPress={() => navigation.navigate('ForestSpaceDetail', { forestSpaceId: item.id })}>
-                <Image
-                  source={{ uri: item.images[0] ?? 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=400' }}
-                  style={styles.cardImage}
-                />
-                <View style={styles.cardBody}>
-                  <Text style={styles.cardTitle}>{item.name}</Text>
-                  <Text style={styles.cardSub}>🌳 {item.areaInAcres} acres</Text>
-                  {!!item.description && (
-                    <Text style={styles.cardSub} numberOfLines={2}>{item.description}</Text>
-                  )}
-                </View>
-              </TouchableOpacity>
-            )}
-            ListEmptyComponent={isLoading ? <View style={{ padding: Spacing.md }}>{[1, 2, 3].map(i => <SkeletonCard key={i} />)}</View> : <View style={styles.empty}><Text style={styles.emptyText}>No forest spaces found</Text></View>}
-          />
-        )}
-        </View>
-      )}
+      />
+      <StatusScrim scrollY={scrollY} until={160} />
+      <VerifiedSheet visible={verifiedOpen} onClose={() => setVerifiedOpen(false)} />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: Colors.background },
-  header: { backgroundColor: Colors.background, paddingTop: 52, paddingBottom: 8 },
-  title: { fontSize: FontSize.xxl, fontWeight: '900', color: Colors.textMain, paddingHorizontal: Spacing.lg, marginBottom: Spacing.sm },
-  searchRow: { flexDirection: 'row', paddingHorizontal: Spacing.md, gap: 8, marginBottom: Spacing.sm },
-  searchBox: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.surface, borderRadius: Radius.full, paddingHorizontal: Spacing.md, height: 44, borderWidth: 1, borderColor: Colors.border },
-  searchInput: { flex: 1, fontSize: FontSize.sm, color: Colors.textMain },
-  mapToggle: { width: 44, height: 44, backgroundColor: Colors.surface, borderRadius: Radius.full, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: Colors.border },
-  tabsScroll: { paddingLeft: Spacing.md },
-  tab: { paddingHorizontal: Spacing.md, paddingVertical: 8, marginRight: 8, borderRadius: Radius.full, borderWidth: 1.5, borderColor: Colors.border },
-  tabActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-  tabText: { fontSize: FontSize.sm, color: Colors.textMuted, fontWeight: '600' },
+  root: { flex: 1, backgroundColor: Colors.background },
+  flex: { flex: 1 },
+  list: { paddingBottom: TAB_BAR_SPACE },
+  pad: { paddingHorizontal: Spacing.lg },
+  search: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: Spacing.lg, marginTop: -30,
+    backgroundColor: Colors.surface, borderRadius: Radius.full, paddingHorizontal: 18, height: 56, ...Shadow.md,
+  },
+  searchInput: { flex: 1, fontSize: FontSize.md, color: Colors.textMain, padding: 0 },
+  tabs: { paddingHorizontal: Spacing.lg, gap: 10, paddingTop: 20, paddingBottom: 18 },
+  tab: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, height: 44,
+    borderRadius: Radius.full, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border,
+  },
+  tabActive: { backgroundColor: Colors.primaryDark, borderColor: Colors.primaryDark },
+  tabEmoji: { fontSize: 15 },
+  tabText: { fontSize: FontSize.sm, fontWeight: '700', color: Colors.textSecondary },
   tabTextActive: { color: '#fff' },
-  list: { padding: Spacing.md },
-  card: { backgroundColor: Colors.surface, borderRadius: Radius.md, overflow: 'hidden', marginBottom: Spacing.md, flexDirection: 'row', ...Shadow.sm },
-  cardImage: { width: 100, height: 90 },
-  seedIcon: { width: 80, height: 80, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.accent },
-  cardBody: { flex: 1, padding: Spacing.sm },
-  cardTitleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  cardTitle: { flex: 1, fontSize: FontSize.sm, fontWeight: '700', color: Colors.textMain, marginRight: 8 },
-  cardSub: { fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
-  cardOrg: { fontSize: FontSize.xs, color: Colors.primary, marginTop: 2 },
-  localName: { fontSize: FontSize.xs, color: Colors.secondary, fontStyle: 'italic', marginTop: 1 },
-  distance: { fontSize: FontSize.xs, color: Colors.primary, marginTop: 2 },
-  mapMock: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: Spacing.xl },
-  mapMockText: { fontSize: 64 },
-  mapMockLabel: { fontSize: FontSize.xl, fontWeight: '700', color: Colors.textMain, marginTop: 8 },
-  mapMockSub: { fontSize: FontSize.sm, color: Colors.textMuted, marginBottom: Spacing.lg },
-  mapPin: { backgroundColor: Colors.surface, padding: 8, borderRadius: Radius.sm, marginVertical: 4, ...Shadow.sm },
-  empty: { padding: Spacing.xl, alignItems: 'center' },
-  emptyText: { color: Colors.textMuted, fontSize: FontSize.md },
+  count: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: Colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  countActive: { backgroundColor: Colors.lime },
+  countText: { fontSize: 11, fontWeight: '800', color: Colors.primary },
+  countTextActive: { color: Colors.primaryDark },
+  photoCard: { height: 230, marginHorizontal: Spacing.lg, marginBottom: 18, borderRadius: Radius.lg, overflow: 'hidden', backgroundColor: Colors.primaryLight, ...Shadow.md },
+  badge: {
+    position: 'absolute', top: 14, left: 14, flexDirection: 'row', alignItems: 'center', gap: 4,
+    backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.full,
+  },
+  badgeText: { fontSize: 11, fontWeight: '800', color: Colors.primary },
+  extra: { position: 'absolute', top: 14, right: 14, backgroundColor: 'rgba(11,61,46,0.6)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.full },
+  extraText: { fontSize: 11, fontWeight: '700', color: '#fff' },
+  photoBody: { position: 'absolute', left: 18, right: 72, bottom: 18 },
+  photoTitle: { color: '#fff', fontSize: FontSize.xl, fontWeight: '900', letterSpacing: -0.4, lineHeight: 26 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 },
+  photoSub: { color: 'rgba(255,255,255,0.88)', fontSize: FontSize.sm, flex: 1 },
+  go: { position: 'absolute', right: 16, bottom: 18, width: 42, height: 42, borderRadius: 21, backgroundColor: Colors.lime, alignItems: 'center', justifyContent: 'center' },
+  eventCard: { marginHorizontal: Spacing.lg, marginBottom: 18, borderRadius: Radius.lg, overflow: 'hidden', backgroundColor: Colors.surface, ...Shadow.sm },
+  eventImage: { width: '100%', height: 170 },
+  eventBody: { flexDirection: 'row', gap: 14, padding: 16, alignItems: 'center' },
+  dateBlock: { width: 56, paddingVertical: 8, borderRadius: 16, backgroundColor: Colors.primaryLight, alignItems: 'center' },
+  dateDay: { fontSize: FontSize.xl, fontWeight: '900', color: Colors.primaryDark, lineHeight: 24 },
+  dateMon: { fontSize: FontSize.xs, fontWeight: '800', color: Colors.primary, textTransform: 'uppercase' },
+  eventTitle: { fontSize: FontSize.lg, fontWeight: '800', color: Colors.textMain, letterSpacing: -0.3 },
+  eventMeta: { fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 4 },
+  eventOrg: { fontSize: FontSize.xs, color: Colors.primary, fontWeight: '700', marginTop: 4 },
+  gridRow: { paddingHorizontal: Spacing.lg, gap: 14 },
+  seedCard: { flex: 1, marginBottom: 14, borderRadius: Radius.md, overflow: 'hidden', backgroundColor: Colors.surface, ...Shadow.sm },
+  seedImage: { width: '100%', height: 120 },
+  seedPlaceholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primaryLight },
+  seedEmoji: { fontSize: 44 },
+  seedBody: { padding: 12 },
+  seedName: { fontSize: FontSize.md, fontWeight: '800', color: Colors.textMain },
+  seedLocal: { fontSize: FontSize.xs, color: Colors.secondary, fontStyle: 'italic', marginTop: 2 },
+  avail: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 9, paddingVertical: 4, borderRadius: Radius.full },
+  availDot: { width: 6, height: 6, borderRadius: 3 },
+  availText: { fontSize: 11, fontWeight: '800', textTransform: 'capitalize' },
+  skeleton: { marginBottom: 18 },
+  empty: { alignItems: 'center', paddingHorizontal: Spacing.xl, paddingVertical: Spacing.xxl },
+  emptyEmoji: { fontSize: 44 },
+  emptyTitle: { fontSize: FontSize.xl, fontWeight: '900', color: Colors.textMain, marginTop: 10 },
+  emptySub: { fontSize: FontSize.sm, color: Colors.textMuted, textAlign: 'center', marginTop: 6 },
 });

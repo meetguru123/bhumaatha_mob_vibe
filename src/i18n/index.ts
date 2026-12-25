@@ -4,14 +4,31 @@ import en from './locales/en.json';
 import kn from './locales/kn.json';
 import te from './locales/te.json';
 import hi from './locales/hi.json';
+import en2 from './v2/en';
+import kn2 from './v2/kn';
+import te2 from './v2/te';
+import hi2 from './v2/hi';
+
+type Dict = { [k: string]: string | Dict };
+
+/** Deep-merges the redesign strings (v2) over the original locale files. */
+const merge = (base: Dict, extra: Dict): Dict => {
+  const out: Dict = { ...base };
+  Object.keys(extra).forEach(k => {
+    const b = out[k];
+    const e = extra[k];
+    out[k] = typeof b === 'object' && typeof e === 'object' ? merge(b, e) : e;
+  });
+  return out;
+};
 
 i18n.use(initReactI18next).init({
   compatibilityJSON: 'v4',
   resources: {
-    en: { translation: en },
-    kn: { translation: kn },
-    te: { translation: te },
-    hi: { translation: hi },
+    en: { translation: merge(en as Dict, en2 as Dict) },
+    kn: { translation: merge(kn as Dict, kn2 as Dict) },
+    te: { translation: merge(te as Dict, te2 as Dict) },
+    hi: { translation: merge(hi as Dict, hi2 as Dict) },
   },
   lng: 'en',
   fallbackLng: 'en',

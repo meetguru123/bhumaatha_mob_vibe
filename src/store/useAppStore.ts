@@ -6,6 +6,9 @@ interface AppState {
   isDarkMode: boolean;
   isHydrated: boolean;
   introSeen: boolean;
+  /** fewer animations, no autoplay — for budget phones and low data */
+  liteMode: boolean;
+  toggleLiteMode: () => void;
   toggleDarkMode: () => void;
   setHydrated: (v: boolean) => void;
   setIntroSeen: () => void;
@@ -17,6 +20,8 @@ export const useAppStore = create<AppState>()(
       isDarkMode: false,
       isHydrated: false,
       introSeen: false,
+      liteMode: false,
+      toggleLiteMode: () => set((s) => ({ liteMode: !s.liteMode })),
       toggleDarkMode: () => set((s) => ({ isDarkMode: !s.isDarkMode })),
       setHydrated: (v) => set({ isHydrated: v }),
       setIntroSeen: () => set({ introSeen: true }),

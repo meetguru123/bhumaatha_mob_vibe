@@ -1,45 +1,49 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, StatusBar } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { OnboardingStackParams } from '../../navigation/types';
-import { Colors, FontSize } from '../../constants/theme';
+import { Colors, FontSize, Shadow } from '../../constants/theme';
 import { useAppStore } from '../../store/useAppStore';
+import { NatureScene } from '../../components/nature/NatureScene';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'Splash'>;
 
 export const SplashScreen: React.FC<Props> = ({ navigation }) => {
   const introSeen = useAppStore(s => s.introSeen);
+  const { height } = useWindowDimensions();
+  const rise = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      navigation.replace(introSeen ? 'Login' : 'Intro');
-    }, 2000);
+    Animated.timing(rise, { toValue: 1, duration: 900, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true }).start();
+    const timer = setTimeout(() => navigation.replace(introSeen ? 'Login' : 'Intro'), 2600);
     return () => clearTimeout(timer);
-  }, [navigation, introSeen]);
+  }, [navigation, introSeen, rise]);
+
+  const translateY = rise.interpolate({ inputRange: [0, 1], outputRange: [40, 0] });
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.primary} />
-      <View style={styles.logoContainer}>
-        <Text style={styles.logo}>🌿</Text>
-        <Text style={styles.appName}>BHUMATA</Text>
-        <Text style={styles.tagline}>Where Technology Meets Nature</Text>
-      </View>
-      <Text style={styles.version}>v1.0</Text>
+    <View style={styles.root}>
+      <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
+      <NatureScene height={height} variant="dawn" fadeTo={Colors.primaryDark}>
+        <Animated.View style={[styles.center, { opacity: rise, transform: [{ translateY }] }]}>
+          <View style={styles.logo}>
+            <Text style={styles.logoEmoji}>🌿</Text>
+          </View>
+          <Text style={styles.appName}>BHUMATA</Text>
+          <Text style={styles.tagline}>Where technology meets nature</Text>
+        </Animated.View>
+        <Text style={styles.version}>v1.0</Text>
+      </NatureScene>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoContainer: { alignItems: 'center' },
-  logo: { fontSize: 72, marginBottom: 16 },
-  appName: { fontSize: 42, fontWeight: '900', color: '#fff', letterSpacing: 4, marginBottom: 8 },
-  tagline: { fontSize: FontSize.md, color: 'rgba(255,255,255,0.8)', letterSpacing: 1 },
-  version: { position: 'absolute', bottom: 32, fontSize: FontSize.xs, color: 'rgba(255,255,255,0.5)' },
+  root: { flex: 1, backgroundColor: Colors.primaryDark },
+  center: { alignItems: 'center', marginTop: '32%' },
+  logo: { width: 104, height: 104, borderRadius: 34, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center', ...Shadow.lg },
+  logoEmoji: { fontSize: 56 },
+  appName: { fontSize: FontSize.hero, fontWeight: '900', color: Colors.primaryDark, letterSpacing: 6, marginTop: 22 },
+  tagline: { fontSize: FontSize.md, color: Colors.primaryDark, opacity: 0.75, letterSpacing: 0.5, marginTop: 4, fontWeight: '600' },
+  version: { position: 'absolute', bottom: 28, alignSelf: 'center', fontSize: FontSize.xs, color: 'rgba(255,255,255,0.7)' },
 });

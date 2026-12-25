@@ -1,8 +1,10 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Image, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useTranslation } from 'react-i18next';
 import { Colors, Radius, FontSize, Spacing, Shadow } from '../../constants/theme';
 import { Product } from '../../types';
+import { PressableScale } from '../common/PressableScale';
 
 interface Props {
   product: Product;
@@ -10,105 +12,61 @@ interface Props {
   compact?: boolean;
 }
 
+/** Shows a real price, or "price on request" — never a misleading ₹0. Tapping opens details (no fake cart). */
 export const ProductCard: React.FC<Props> = ({ product, onPress, compact = false }) => {
+  const { t } = useTranslation();
+  const price = product.price != null && product.price > 0
+    ? <Text style={styles.price}>₹{product.price}{!!product.unit && <Text style={styles.unit}>/{product.unit}</Text>}</Text>
+    : <Text style={styles.onRequest}>{t('marketplace.priceOnRequest')}</Text>;
+
+  const image = product.images[0]
+    ? <Image source={{ uri: product.images[0] }} style={compact ? styles.compactImage : styles.image} resizeMode="cover" />
+    : <View style={[compact ? styles.compactImage : styles.image, styles.placeholder]}><Text style={styles.placeholderEmoji}>🧺</Text></View>;
+
   if (compact) {
     return (
-      <TouchableOpacity style={styles.compactCard} onPress={onPress} activeOpacity={0.9}>
-        {product.images[0] ? (
-          <Image source={{ uri: product.images[0] }} style={styles.compactImage} resizeMode="cover" />
-        ) : (
-          <View style={[styles.compactImage, styles.placeholder]}>
-            <Text style={{ fontSize: 28 }}>🛒</Text>
-          </View>
-        )}
+      <PressableScale style={styles.compactCard} onPress={onPress}>
+        {image}
         <View style={styles.compactBody}>
           <Text style={styles.compactName} numberOfLines={2}>{product.name}</Text>
-          <Text style={styles.compactFarm} numberOfLines={1}>{product.farmName}</Text>
-          <View style={styles.compactFooter}>
-            <Text style={styles.price}>₹{product.price}<Text style={styles.unit}>/{product.unit}</Text></Text>
-            <TouchableOpacity style={styles.addBtn} onPress={onPress}>
-              <Icon name="plus" size={16} color="#fff" />
-            </TouchableOpacity>
-          </View>
-          {!product.inStock && (
-            <Text style={styles.outOfStock}>Out of stock</Text>
-          )}
+          <Text style={styles.farm} numberOfLines={1}>{product.farmName}</Text>
+          <View style={styles.footer}>{price}</View>
         </View>
-      </TouchableOpacity>
+      </PressableScale>
     );
   }
 
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.9}>
-      {product.images[0] ? (
-        <Image source={{ uri: product.images[0] }} style={styles.image} resizeMode="cover" />
-      ) : (
-        <View style={[styles.image, styles.placeholder]}>
-          <Text style={{ fontSize: 32 }}>🛒</Text>
-        </View>
-      )}
+    <PressableScale style={styles.card} onPress={onPress} to={0.98}>
+      {image}
       <View style={styles.content}>
-        <View>
-          <Text style={styles.name} numberOfLines={2}>{product.name}</Text>
-          <Text style={styles.farm} numberOfLines={1}>{product.farmName}</Text>
-          {product.distance && (
-            <View style={styles.distRow}>
-              <Icon name="map-marker-outline" size={12} color={Colors.textMuted} />
-              <Text style={styles.distance}>{product.distance} km away</Text>
-            </View>
-          )}
-        </View>
-        <View style={styles.footer}>
-          <View>
-            <Text style={styles.priceLabel}>Price</Text>
-            <Text style={styles.price}>₹{product.price}<Text style={styles.unit}>/{product.unit}</Text></Text>
-          </View>
-          <TouchableOpacity
-            style={[styles.addBtn, !product.inStock && styles.addBtnDisabled]}
-            onPress={onPress}
-            disabled={!product.inStock}>
-            <Icon name="plus" size={18} color="#fff" />
-          </TouchableOpacity>
+        <Text style={styles.name} numberOfLines={2}>{product.name}</Text>
+        <Text style={styles.farm} numberOfLines={1}>🌿 {product.farmName}</Text>
+        <View style={styles.footerRow}>
+          {price}
+          <View style={styles.go}><Icon name="chevron-right" size={20} color={Colors.primaryDark} /></View>
         </View>
       </View>
-    </TouchableOpacity>
+    </PressableScale>
   );
 };
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
-    overflow: 'hidden',
-    marginBottom: Spacing.sm,
-    ...Shadow.sm,
-    flexDirection: 'row',
-  },
-  image: { width: 110, height: 120 },
+  card: { flexDirection: 'row', backgroundColor: Colors.surface, borderRadius: Radius.lg, overflow: 'hidden', marginBottom: Spacing.md, ...Shadow.sm },
+  image: { width: 120, height: 120 },
   placeholder: { backgroundColor: Colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  content: { flex: 1, padding: Spacing.md, justifyContent: 'space-between' },
-  name: { fontSize: FontSize.md, fontWeight: '700', color: Colors.textMain, lineHeight: 20 },
-  farm: { fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2, marginBottom: 4 },
-  distRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  distance: { fontSize: FontSize.xs, color: Colors.textMuted },
-  footer: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
-  priceLabel: { fontSize: 10, color: Colors.textMuted, fontWeight: '500', textTransform: 'uppercase', letterSpacing: 0.5 },
-  price: { fontSize: FontSize.lg, fontWeight: '800', color: Colors.primary },
-  unit: { fontSize: FontSize.xs, fontWeight: '400', color: Colors.textMuted },
-  addBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.primaryBright, alignItems: 'center', justifyContent: 'center' },
-  addBtnDisabled: { backgroundColor: Colors.textMuted },
-  outOfStock: { fontSize: FontSize.xs, color: Colors.error, fontWeight: '600', marginTop: 2 },
-
-  compactCard: {
-    width: 160,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
-    overflow: 'hidden',
-    ...Shadow.sm,
-  },
+  placeholderEmoji: { fontSize: 34 },
+  content: { flex: 1, padding: 14, justifyContent: 'space-between' },
+  name: { fontSize: FontSize.lg, fontWeight: '800', color: Colors.textMain },
+  farm: { fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 3 },
+  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
+  price: { fontSize: FontSize.lg, fontWeight: '900', color: Colors.primary },
+  unit: { fontSize: FontSize.sm, fontWeight: '500', color: Colors.textMuted },
+  onRequest: { fontSize: FontSize.sm, fontWeight: '700', color: Colors.secondary },
+  go: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
+  compactCard: { width: 160, backgroundColor: Colors.surface, borderRadius: Radius.lg, overflow: 'hidden', ...Shadow.sm },
   compactImage: { width: '100%', height: 120 },
-  compactBody: { padding: 10 },
-  compactName: { fontSize: FontSize.sm, fontWeight: '700', color: Colors.textMain, lineHeight: 18 },
-  compactFarm: { fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2, marginBottom: 6 },
-  compactFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  compactBody: { padding: 12 },
+  compactName: { fontSize: FontSize.md, fontWeight: '800', color: Colors.textMain },
+  footer: { marginTop: 8 },
 });

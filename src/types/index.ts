@@ -20,7 +20,10 @@ export interface User {
   name: string;
   phone: string;
   email?: string;
+  /** primary role (first of `roles`) */
   role: UserRole;
+  /** everything the person identifies as — a farmer can also buy and volunteer */
+  roles?: UserRole[];
   avatar?: string;
   location?: string;
   bio?: string;
@@ -40,12 +43,22 @@ export interface Farm {
   verified: boolean;
   products?: Product[];
   distance?: string;
+  ownerId?: string;
+  phone?: string;
+  isCattle?: boolean;
+  isStay?: boolean;
+  areaAcres?: number;
+  /** practices the farmer declared (empty until migration 012 is applied) */
+  practices?: CategoryKey[];
+  status?: 'pending' | 'approved' | 'rejected';
+  rejectionReason?: string;
 }
 
 export interface Product {
   id: string;
   name: string;
-  price: number;
+  /** null when the store has no price yet — show "price on request", never ₹0 */
+  price: number | null;
   unit: string;
   description: string;
   category: CategoryKey;
@@ -69,6 +82,11 @@ export interface Event {
   image?: string;
   registered?: boolean;
   agenda?: string[];
+  lat?: number;
+  lng?: number;
+  capacity?: number;
+  parking?: boolean;
+  petFriendly?: boolean;
 }
 
 export interface Seed {
@@ -84,6 +102,11 @@ export interface Seed {
   description: string;
   category: 'heirloom' | 'open-pollinated' | 'desi';
   image?: string;
+  exchangeType?: 'exchange' | 'free' | 'sale';
+  price?: number | null;
+  quantity?: number | null;
+  uom?: string;
+  growerPhone?: string;
 }
 
 export interface Post {

@@ -1,29 +1,43 @@
+// BHUMATA design tokens — "lush meadow" palette.
+// Key names are kept stable so every screen picks up the new look automatically.
+
 export const Colors = {
-  primary: '#2D6A4F',
-  primaryBright: '#3DB96B',
-  primaryLight: '#D1FAE5',
-  primaryDark: '#1B4332',
-  secondary: '#8B6914',
-  accent: '#F59E0B',
-  background: '#F2F2F7',
+  primary: '#1F7A4D', // emerald
+  primaryBright: '#34C77B', // fresh leaf
+  primaryLight: '#DDF5E6', // mint wash
+  primaryDark: '#0B3D2E', // deep forest
+  secondary: '#A0712B', // earth
+  accent: '#F4B740', // sun
+  lime: '#B7E07A',
+  background: '#F3F8F0', // soft meadow cream
   surface: '#FFFFFF',
-  surfaceSecondary: '#F9F9F9',
-  textMain: '#1C1C1E',
-  textSecondary: '#3C3C43',
-  textMuted: '#8E8E93',
-  border: '#E5E5EA',
-  separator: '#C6C6C8',
-  error: '#FF3B30',
-  success: '#34C759',
-  warning: '#FF9500',
+  surfaceSecondary: '#F8FBF6',
+  textMain: '#10261B',
+  textSecondary: '#3D5246',
+  textMuted: '#7C8F83',
+  border: '#E3ECE5',
+  separator: '#D3DED6',
+  error: '#E5484D',
+  success: '#2FB36B',
+  warning: '#F29D38',
+  glass: 'rgba(255,255,255,0.82)',
+  glassDark: 'rgba(11,61,46,0.55)',
 
   dark: {
-    background: '#1A1F14',
-    surface: '#242B1C',
-    text: '#E8F0D8',
-    textMuted: '#9BB07A',
-    border: '#3A4830',
+    background: '#0E1A13',
+    surface: '#16261C',
+    text: '#E6F2E9',
+    textMuted: '#93AE9C',
+    border: '#24382B',
   },
+};
+
+export const Gradients = {
+  skyDay: ['#9FD8EE', '#D9F1E4'],
+  skyForest: ['#0B3D2E', '#1F7A4D'],
+  hills: ['#A8DB8F', '#7CC67E', '#4CAF6A', '#2E8B57'],
+  story: ['#34C77B', '#B7E07A', '#F4B740'],
+  imageFade: ['rgba(6,24,16,0)', 'rgba(6,24,16,0.82)'],
 };
 
 export const Spacing = {
@@ -36,11 +50,11 @@ export const Spacing = {
 };
 
 export const Radius = {
-  xs: 6,
-  sm: 10,
-  md: 16,
-  lg: 24,
-  xl: 32,
+  xs: 8,
+  sm: 12,
+  md: 20,
+  lg: 28,
+  xl: 36,
   full: 999,
 };
 
@@ -57,24 +71,27 @@ export const FontSize = {
 
 export const Shadow = {
   sm: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 1,
+    shadowColor: '#0B3D2E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 2,
   },
   md: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 3,
+    shadowColor: '#0B3D2E',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.1,
+    shadowRadius: 18,
+    elevation: 5,
   },
   lg: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.10,
-    shadowRadius: 24,
-    elevation: 6,
+    shadowColor: '#0B3D2E',
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.16,
+    shadowRadius: 28,
+    elevation: 10,
   },
 };
+
+// Space the floating tab bar occupies; root tab screens pad their content by this.
+export const TAB_BAR_SPACE = 112;

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Image, FlatList, Text, StyleSheet, Dimensions } from 'react-native';
-import { Colors, FontSize, Radius } from '../../constants/theme';
+import { FontSize, Radius } from '../../constants/theme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
