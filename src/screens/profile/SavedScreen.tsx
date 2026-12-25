@@ -7,7 +7,7 @@ import { SavedItem, useSavedStore } from '../../store/useSavedStore';
 import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { TopBar } from '../../components/common/ui';
 import { PressableScale } from '../../components/common/PressableScale';
-import { KenBurnsImage } from '../../components/common/KenBurnsImage';
+import { SmartImage } from '../../components/common/SmartImage';
 
 const KIND_EMOJI: Record<SavedItem['kind'], string> = { farm: '🌾', forest: '🌳', event: '🗓️', seed: '🌱' };
 
@@ -41,7 +41,7 @@ export const SavedScreen: React.FC = () => {
         }
         renderItem={({ item }) => (
           <PressableScale style={styles.item} onPress={() => open(item)} to={0.98}>
-            <KenBurnsImage uri={item.image} style={styles.img} active={false} />
+            <SmartImage uri={item.image} style={styles.img} />
             <View style={styles.flex}>
               <Text style={styles.title} numberOfLines={2}>{KIND_EMOJI[item.kind]}  {item.title}</Text>
               {!!item.subtitle && <Text style={styles.sub} numberOfLines={1}>{item.subtitle}</Text>}

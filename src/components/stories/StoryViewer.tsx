@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Colors, FontSize, Radius, Spacing } from '../../constants/theme';
 import { GradientOverlay } from '../common/GradientOverlay';
-import { KenBurnsImage } from '../common/KenBurnsImage';
+import { SmartImage } from '../common/SmartImage';
 import { PressableScale } from '../common/PressableScale';
 import { StoryItem } from './StoriesRail';
 
@@ -30,6 +30,7 @@ export const StoryViewer: React.FC<Props> = ({ items, startIndex, onClose, onSee
   const anim = useRef<Animated.CompositeAnimation | null>(null);
   const pausedAt = useRef(0);
   const visible = startIndex !== null;
+  const paused = useRef(false);
 
   useEffect(() => {
     if (startIndex !== null) {
@@ -52,15 +53,26 @@ export const StoryViewer: React.FC<Props> = ({ items, startIndex, onClose, onSee
     });
   }, [progress]);
 
+  // Each story waits for its photo before the timer starts, so slow networks don't skip unseen stories.
+  const [imageReady, setImageReady] = useState(false);
+  const onImageReady = useCallback(() => setImageReady(true), []);
+
   useEffect(() => {
     if (!visible) return;
     if (index >= items.length || index < 0) { onClose(); return; }
     onSeen(items[index].id);
-    play(0);
-    return () => anim.current?.stop();
-  }, [index, visible, items, play, onClose, onSeen]);
+    anim.current?.stop();
+    progress.setValue(0);
+    setImageReady(!items[index].image);
+    // Never get stuck: start anyway if the photo takes too long.
+    const fallback = setTimeout(() => setImageReady(true), 6000);
+    return () => { clearTimeout(fallback); anim.current?.stop(); };
+  }, [index, visible, items, progress, onClose, onSeen]);
 
-  const paused = useRef(false);
+  useEffect(() => {
+    if (visible && imageReady && !paused.current) play(0);
+  }, [imageReady, visible, play]);
+
   const pause = () => {
     paused.current = true;
     anim.current?.stop();
@@ -99,7 +111,7 @@ export const StoryViewer: React.FC<Props> = ({ items, startIndex, onClose, onSee
       <StatusBar barStyle="light-content" backgroundColor="#000" />
       <View style={styles.backdrop}>
         <Animated.View style={[styles.flex, { transform: [{ translateY: dragY }, { scale }] }]} {...pan.panHandlers}>
-          <KenBurnsImage uri={item.image} style={StyleSheet.absoluteFill} duration={STORY_MS} playKey={index} />
+          <SmartImage key={item.id} uri={item.image} style={StyleSheet.absoluteFill} onReady={onImageReady} />
           <GradientOverlay start={0} fromOpacity={0.45} toOpacity={0} style={styles.topFade} />
           <GradientOverlay start={0.45} toOpacity={0.9} />
 

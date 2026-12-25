@@ -1,10 +1,9 @@
 import React from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { useIsFocused } from '@react-navigation/native';
 import { Colors } from '../../constants/theme';
 import { useAppStore } from '../../store/useAppStore';
-import { DriftingCloud, FlyingCritter, WanderingAnimal } from './Critters';
+import { Animal, Cloud } from './Critters';
 
 type Variant = 'day' | 'dawn';
 type Density = 'full' | 'light';
@@ -15,8 +14,6 @@ interface Props {
   density?: Density;
   /** colour the bottom edge fades into, so the scene melts into the page */
   fadeTo?: string;
-  /** stop all motion, e.g. when the scene has scrolled out of view */
-  paused?: boolean;
   children?: React.ReactNode;
 }
 
@@ -28,17 +25,15 @@ const SKY: Record<Variant, [string, string]> = {
 const SUN: Record<Variant, string> = { day: '#FFE27A', dawn: '#FFB25C' };
 
 /**
- * A living meadow: sky, sun, rolling hills, trees, animals wandering, birds and butterflies.
+ * A still meadow: sky, sun, rolling hills, trees and farm animals. Nothing loops, so it costs
+ * nothing after the first paint. Lite mode draws only the sky and hills.
  * Render content on top via `children` (absolutely positioned over the scene).
  */
 export const NatureScene: React.FC<Props> = ({
-  height: h, variant = 'day', density = 'full', fadeTo = Colors.background, paused = false, children,
+  height: h, variant = 'day', density = 'full', fadeTo = Colors.background, children,
 }) => {
   const { width: w } = useWindowDimensions();
   const lite = useAppStore(s => s.liteMode);
-  const focused = useIsFocused();
-  // Tabs stay mounted: only animate the scene the user is actually looking at.
-  const active = focused && !paused;
   const full = density === 'full' && !lite;
   // Critters and trees shrink with shorter scenes so they stay in proportion.
   const k = Math.min(1, Math.max(0.62, h / 330));
@@ -79,7 +74,7 @@ export const NatureScene: React.FC<Props> = ({
         </Defs>
 
         <Rect x="0" y="0" width={w} height={h} fill="url(#sky)" />
-        <Circle cx={w * 0.72} cy={h * 0.4} r={h * 0.2} fill="url(#sunGlow)" />
+        {!lite && <Circle cx={w * 0.72} cy={h * 0.4} r={h * 0.2} fill="url(#sunGlow)" />}
         <Circle cx={w * 0.72} cy={h * 0.4} r={h * 0.06} fill={SUN[variant]} />
         <Path d={far} fill="url(#farHill)" />
         <Path d={mid} fill="url(#midHill)" />
@@ -87,30 +82,31 @@ export const NatureScene: React.FC<Props> = ({
         <Rect x="0" y={h * 0.86} width={w} height={h * 0.14 + 1} fill="url(#fade)" />
       </Svg>
 
-      {/* sky life */}
-      <DriftingCloud active={active} top={h * 0.14} width={w} duration={70000} startX={w * 0.1} />
-      {full && <DriftingCloud active={active} top={h * 0.3} width={w} scale={0.7} duration={95000} startX={w * 0.55} />}
-      <FlyingCritter active={active} emoji="🐦" size={Math.round(16 * k)} top={h * 0.12} width={w} duration={16000} delay={1500} />
-      {full && <FlyingCritter active={active} emoji="🐦" size={Math.round(12 * k)} top={h * 0.2} width={w} duration={19000} delay={3200} sway={10} />}
+      {/* Lite mode keeps just sky and hills — no decorations to draw. */}
+      {!lite && (
+        <>
+          {/* kept clear of the greeting (left) and the avatar (top-right) */}
+          <Cloud top={h * 0.1} left={w * 0.48} scale={0.8} />
+          <Text style={[styles.deco, { left: w * 0.42, top: h * 0.05, fontSize: Math.round(15 * k) }]}>🐦</Text>
 
-      {/* trees on the hills */}
-      <Text style={[styles.tree, { left: w * 0.06, bottom: h * 0.35, fontSize: Math.round(34 * k) }]}>🌳</Text>
-      <Text style={[styles.tree, { left: w * 0.16, bottom: h * 0.37, fontSize: Math.round(24 * k) }]}>🌲</Text>
-      <Text style={[styles.tree, { right: w * 0.1, bottom: h * 0.33, fontSize: Math.round(38 * k) }]}>🌳</Text>
-      {full && <Text style={[styles.tree, { left: w * 0.5, bottom: h * 0.42, fontSize: Math.round(20 * k) }]}>🌴</Text>}
-      {full && <Text style={[styles.tree, { right: w * 0.26, bottom: h * 0.36, fontSize: Math.round(22 * k) }]}>🌲</Text>}
+          <Text style={[styles.deco, { left: w * 0.06, bottom: h * 0.35, fontSize: Math.round(34 * k) }]}>🌳</Text>
+          <Text style={[styles.deco, { left: w * 0.16, bottom: h * 0.37, fontSize: Math.round(24 * k) }]}>🌲</Text>
+          <Text style={[styles.deco, { right: w * 0.1, bottom: h * 0.33, fontSize: Math.round(38 * k) }]}>🌳</Text>
+          {full && <Text style={[styles.deco, { left: w * 0.5, bottom: h * 0.42, fontSize: Math.round(20 * k) }]}>🌴</Text>}
+          {full && <Text style={[styles.deco, { right: w * 0.26, bottom: h * 0.36, fontSize: Math.round(22 * k) }]}>🌲</Text>}
 
-      {/* meadow life */}
-      <WanderingAnimal active={active} emoji="🐄" size={Math.round(34 * k)} bottom={h * 0.23} from={w * 0.04} to={w * 0.42} duration={14000} graze={2400} />
-      <WanderingAnimal active={active} emoji="🐐" size={Math.round(24 * k)} bottom={h * 0.27} from={w * 0.55} to={w * 0.85} duration={9000} delay={800} />
-      <WanderingAnimal active={active} emoji="🐓" size={Math.round(20 * k)} bottom={h * 0.2} from={w * 0.62} to={w * 0.34} duration={7000} delay={400} graze={1200} />
-      {full && <WanderingAnimal active={active} emoji="🦚" size={Math.round(28 * k)} bottom={h * 0.19} from={w * 0.78} to={w * 0.52} duration={11000} delay={2000} />}
-      {full && <WanderingAnimal active={active} emoji="🐇" size={Math.round(18 * k)} bottom={h * 0.29} from={w * 0.2} to={w * 0.36} duration={4000} delay={1200} graze={3000} />}
-      {full && <FlyingCritter active={active} emoji="🦋" size={Math.round(16 * k)} top={h * 0.62} width={w} duration={22000} delay={600} kind="butterfly" sway={18} />}
+          <Animal emoji="🐄" size={Math.round(34 * k)} bottom={h * 0.23} left={w * 0.12} faceRight />
+          <Animal emoji="🐐" size={Math.round(24 * k)} bottom={h * 0.27} left={w * 0.72} />
+          <Animal emoji="🐓" size={Math.round(20 * k)} bottom={h * 0.2} left={w * 0.42} />
+          {full && <Animal emoji="🦚" size={Math.round(28 * k)} bottom={h * 0.19} left={w * 0.58} />}
+          {full && <Animal emoji="🐇" size={Math.round(18 * k)} bottom={h * 0.29} left={w * 0.3} faceRight />}
+          {full && <Text style={[styles.deco, { left: w * 0.82, top: h * 0.6, fontSize: Math.round(15 * k) }]}>🦋</Text>}
 
-      <Text style={[styles.flower, { left: w * 0.08, bottom: h * 0.18 }]}>🌼</Text>
-      <Text style={[styles.flower, { left: w * 0.47, bottom: h * 0.17 }]}>🌸</Text>
-      <Text style={[styles.flower, { right: w * 0.07, bottom: h * 0.2 }]}>🌼</Text>
+          <Text style={[styles.flower, { left: w * 0.06, bottom: h * 0.18 }]}>🌼</Text>
+          <Text style={[styles.flower, { left: w * 0.5, bottom: h * 0.17 }]}>🌸</Text>
+          <Text style={[styles.flower, { right: w * 0.07, bottom: h * 0.2 }]}>🌼</Text>
+        </>
+      )}
 
       {children && <View style={StyleSheet.absoluteFill}>{children}</View>}
     </View>
@@ -118,6 +114,6 @@ export const NatureScene: React.FC<Props> = ({
 };
 
 const styles = StyleSheet.create({
-  tree: { position: 'absolute' },
+  deco: { position: 'absolute' },
   flower: { position: 'absolute', fontSize: 13 },
 });

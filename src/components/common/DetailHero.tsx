@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Colors, FontSize, Radius } from '../../constants/theme';
 import { GradientOverlay } from './GradientOverlay';
-import { KenBurnsImage } from './KenBurnsImage';
+import { SmartImage } from './SmartImage';
 import { PressableScale } from './PressableScale';
 import { SavedItem, useSavedStore } from '../../store/useSavedStore';
 
@@ -39,8 +39,8 @@ export const DetailHero: React.FC<Props> = ({ images, fallback, height = 420, on
         showsHorizontalScrollIndicator={false}
         keyExtractor={(_, i) => String(i)}
         onMomentumScrollEnd={e => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
-        renderItem={({ item, index: i }) => (
-          <KenBurnsImage uri={item || undefined} style={{ width, height }} active={i === index} playKey={index} duration={9000} />
+        renderItem={({ item }) => (
+          <SmartImage uri={item || undefined} style={{ width, height }} />
         )}
       />
       <GradientOverlay start={0} fromOpacity={0.35} toOpacity={0} style={styles.topShade} />

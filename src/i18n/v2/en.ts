@@ -131,7 +131,7 @@ export default {
     version: 'Version {{v}}',
   },
   profile: {
-    liteMode: 'Lite mode', liteModeSub: 'Fewer animations — saves battery and data', badges: 'Nature Stars', noBadges: 'Volunteer, share seeds or protect a forest to earn your first Nature Star.',
+    liteMode: 'Lite mode', liteModeSub: 'No autoplay, simpler header, smaller photos — saves data and battery', badges: 'Nature Stars', noBadges: 'Volunteer, share seeds or protect a forest to earn your first Nature Star.',
     activity: 'My activity', myListings: 'My listings', saved: 'Saved', shareSeeds: 'Share seeds', volunteer: 'Volunteer',
     aboutPromise: 'About BHUMATA & our promise', settings: 'Settings', interests: 'Your interests', edit: 'Edit',
     logoutTitle: 'Log out', logoutBody: 'Are you sure you want to log out?', logout: 'Log out',

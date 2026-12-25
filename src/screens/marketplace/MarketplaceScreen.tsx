@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FlatList, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -26,7 +26,7 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation, route }) => {
 
   useEffect(() => { if (route.params?.mode) setMode(route.params.mode); }, [route.params?.mode]);
 
-  const { data: products, isLoading } = useQuery({ queryKey: ['products'], queryFn: () => fetchProducts() });
+  const { data: products, isLoading, isRefetching, refetch } = useQuery({ queryKey: ['products'], queryFn: () => fetchProducts() });
   const myFarmsQ = useQuery({ queryKey: ['myFarms', user?.id], queryFn: () => fetchMyFarms(user!.id), enabled: !!user && mode === 'sell' });
   const farm = myFarmsQ.data?.[0];
   const filtered = (products ?? []).filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
@@ -60,12 +60,14 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation, route }) => {
     return (
       <View style={styles.root}>
         <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
-        <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}>
+        <ScrollView
+          contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
+          refreshControl={<RefreshControl refreshing={myFarmsQ.isRefetching} onRefresh={() => myFarmsQ.refetch()} tintColor={Colors.primary} colors={[Colors.primary]} />}>
           {header}
           <View style={styles.pad}>
             <Text style={styles.sellTitle}>{t('marketplace.sellTitle')}</Text>
             <Text style={styles.sellSub}>{t('marketplace.sellSub')}</Text>
-            {steps.map((s, i) => (
+            {myFarmsQ.isLoading ? [0, 1, 2].map(i => <SkeletonBox key={i} height={76} borderRadius={Radius.lg} style={styles.skel} />) : steps.map((s, i) => (
               <PressableScale key={s.title} disabled={!s.onPress} onPress={s.onPress} style={[styles.step, s.done && styles.stepDone]} to={0.98}>
                 <View style={[styles.stepNum, s.done && styles.stepNumDone]}>
                   {s.done ? <Icon name="check" size={18} color="#fff" /> : <Text style={styles.stepNumText}>{i + 1}</Text>}
@@ -96,6 +98,7 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation, route }) => {
       <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
       <FlatList
         data={filtered}
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={Colors.primary} colors={[Colors.primary]} />}
         keyExtractor={p => p.id}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={

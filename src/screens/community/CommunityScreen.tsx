@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlatList, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { FlatList, RefreshControl, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -20,7 +20,7 @@ export const CommunityScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
   const { selectedCategories } = usePreferencesStore();
   const userId = useAuthStore(s => s.user?.id);
-  const { data, isLoading } = useQuery({ queryKey: ['posts', selectedCategories, userId], queryFn: () => fetchPosts(selectedCategories, userId) });
+  const { data, isLoading, isRefetching, refetch } = useQuery({ queryKey: ['posts', selectedCategories, userId], queryFn: () => fetchPosts(selectedCategories, userId) });
 
   const header = <ScreenHeader title={t('community.title')} subtitle={t('community.subtitle')} />;
 
@@ -61,6 +61,7 @@ export const CommunityScreen: React.FC<Props> = ({ navigation }) => {
         }
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={Colors.primary} colors={[Colors.primary]} />}
         renderItem={({ item }) => (
           <View style={styles.pad}>
             <PostCard post={item} onPress={() => navigation.navigate('PostDetail', { postId: item.id })} />

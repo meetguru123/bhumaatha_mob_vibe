@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Animated, StyleSheet } from 'react-native';
 import { Colors, Radius, Spacing } from '../../constants/theme';
 import { useTheme } from '../../hooks/useTheme';
+import { useReduceMotion } from '../../hooks/useReduceMotion';
 
 interface Props {
   width?: number | string;
@@ -19,14 +20,20 @@ export const SkeletonBox: React.FC<Props> = ({
   const anim = useRef(new Animated.Value(0)).current;
   const { isDarkMode } = useTheme();
 
+  const reduce = useReduceMotion();
+
+  // Gentle pulse only while the placeholder is on screen; stopped on unmount and in Lite mode.
   useEffect(() => {
-    Animated.loop(
+    if (reduce) { anim.setValue(0.5); return; }
+    const pulse = Animated.loop(
       Animated.sequence([
         Animated.timing(anim, { toValue: 1, duration: 900, useNativeDriver: true }),
         Animated.timing(anim, { toValue: 0, duration: 900, useNativeDriver: true }),
       ]),
-    ).start();
-  }, [anim]);
+    );
+    pulse.start();
+    return () => pulse.stop();
+  }, [anim, reduce]);
 
   const opacity = anim.interpolate({ inputRange: [0, 1], outputRange: [0.4, 0.9] });
 

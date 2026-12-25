@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -13,7 +13,7 @@ import { fetchSeeds } from '../../services/api/seeds';
 import { fetchForestSpaces } from '../../services/api/forestSpaces';
 import { ScreenHeader } from '../../components/nature/ScreenHeader';
 import { PressableScale } from '../../components/common/PressableScale';
-import { KenBurnsImage } from '../../components/common/KenBurnsImage';
+import { SmartImage } from '../../components/common/SmartImage';
 import { GradientOverlay } from '../../components/common/GradientOverlay';
 import { Event, Farm, Seed } from '../../types';
 import { ForestSpace } from '../../services/api/forestSpaces';
@@ -109,7 +109,7 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const renderPhotoCard = (title: string, sub: string, image: string | undefined, badge: string | null, onPress: () => void, extra?: string, km?: number) => (
     <PressableScale style={styles.photoCard} onPress={onPress} to={0.98}>
-      <KenBurnsImage uri={image} style={StyleSheet.absoluteFill} active={false} />
+      <SmartImage uri={image} style={StyleSheet.absoluteFill} />
       <GradientOverlay start={0.35} toOpacity={0.9} />
       {badge && (
         <PressableScale style={styles.badge} onPress={() => setVerifiedOpen(true)} accessibilityLabel={t('verified.title')}>
@@ -143,7 +143,7 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
       const [day, mon] = e.date.split(' ');
       return (
         <PressableScale style={styles.eventCard} onPress={() => navigation.navigate('EventDetail', { eventId: e.id })} to={0.98}>
-          <KenBurnsImage uri={e.image} style={styles.eventImage} active={false} />
+          <SmartImage uri={e.image} style={styles.eventImage} />
           <View style={styles.eventBody}>
             <View style={styles.dateBlock}>
               <Text style={styles.dateDay}>{day}</Text>
@@ -162,7 +162,7 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
     const a = AVAIL[s.availability];
     return (
       <PressableScale style={styles.seedCard} onPress={() => navigation.navigate('SeedDetail', { seedId: s.id })}>
-        {s.image ? <KenBurnsImage uri={s.image} style={styles.seedImage} active={false} /> : (
+        {s.image ? <SmartImage uri={s.image} style={styles.seedImage} /> : (
           <View style={[styles.seedImage, styles.seedPlaceholder]}><Text style={styles.seedEmoji}>🌱</Text></View>
         )}
         <View style={styles.seedBody}>
@@ -195,6 +195,14 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={farmsQ.isRefetching || eventsQ.isRefetching || seedsQ.isRefetching || forestQ.isRefetching}
+            onRefresh={() => { farmsQ.refetch(); eventsQ.refetch(); seedsQ.refetch(); forestQ.refetch(); }}
+            tintColor={Colors.primary}
+            colors={[Colors.primary]}
+          />
+        }
         ListEmptyComponent={loading ? (
           <View style={styles.pad}>{[0, 1, 2].map(i => <SkeletonBox key={i} height={220} borderRadius={Radius.lg} style={styles.skeleton} />)}</View>
         ) : (

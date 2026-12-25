@@ -26,7 +26,7 @@ import { ProductCard } from '../../components/marketplace/ProductCard';
 import { NatureScene } from '../../components/nature/NatureScene';
 import { PressableScale } from '../../components/common/PressableScale';
 import { GradientOverlay } from '../../components/common/GradientOverlay';
-import { KenBurnsImage } from '../../components/common/KenBurnsImage';
+import { SmartImage } from '../../components/common/SmartImage';
 import { StatusScrim } from '../../components/common/StatusScrim';
 import { VerifiedSheet } from '../../components/common/VerifiedSheet';
 import { AutoCarousel, Slide } from '../../components/home/AutoCarousel';
@@ -142,7 +142,6 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const queryClient = useQueryClient();
   const coords = useUserLocation();
   const scrollY = useRef(new Animated.Value(0)).current;
-  const [sceneHidden, setSceneHidden] = useState(false);
   const [verifiedOpen, setVerifiedOpen] = useState(false);
   const [openLearn, setOpenLearn] = useState<string | null>(null);
 
@@ -229,6 +228,10 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const month = new Date().getMonth() + 1;
 
   const renderRoleCard = (role: UserRole) => {
+    // Don't flash the wrong card (e.g. "Register your farm") while we check the user's status.
+    if ((role === 'farmer' && myFarmsQ.isLoading) || (role === 'volunteer' && volunteerQ.isLoading)) {
+      return <SkeletonBox key={`sk-${role}`} height={130} borderRadius={Radius.lg} style={styles.roleSkeleton} />;
+    }
     if (role === 'farmer') {
       const farm = myFarmsQ.data?.[0];
       const status = farm?.status;
@@ -293,7 +296,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           <FlatList horizontal data={farms.slice(0, 8)} keyExtractor={f => f.id} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
             renderItem={({ item }) => (
               <PressableScale style={styles.farmCard} onPress={() => navigation.navigate('FarmProfile', { farmId: item.id })}>
-                <KenBurnsImage uri={item.images[0]} style={StyleSheet.absoluteFill} active={false} />
+                <SmartImage uri={item.images[0]} style={StyleSheet.absoluteFill} />
                 <GradientOverlay start={0.4} toOpacity={0.9} />
                 <PressableScale style={styles.verified} onPress={() => setVerifiedOpen(true)} accessibilityLabel={t('verified.title')}>
                   <Icon name="check-decagram" size={13} color={Colors.primary} />
@@ -321,7 +324,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               const [day, mon] = item.date.split(' ');
               return (
                 <PressableScale style={styles.eventCard} onPress={() => tabNav?.navigate('Discover', { screen: 'EventDetail', params: { eventId: item.id } })}>
-                  <KenBurnsImage uri={item.image} style={styles.eventImage} active={false} />
+                  <SmartImage uri={item.image} style={styles.eventImage} />
                   <View style={styles.dateBlock}><Text style={styles.dateDay}>{day}</Text><Text style={styles.dateMon}>{mon}</Text></View>
                   <View style={styles.eventBody}>
                     <Text style={styles.cardTitle} numberOfLines={1}>{item.title}</Text>
@@ -339,7 +342,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           <FlatList horizontal data={forests.slice(0, 6)} keyExtractor={f => f.id} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
             renderItem={({ item }) => (
               <PressableScale style={styles.forestCard} onPress={() => navigation.navigate('ForestSpaceDetail', { forestSpaceId: item.id })}>
-                <KenBurnsImage uri={item.images[0] ?? FOREST_FALLBACK} style={StyleSheet.absoluteFill} active={false} />
+                <SmartImage uri={item.images[0] ?? FOREST_FALLBACK} style={StyleSheet.absoluteFill} />
                 <GradientOverlay start={0.3} toOpacity={0.85} />
                 <View style={styles.acres}><Text style={styles.acresText}>{t('farmDetail.acres', { n: item.areaInAcres })}</Text></View>
                 <View style={styles.forestBody}>
@@ -388,19 +391,13 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
       <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
       <Animated.ScrollView
         style={styles.flex}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-          useNativeDriver: true,
-          listener: (e: any) => {
-            const hidden = e.nativeEvent.contentOffset.y > SCENE_H;
-            if (hidden !== sceneHidden) setSceneHidden(hidden);
-          },
-        })}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
         scrollEventThrottle={32}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} colors={[Colors.primary]} progressViewOffset={insets.top} />}>
 
-        <NatureScene height={SCENE_H} paused={sceneHidden}>
+        <NatureScene height={SCENE_H}>
           <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
             <View style={styles.flex}>
               <Text style={styles.greetingSmall}>{greeting} ☀️</Text>
@@ -547,6 +544,7 @@ const styles = StyleSheet.create({
   peek: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: Spacing.lg, marginTop: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.md, backgroundColor: '#FFF6DE' },
   peekText: { flex: 1, fontSize: FontSize.xs, color: Colors.primaryDark, fontWeight: '600' },
   peekBack: { fontSize: FontSize.xs, color: Colors.primary, fontWeight: '900' },
+  roleSkeleton: { marginTop: 20 },
   cardRail: { paddingHorizontal: Spacing.lg, gap: 12 },
   qaTitle: { fontSize: FontSize.md, fontWeight: '800', color: Colors.textSecondary, paddingHorizontal: Spacing.lg, marginTop: 26, marginBottom: 12 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: Spacing.lg - 4, rowGap: 18 },

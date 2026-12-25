@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -11,7 +11,7 @@ import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { Card, ChoiceChips, Field, SectionTitle, TopBar } from '../../components/common/ui';
 import { Button } from '../../components/common/Button';
 import { PressableScale } from '../../components/common/PressableScale';
-import { KenBurnsImage } from '../../components/common/KenBurnsImage';
+import { SmartImage } from '../../components/common/SmartImage';
 import { SkeletonBox } from '../../components/common/SkeletonCard';
 
 type Avail = 'weekends' | 'weekdays' | 'occasional' | 'fullTime';
@@ -55,7 +55,17 @@ export const VolunteerScreen: React.FC = () => {
     <View style={styles.root}>
       <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
       <TopBar title={t('volunteerScreen.title')} subtitle={t('volunteerScreen.subtitle')} onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={eventsQ.isRefetching || profileQ.isRefetching}
+            onRefresh={() => { eventsQ.refetch(); profileQ.refetch(); signupsQ.refetch(); }}
+            tintColor={Colors.primary}
+            colors={[Colors.primary]}
+          />
+        }>
         {profile && (
           <View style={styles.hours}>
             <Text style={styles.hoursNum}>{profile.hours}</Text>
@@ -89,7 +99,7 @@ export const VolunteerScreen: React.FC = () => {
           const on = signedUp.has(e.id);
           return (
             <View key={e.id} style={styles.event}>
-              <KenBurnsImage uri={e.image} style={styles.eventImg} active={false} />
+              <SmartImage uri={e.image} style={styles.eventImg} />
               <View style={styles.flex}>
                 <Text style={styles.eventTitle} numberOfLines={2}>{e.title}</Text>
                 <Text style={styles.eventMeta} numberOfLines={1}>📅 {e.date} · 📍 {e.location}</Text>
@@ -97,7 +107,9 @@ export const VolunteerScreen: React.FC = () => {
                   disabled={!profile || toggleSignup.isPending}
                   onPress={() => toggleSignup.mutate({ eventId: e.id, on: !on })}
                   style={[styles.signBtn, on && styles.signBtnOn, !profile && styles.disabled]}>
-                  <Icon name={on ? 'check' : 'hand-heart'} size={16} color={on ? Colors.success : Colors.primaryDark} />
+                  {toggleSignup.isPending && toggleSignup.variables?.eventId === e.id
+                    ? <ActivityIndicator size="small" color={Colors.primaryDark} />
+                    : <Icon name={on ? 'check' : 'hand-heart'} size={16} color={on ? Colors.success : Colors.primaryDark} />}
                   <Text style={[styles.signText, on && styles.signTextOn]}>{on ? t('volunteerScreen.signedUp') : t('volunteerScreen.signUp')}</Text>
                 </PressableScale>
               </View>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,7 @@ import { DetailHero } from '../../components/common/DetailHero';
 import { PressableScale } from '../../components/common/PressableScale';
 import { Button } from '../../components/common/Button';
 import { DetailSkeleton, NotFound } from '../discover/FarmProfileScreen';
+import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { openMaps, shareText } from '../../lib/contact';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'EventDetail'>;
@@ -116,7 +117,12 @@ export const EventDetailScreen: React.FC<Props> = ({ navigation, route }) => {
 
           {/* Reserve a spot */}
           <View style={styles.card}>
-            {myRes ? (
+            {typesQ.isLoading || myResQ.isLoading ? (
+              <>
+                <SkeletonBox width="55%" height={20} />
+                <SkeletonBox height={52} borderRadius={Radius.full} style={styles.mt} />
+              </>
+            ) : myRes ? (
               <>
                 <Text style={styles.cardTitle}>{t('eventDetail.reserved')}</Text>
                 <Text style={styles.cardSub}>{t('eventDetail.reservedDetail', { adults: myRes.adults, kids: myRes.kids })}</Text>
@@ -148,7 +154,9 @@ export const EventDetailScreen: React.FC<Props> = ({ navigation, route }) => {
             onPress={() => (volQ.data ? volunteer.mutate() : appNav.navigate('Volunteer'))}
             disabled={volunteer.isPending}
             to={0.98}>
-            <Icon name={volunteering ? 'check-circle' : 'hand-heart-outline'} size={24} color={volunteering ? Colors.success : '#C62828'} />
+            {volunteer.isPending || volQ.isLoading
+              ? <ActivityIndicator color="#C62828" />
+              : <Icon name={volunteering ? 'check-circle' : 'hand-heart-outline'} size={24} color={volunteering ? Colors.success : '#C62828'} />}
             <View style={styles.flex}>
               <Text style={styles.volTitle}>{volunteering ? t('eventDetail.volunteering') : t('eventDetail.volunteerHere')}</Text>
               {!volQ.data && <Text style={styles.volSub}>{t('eventDetail.becomeVolunteerFirst')}</Text>}

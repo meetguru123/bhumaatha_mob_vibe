@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -65,7 +65,7 @@ export const PostDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           maxLength={1000}
         />
         <PressableScale style={[styles.send, !comment.trim() && styles.sendOff]} onPress={() => send.mutate()} disabled={!comment.trim() || send.isPending} accessibilityLabel={t('common.send')}>
-          <Icon name="send" size={20} color="#fff" />
+          {send.isPending ? <ActivityIndicator size="small" color="#fff" /> : <Icon name="send" size={20} color="#fff" />}
         </PressableScale>
       </View>
     </KeyboardAvoidingView>

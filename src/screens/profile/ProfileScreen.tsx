@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Alert, Animated, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -18,6 +18,7 @@ import { LANGUAGES } from '../../constants/languages';
 import { getCategoryByKey } from '../../constants/categories';
 import { Language, UserRole } from '../../types';
 import { BADGE_EMOJI, fetchMyNatureStars } from '../../services/api/natureStars';
+import { SkeletonBox } from '../../components/common/SkeletonCard';
 
 type Props = NativeStackScreenProps<ProfileTabParams, 'ProfileScreen'>;
 
@@ -48,10 +49,15 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
 
   const myRoles: UserRole[] = user?.roles?.length ? user.roles : [user?.role ?? 'consumer'];
   // Multi-select: people are often several of these at once. Keep at least one.
+  const [savingRole, setSavingRole] = useState<UserRole | null>(null);
   const toggleRole = (role: UserRole) => {
+    if (savingRole) return;
     const next = myRoles.includes(role) ? myRoles.filter(r => r !== role) : [...myRoles, role];
     if (!next.length) { Alert.alert('🌿', t('roles.atLeastOne')); return; }
-    setRoles(next).catch(() => Alert.alert(t('common.error'), t('common.tryAgain')));
+    setSavingRole(role);
+    setRoles(next)
+      .catch(() => Alert.alert(t('common.error'), t('common.tryAgain')))
+      .finally(() => setSavingRole(null));
   };
 
   const interests = selectedCategories.map(k => getCategoryByKey(k)).filter(Boolean);
@@ -87,7 +93,11 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
                     accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
                     <View style={styles.roleTop}>
                       <Text style={styles.roleEmoji}>{r.emoji}</Text>
-                      <View style={[styles.roleCheck, on && styles.roleCheckOn]}>{on && <Icon name="check" size={14} color={Colors.primaryDark} />}</View>
+                      <View style={[styles.roleCheck, on && styles.roleCheckOn]}>
+                        {savingRole === r.key
+                          ? <ActivityIndicator size="small" color={on ? Colors.primaryDark : Colors.primary} />
+                          : on && <Icon name="check" size={14} color={Colors.primaryDark} />}
+                      </View>
                     </View>
                     <Text style={[styles.roleText, on && styles.roleTextOn]}>{t(`auth.roles.${r.key}`)}</Text>
                     <Text style={[styles.roleDesc, on && styles.roleDescOn]} numberOfLines={2}>{t(`roles.${r.key}Desc`)}</Text>
@@ -100,7 +110,9 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
           {/* Nature Stars */}
           <View style={styles.card}>
             <Text style={styles.cardTitle}>⭐  {t('profile.badges')}</Text>
-            {starsQ.data?.length ? (
+            {starsQ.isLoading ? (
+              <View style={styles.badges}>{[0, 1, 2].map(i => <SkeletonBox key={i} width={84} height={84} borderRadius={Radius.md} />)}</View>
+            ) : starsQ.data?.length ? (
               <View style={styles.badges}>
                 {starsQ.data.map(s => (
                   <View key={s.id} style={styles.badge}>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -30,7 +30,9 @@ export const MyListingsScreen: React.FC = () => {
     <View style={styles.root}>
       <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
       <TopBar title={t('listings.title')} onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={farmsQ.isRefetching || seedsQ.isRefetching} onRefresh={() => { farmsQ.refetch(); seedsQ.refetch(); }} tintColor={Colors.primary} colors={[Colors.primary]} />}>
         <SectionTitle>🌾  {t('listings.farms')}</SectionTitle>
         {farmsQ.isLoading ? <SkeletonBox height={90} borderRadius={Radius.lg} /> : !farmsQ.data?.length ? (
           <Text style={styles.empty}>{t('listings.noFarms')}</Text>

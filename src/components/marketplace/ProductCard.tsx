@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { SmartImage } from '../common/SmartImage';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { Colors, Radius, FontSize, Spacing, Shadow } from '../../constants/theme';
@@ -20,7 +21,7 @@ export const ProductCard: React.FC<Props> = ({ product, onPress, compact = false
     : <Text style={styles.onRequest}>{t('marketplace.priceOnRequest')}</Text>;
 
   const image = product.images[0]
-    ? <Image source={{ uri: product.images[0] }} style={compact ? styles.compactImage : styles.image} resizeMode="cover" />
+    ? <SmartImage uri={product.images[0]} style={compact ? styles.compactImage : styles.image} />
     : <View style={[compact ? styles.compactImage : styles.image, styles.placeholder]}><Text style={styles.placeholderEmoji}>🧺</Text></View>;
 
   if (compact) {

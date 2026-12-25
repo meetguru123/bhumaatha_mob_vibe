@@ -2,9 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Colors, FontSize, Radius, Shadow, Spacing } from '../../constants/theme';
+import { useIsFocused } from '@react-navigation/native';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { GradientOverlay } from '../common/GradientOverlay';
-import { KenBurnsImage } from '../common/KenBurnsImage';
+import { SmartImage } from '../common/SmartImage';
 import { PressableScale } from '../common/PressableScale';
 
 export interface Slide {
@@ -23,6 +24,7 @@ const INTERVAL = 4500;
 export const AutoCarousel: React.FC<{ slides: Slide[]; height?: number }> = ({ slides, height = 230 }) => {
   const { width } = useWindowDimensions();
   const reduce = useReduceMotion();
+  const focused = useIsFocused();
   const cardW = width - Spacing.lg * 2;
   const snap = cardW + GAP;
   const listRef = useRef<FlatList<Slide>>(null);
@@ -36,10 +38,11 @@ export const AutoCarousel: React.FC<{ slides: Slide[]; height?: number }> = ({ s
   }, [snap]);
 
   useEffect(() => {
-    if (reduce || dragging || slides.length < 2) return;
+    // No autoplay in Lite mode or when this tab isn't on screen.
+    if (reduce || !focused || dragging || slides.length < 2) return;
     const t = setTimeout(() => goTo((active + 1) % slides.length), INTERVAL);
     return () => clearTimeout(t);
-  }, [active, dragging, slides.length, goTo, reduce]);
+  }, [active, dragging, slides.length, goTo, reduce, focused]);
 
   if (!slides.length) return null;
 
@@ -61,9 +64,9 @@ export const AutoCarousel: React.FC<{ slides: Slide[]; height?: number }> = ({ s
           setDragging(false);
           setActive(Math.round(e.nativeEvent.contentOffset.x / snap));
         }}
-        renderItem={({ item, index }) => (
+        renderItem={({ item }) => (
           <PressableScale onPress={item.onPress} to={0.98} style={[styles.card, { width: cardW, height }]}>
-            <KenBurnsImage uri={item.image} style={StyleSheet.absoluteFill} active={index === active} playKey={active} duration={INTERVAL + 1500} />
+            <SmartImage uri={item.image} style={StyleSheet.absoluteFill} />
             <GradientOverlay start={0.25} toOpacity={0.88} />
             <View style={styles.tag}>
               <Text style={styles.tagText}>{item.tag}</Text>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { SmartImage } from '../common/SmartImage';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { Colors, Radius, FontSize, Shadow } from '../../constants/theme';
@@ -51,7 +52,7 @@ export const PostCard: React.FC<Props> = ({ post, onPress, expanded }) => {
       </View>
 
       <Text style={styles.content} numberOfLines={expanded ? undefined : 4}>{post.content}</Text>
-      {post.image && <Image source={{ uri: post.image }} style={styles.postImage} resizeMode="cover" />}
+      {post.image && <SmartImage uri={post.image} style={styles.postImage} />}
 
       <View style={styles.actions}>
         <PressableScale style={styles.action} onPress={handleLike} accessibilityLabel={t('common.like')}>
