@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export interface SavedItem {
   id: string;
-  kind: 'farm' | 'forest' | 'event' | 'seed';
+  kind: 'farm' | 'forest' | 'event' | 'seed' | 'product';
   title: string;
   subtitle?: string;
   image?: string;

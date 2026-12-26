@@ -15,14 +15,14 @@ import { ALL_ROLES, useAuthStore } from '../../store/useAuthStore';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { fetchEvents } from '../../services/api/events';
 import { fetchFarms, fetchMyFarms } from '../../services/api/farms';
-import { fetchProducts } from '../../services/api/marketplace';
+import { fetchCatalog } from '../../services/shop/api';
 import { fetchPosts } from '../../services/api/community';
 import { fetchForestSpaces } from '../../services/api/forestSpaces';
 import { fetchSeeds } from '../../services/api/seeds';
 import { fetchMyVolunteerProfile } from '../../services/api/volunteer';
 import { formatKm, NEAR_YOU_KM, sortByDistance, useUserLocation } from '../../lib/geo';
 import { PostCard } from '../../components/community/PostCard';
-import { ProductCard } from '../../components/marketplace/ProductCard';
+import { ProductTile } from '../../components/shop/ProductTile';
 import { NatureScene } from '../../components/nature/NatureScene';
 import { PressableScale } from '../../components/common/PressableScale';
 import { GradientOverlay } from '../../components/common/GradientOverlay';
@@ -147,7 +147,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
   const eventsQ = useQuery({ queryKey: ['events', 'all'], queryFn: () => fetchEvents() });
   const farmsQ = useQuery({ queryKey: ['farms'], queryFn: () => fetchFarms() });
-  const productsQ = useQuery({ queryKey: ['products'], queryFn: () => fetchProducts() });
+  const productsQ = useQuery({ queryKey: ['shop', 'home-rail'], queryFn: async () => (await fetchCatalog({ sort: 'discount', in_stock: true, limit: 8 })).products });
   const postsQ = useQuery({ queryKey: ['posts', selectedCategories, user?.id], queryFn: () => fetchPosts(selectedCategories, user?.id) });
   const forestQ = useQuery({ queryKey: ['forest_spaces'], queryFn: fetchForestSpaces });
   const seedsQ = useQuery({ queryKey: ['seeds'], queryFn: () => fetchSeeds() });
@@ -359,7 +359,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         {productsQ.isLoading ? <RailSkeleton w={160} h={220} /> : !productsQ.data?.length ? <Empty text={t('home.noProducts')} /> : (
           <FlatList horizontal data={productsQ.data.slice(0, 6)} keyExtractor={p => p.id} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
             renderItem={({ item }) => (
-              <ProductCard product={item} compact onPress={() => tabNav?.navigate('Marketplace', { screen: 'ProductDetail', params: { productId: item.id } })} />
+              <ProductTile product={item} width={156} onPress={() => tabNav?.navigate('Marketplace', { screen: 'ProductDetail', params: { handle: item.handle } })} />
             )} />
         )}
       </Section>

@@ -35,6 +35,8 @@
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>BHUMATA uses your location to show natural farms and forests near you.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>BHUMATA uses your photos so farmers can add pictures of their produce.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

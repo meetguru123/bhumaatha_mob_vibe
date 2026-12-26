@@ -8,6 +8,10 @@ import en2 from './v2/en';
 import kn2 from './v2/kn';
 import te2 from './v2/te';
 import hi2 from './v2/hi';
+import enShop from './v2/shop/en';
+import knShop from './v2/shop/kn';
+import teShop from './v2/shop/te';
+import hiShop from './v2/shop/hi';
 
 type Dict = { [k: string]: string | Dict };
 
@@ -25,10 +29,10 @@ const merge = (base: Dict, extra: Dict): Dict => {
 i18n.use(initReactI18next).init({
   compatibilityJSON: 'v4',
   resources: {
-    en: { translation: merge(en as Dict, en2 as Dict) },
-    kn: { translation: merge(kn as Dict, kn2 as Dict) },
-    te: { translation: merge(te as Dict, te2 as Dict) },
-    hi: { translation: merge(hi as Dict, hi2 as Dict) },
+    en: { translation: merge(merge(en as Dict, en2 as Dict), { shop: enShop as Dict }) },
+    kn: { translation: merge(merge(kn as Dict, kn2 as Dict), { shop: knShop as Dict }) },
+    te: { translation: merge(merge(te as Dict, te2 as Dict), { shop: teShop as Dict }) },
+    hi: { translation: merge(merge(hi as Dict, hi2 as Dict), { shop: hiShop as Dict }) },
   },
   lng: 'en',
   fallbackLng: 'en',

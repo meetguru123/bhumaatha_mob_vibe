@@ -1,4 +1,5 @@
 import { NavigatorScreenParams } from '@react-navigation/native';
+import type { Address, SortKey } from '../services/shop/types';
 
 export type OnboardingStackParams = {
   Splash: undefined;
@@ -24,8 +25,11 @@ export type DiscoverTabParams = {
 };
 
 export type MarketplaceTabParams = {
-  MarketplaceScreen: { mode?: 'buy' | 'sell' } | undefined;
-  ProductDetail: { productId: string };
+  MarketplaceScreen: undefined;
+  ProductList: { title?: string; category?: string; farm?: string; q?: string; sort?: SortKey } | undefined;
+  Search: undefined;
+  ProductDetail: { handle: string };
+  FarmShop: { handle: string };
 };
 
 export type CommunityTabParams = {
@@ -57,4 +61,18 @@ export type AppStackParams = {
   Saved: undefined;
   About: undefined;
   Badges: undefined;
+  // Store
+  Cart: undefined;
+  Checkout: undefined;
+  AddressForm: { address?: Address; useForCart?: boolean } | undefined;
+  OrderSuccess: { orderId: string; displayId: number; total: number; farms: number };
+  Orders: undefined;
+  OrderDetail: { orderId: string };
+  WriteReview: { productId: string; title: string; thumbnail?: string | null };
+  // Farm shop (sellers)
+  SellerHome: undefined;
+  SellerApply: { edit?: boolean } | undefined;
+  SellerProductForm: { productId?: string } | undefined;
+  SellerOrders: { tab?: 'new' | 'active' | 'shipped' | 'done' } | undefined;
+  SellerEarnings: undefined;
 };

@@ -28,6 +28,20 @@ import { SavedScreen } from '../screens/profile/SavedScreen';
 import { AboutScreen } from '../screens/profile/AboutScreen';
 import { BadgesScreen } from '../screens/profile/BadgesScreen';
 import { BadgeCelebration } from '../components/badges/BadgeCelebration';
+import { ToastHost } from '../components/shop/Toast';
+import { ProductListScreen } from '../screens/shop/ProductListScreen';
+import { SearchScreen } from '../screens/shop/SearchScreen';
+import { FarmShopScreen } from '../screens/shop/FarmShopScreen';
+import { CartScreen } from '../screens/shop/CartScreen';
+import { CheckoutScreen } from '../screens/shop/CheckoutScreen';
+import { AddressFormScreen } from '../screens/shop/AddressFormScreen';
+import { OrderDetailScreen, OrdersScreen, OrderSuccessScreen } from '../screens/shop/OrderScreens';
+import { WriteReviewScreen } from '../screens/shop/WriteReviewScreen';
+import { SellerHomeScreen } from '../screens/seller/SellerHomeScreen';
+import { SellerApplyScreen } from '../screens/seller/SellerApplyScreen';
+import { SellerProductFormScreen } from '../screens/seller/SellerProductFormScreen';
+import { SellerOrdersScreen } from '../screens/seller/SellerOrdersScreen';
+import { SellerEarningsScreen } from '../screens/seller/SellerEarningsScreen';
 
 const App = createNativeStackNavigator<AppStackParams>();
 const Tab = createBottomTabNavigator<MainTabParams>();
@@ -60,7 +74,10 @@ const DiscoverNavigator = () => (
 const MarketplaceNavigator = () => (
   <MarketplaceStack.Navigator screenOptions={stackOptions}>
     <MarketplaceStack.Screen name="MarketplaceScreen" component={MarketplaceScreen} />
+    <MarketplaceStack.Screen name="ProductList" component={ProductListScreen} />
+    <MarketplaceStack.Screen name="Search" component={SearchScreen} options={{ animation: 'fade' }} />
     <MarketplaceStack.Screen name="ProductDetail" component={ProductDetailScreen} />
+    <MarketplaceStack.Screen name="FarmShop" component={FarmShopScreen} />
   </MarketplaceStack.Navigator>
 );
 
@@ -103,8 +120,21 @@ export const MainNavigator = () => (
     <App.Screen name="Saved" component={SavedScreen} />
     <App.Screen name="About" component={AboutScreen} />
     <App.Screen name="Badges" component={BadgesScreen} />
+    <App.Screen name="Cart" component={CartScreen} />
+    <App.Screen name="Checkout" component={CheckoutScreen} />
+    <App.Screen name="AddressForm" component={AddressFormScreen} />
+    <App.Screen name="OrderSuccess" component={OrderSuccessScreen} options={{ animation: 'fade', gestureEnabled: false }} />
+    <App.Screen name="Orders" component={OrdersScreen} />
+    <App.Screen name="OrderDetail" component={OrderDetailScreen} />
+    <App.Screen name="WriteReview" component={WriteReviewScreen} />
+    <App.Screen name="SellerHome" component={SellerHomeScreen} />
+    <App.Screen name="SellerApply" component={SellerApplyScreen} />
+    <App.Screen name="SellerProductForm" component={SellerProductFormScreen} />
+    <App.Screen name="SellerOrders" component={SellerOrdersScreen} />
+    <App.Screen name="SellerEarnings" component={SellerEarningsScreen} />
   </App.Navigator>
   {/* Celebrates newly earned badges anywhere in the app */}
   <BadgeCelebration />
+  <ToastHost />
   </>
 );
