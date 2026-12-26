@@ -18,7 +18,7 @@ import { toast } from '../../components/shop/Toast';
 import { fetchMyReviews, fetchReviews, fetchShopProduct } from '../../services/shop/api';
 import { useCart } from '../../hooks/shop/useCart';
 import { useSavedStore } from '../../store/useSavedStore';
-import { formatINR } from '../../utils/money';
+import { formatINR, sizedImage } from '../../utils/money';
 
 type Props = NativeStackScreenProps<MarketplaceTabParams, 'ProductDetail'>;
 const { width: SCREEN_W } = Dimensions.get('window');
@@ -112,7 +112,7 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
             showsHorizontalScrollIndicator={false}
             keyExtractor={(u, i) => `${i}-${u}`}
             onMomentumScrollEnd={e => setImageIndex(Math.round(e.nativeEvent.contentOffset.x / SCREEN_W))}
-            renderItem={({ item }) => <SmartImage uri={item} style={styles.hero} />}
+            renderItem={({ item }) => <SmartImage uri={sizedImage(item, 800)} style={styles.hero} />}
             ListEmptyComponent={<View style={[styles.hero, styles.heroEmpty]}><Text style={styles.errEmoji}>🌿</Text></View>}
           />
           {images.length > 1 && (

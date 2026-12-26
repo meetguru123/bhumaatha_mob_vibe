@@ -11,6 +11,7 @@ import { PressableScale } from '../../components/common/PressableScale';
 import { SmartImage } from '../../components/common/SmartImage';
 import { PriceTag } from '../../components/shop/ShopKit';
 import { PincodeCheck } from '../../components/shop/PincodeCheck';
+import { sizedImage } from '../../utils/money';
 import { fetchCatalog, fetchCategories } from '../../services/shop/api';
 import { useShopStore } from '../../store/useShopStore';
 
@@ -86,7 +87,7 @@ export const SearchScreen: React.FC<Props> = ({ navigation }) => {
           ListEmptyComponent={!suggestQ.isLoading ? <Text style={styles.muted}>{t('shop.noResults', { q: debounced })}</Text> : null}
           renderItem={({ item }) => (
             <PressableScale style={styles.suggest} onPress={() => { addSearch(debounced); navigation.replace('ProductDetail', { handle: item.handle }); }}>
-              <SmartImage uri={item.thumbnail ?? undefined} style={styles.thumb} />
+              <SmartImage uri={sizedImage(item.thumbnail, 120)} style={styles.thumb} />
               <View style={styles.flex}>
                 <Text style={styles.suggestTitle} numberOfLines={1}>{item.title}</Text>
                 <Text style={styles.suggestFarm} numberOfLines={1}>{item.farm?.name}</Text>
@@ -132,7 +133,7 @@ export const SearchScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.head}>{t('shop.categories')}</Text>
               {(categoriesQ.data ?? []).filter(c => c.product_count > 0).map(c => (
                 <PressableScale key={c.id} style={styles.catRow} onPress={() => navigation.replace('ProductList', { category: c.handle, title: c.name })}>
-                  <SmartImage uri={c.image ?? undefined} style={styles.thumb} />
+                  <SmartImage uri={sizedImage(c.image, 120)} style={styles.thumb} />
                   <View style={styles.flex}>
                     <Text style={styles.suggestTitle}>{c.name}</Text>
                     <Text style={styles.suggestFarm}>{t('shop.products', { count: c.product_count })}</Text>

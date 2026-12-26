@@ -20,7 +20,7 @@ import { ShopProduct } from '../../services/shop/types';
 import { useCart } from '../../hooks/shop/useCart';
 import { useShopStore } from '../../store/useShopStore';
 import { FREE_DELIVERY_ABOVE } from '../../config/store';
-import { formatINR } from '../../utils/money';
+import { formatINR, sizedImage } from '../../utils/money';
 
 type Props = NativeStackScreenProps<MarketplaceTabParams, 'MarketplaceScreen'>;
 
@@ -36,8 +36,8 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
 
   const categoriesQ = useQuery({ queryKey: ['shop', 'categories'], queryFn: fetchCategories });
   const farmsQ = useQuery({ queryKey: ['shop', 'farms'], queryFn: fetchShopFarms });
-  const dealsQ = useQuery({ queryKey: ['shop', 'deals'], queryFn: () => fetchCatalog({ sort: 'discount', in_stock: true, limit: 10 }) });
-  const newQ = useQuery({ queryKey: ['shop', 'new'], queryFn: () => fetchCatalog({ sort: 'newest', in_stock: true, limit: 10 }) });
+  const dealsQ = useQuery({ queryKey: ['shop', 'deals'], queryFn: () => fetchCatalog({ sort: 'discount', in_stock: true, limit: 8 }) });
+  const newQ = useQuery({ queryKey: ['shop', 'new'], queryFn: () => fetchCatalog({ sort: 'newest', in_stock: true, limit: 8 }) });
   const allQ = useInfiniteQuery({
     queryKey: ['shop', 'all'],
     initialPageParam: 0,
@@ -112,7 +112,7 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
           ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => <SkeletonBox key={i} width="22%" height={98} borderRadius={Radius.md} />)
           : (categoriesQ.data ?? []).filter(c => c.product_count > 0).map(c => (
             <PressableScale key={c.id} style={styles.cat} onPress={() => navigation.navigate('ProductList', { category: c.handle, title: c.name })} accessibilityLabel={c.name}>
-              <View style={styles.catImgWrap}><SmartImage uri={c.image ?? undefined} style={styles.catImg} /></View>
+              <View style={styles.catImgWrap}><SmartImage uri={sizedImage(c.image, 200)} style={styles.catImg} /></View>
               <Text style={styles.catName} numberOfLines={2}>{c.name}</Text>
             </PressableScale>
           ))}
@@ -136,7 +136,7 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
           ? [0, 1].map(i => <SkeletonBox key={i} width={240} height={150} borderRadius={Radius.md} />)
           : (farmsQ.data ?? []).map(f => (
             <PressableScale key={f.id} style={styles.farmCard} onPress={() => navigation.navigate('FarmShop', { handle: f.handle })} accessibilityLabel={f.farm_name}>
-              <SmartImage uri={f.cover_url ?? undefined} style={styles.farmCover} />
+              <SmartImage uri={sizedImage(f.cover_url, 500)} style={styles.farmCover} />
               <View style={styles.farmShade} />
               <View style={styles.farmInfo}>
                 <Text style={styles.farmName} numberOfLines={1}>{f.farm_name}</Text>
@@ -170,6 +170,10 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
         keyExtractor={p => p.id}
         columnWrapperStyle={styles.gridRow}
         ListHeaderComponent={header}
+        initialNumToRender={4}
+        maxToRenderPerBatch={4}
+        windowSize={5}
+        removeClippedSubviews
         renderItem={({ item }) => <ProductTile product={item} onPress={() => open(item)} onAddError={onAddError} />}
         onEndReachedThreshold={0.4}
         onEndReached={() => allQ.hasNextPage && !allQ.isFetchingNextPage && allQ.fetchNextPage()}

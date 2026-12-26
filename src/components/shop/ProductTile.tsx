@@ -7,6 +7,7 @@ import { PressableScale } from '../common/PressableScale';
 import { SmartImage } from '../common/SmartImage';
 import { ShopProduct } from '../../services/shop/types';
 import { useCart } from '../../hooks/shop/useCart';
+import { sizedImage } from '../../utils/money';
 import { PriceTag, QtyStepper, Stars } from './ShopKit';
 
 type Props = {
@@ -36,7 +37,7 @@ export const ProductTile: React.FC<Props> = ({ product, onPress, width, onAddErr
   return (
     <PressableScale onPress={onPress} style={[styles.card, width ? { width } : styles.flex]} to={0.97} accessibilityLabel={product.title}>
       <View style={styles.imageWrap}>
-        <SmartImage uri={product.thumbnail ?? undefined} style={styles.image} />
+        <SmartImage uri={sizedImage(product.thumbnail, 360)} style={styles.image} />
         {product.discount_percent > 0 && product.in_stock && (
           <View style={styles.offBadge}><Text style={styles.offText}>{t('shop.off', { n: product.discount_percent })}</Text></View>
         )}

@@ -16,7 +16,7 @@ import { useCart } from '../../hooks/shop/useCart';
 import { applyPromo, removePromo } from '../../services/shop/api';
 import { CartLineItem } from '../../services/shop/types';
 import { FREE_DELIVERY_ABOVE, STANDARD_DELIVERY_FEE } from '../../config/store';
-import { formatINR } from '../../utils/money';
+import { formatINR, sizedImage } from '../../utils/money';
 
 type Props = NativeStackScreenProps<AppStackParams, 'Cart'>;
 
@@ -128,7 +128,7 @@ export const CartScreen: React.FC<Props> = ({ navigation }) => {
             </View>
             {g.items.map(i => (
               <View key={i.id} style={styles.line}>
-                <SmartImage uri={i.thumbnail ?? undefined} style={styles.thumb} />
+                <SmartImage uri={sizedImage(i.thumbnail, 160)} style={styles.thumb} />
                 <View style={styles.flex}>
                   <Text style={styles.lineTitle} numberOfLines={2}>{i.product_title ?? i.title}</Text>
                   <Text style={styles.lineSize}>{i.variant_title}</Text>

@@ -62,6 +62,9 @@ export const ProductListScreen: React.FC<Props> = ({ navigation, route }) => {
         data={products}
         numColumns={2}
         keyExtractor={x => x.id}
+        initialNumToRender={6}
+        windowSize={7}
+        removeClippedSubviews
         columnWrapperStyle={styles.row}
         renderItem={({ item }) => (
           <ProductTile product={item} onPress={() => navigation.navigate('ProductDetail', { handle: item.handle })} onAddError={m => toast.error(m)} />
