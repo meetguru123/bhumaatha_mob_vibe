@@ -18,7 +18,7 @@ import { toast } from '../../components/shop/Toast';
 import { fetchMyReviews, fetchReviews, fetchShopProduct } from '../../services/shop/api';
 import { useCart } from '../../hooks/shop/useCart';
 import { useSavedStore } from '../../store/useSavedStore';
-import { formatINR, sizedImage } from '../../utils/money';
+import { formatINR, sizedImage, nCount } from '../../utils/money';
 
 type Props = NativeStackScreenProps<MarketplaceTabParams, 'ProductDetail'>;
 const { width: SCREEN_W } = Dimensions.get('window');
@@ -149,7 +149,7 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           {product.rating.count > 0 && (
             <View style={styles.ratingRow}>
               <View style={styles.ratingPill}><Text style={styles.ratingPillText}>{product.rating.average} ★</Text></View>
-              <Text style={styles.ratingCount}>{t('shop.reviewsCount', { n: product.rating.count })}</Text>
+              <Text style={styles.ratingCount}>{t('shop.reviewsCount', nCount(product.rating.count))}</Text>
             </View>
           )}
 
@@ -220,7 +220,7 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
               <View style={styles.bigRating}>
                 <Text style={styles.bigRatingText}>{summary.average}</Text>
                 <Stars value={summary.average} size={14} />
-                <Text style={styles.ratingCount}>{t('shop.reviewsCount', { n: summary.count })}</Text>
+                <Text style={styles.ratingCount}>{t('shop.reviewsCount', nCount(summary.count))}</Text>
               </View>
               <View style={styles.flex}>
                 {summary.breakdown.map(b => (

@@ -19,7 +19,7 @@ import { Address, Cart } from '../../services/shop/types';
 import { payWithRazorpay } from '../../lib/razorpay';
 import { useShopStore } from '../../store/useShopStore';
 import { RAZORPAY_PROVIDER_ID, TEST_PAYMENT_PROVIDER_ID } from '../../config/store';
-import { formatINR } from '../../utils/money';
+import { formatINR, nCount } from '../../utils/money';
 
 type Props = NativeStackScreenProps<AppStackParams, 'Checkout'>;
 
@@ -115,7 +115,7 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
         const res = await payWithRazorpay(
           session,
           { name: `${selected.first_name} ${selected.last_name ?? ''}`.trim(), email: meQ.data?.email, contact: selected.phone ?? meQ.data?.phone ?? '' },
-          t('shop.checkout.items', { n: cart.items.reduce((n, i) => n + i.quantity, 0) }),
+          t('shop.checkout.items', nCount(cart.items.reduce((n, i) => n + i.quantity, 0))),
         );
         if (!res.ok) {
           setPhase(null);
@@ -145,7 +145,7 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <View style={styles.root}>
-      <TopBar title={t('shop.checkout.title')} subtitle={t('shop.checkout.items', { n: count })} onBack={() => navigation.goBack()} />
+      <TopBar title={t('shop.checkout.title')} subtitle={t('shop.checkout.items', nCount(count))} onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={[styles.pad, { paddingBottom: 130 + insets.bottom }]}>
         <Text style={styles.section}>{t('shop.checkout.address')}</Text>
         {addressesQ.isLoading ? (
@@ -177,14 +177,14 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
               <Icon name="truck-fast-outline" size={22} color={Colors.primary} />
               <View style={styles.flex}>
                 <Text style={styles.addrName}>{cart.shipping_methods[0].name}</Text>
-                <Text style={styles.addrText}>{t('shop.cart.farmsCount', { n: new Set(cart.items.map(i => i.metadata?.farm_id ?? 'bhumata')).size })}</Text>
+                <Text style={styles.addrText}>{t('shop.cart.farmsCount', nCount(new Set(cart.items.map(i => i.metadata?.farm_id ?? 'bhumata')).size))}</Text>
               </View>
               <Text style={[styles.addrName, cart.shipping_total === 0 && { color: Colors.success }]}>{cart.shipping_total === 0 ? t('shop.cart.free') : formatINR(cart.shipping_total)}</Text>
             </View>
           ) : <Text style={styles.addrText}>{t('shop.checkout.noAddress')}</Text>}
         </View>
 
-        <Text style={styles.section}>{t('shop.checkout.items', { n: count })}</Text>
+        <Text style={styles.section}>{t('shop.checkout.items', nCount(count))}</Text>
         <View style={styles.card}>
           {cart.items.map(i => (
             <View key={i.id} style={styles.item}>

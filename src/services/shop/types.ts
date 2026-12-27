@@ -198,6 +198,7 @@ export interface Order {
   created_at: string;
   items: OrderItem[];
   item_total: number;
+  item_subtotal?: number;
   shipping_total: number;
   discount_total: number;
   total: number;

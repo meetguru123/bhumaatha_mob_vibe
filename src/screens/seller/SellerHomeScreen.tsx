@@ -13,7 +13,7 @@ import { SmartImage } from '../../components/common/SmartImage';
 import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { Notice, PrimaryButton } from '../../components/shop/ShopKit';
 import { fetchMySeller, fetchSellerOrders, fetchSellerProducts } from '../../services/shop/api';
-import { formatINR } from '../../utils/money';
+import { formatINR, nCount } from '../../utils/money';
 
 type Props = NativeStackScreenProps<AppStackParams, 'SellerHome'>;
 
@@ -114,7 +114,7 @@ export const SellerHomeScreen: React.FC<Props> = ({ navigation }) => {
                   <PressableScale key={o.id} style={styles.orderRow} onPress={() => navigation.navigate('SellerOrders', { tab: 'new' })}>
                     <View style={styles.newDot} />
                     <View style={styles.flex}>
-                      <Text style={styles.orderTitle}>#{o.order_display_id} · {t('shop.seller.order.items', { n: o.items.reduce((n, i) => n + i.quantity, 0) })}</Text>
+                      <Text style={styles.orderTitle}>#{o.order_display_id} · {t('shop.seller.order.items', nCount(o.items.reduce((n, i) => n + i.quantity, 0)))}</Text>
                       <Text style={styles.muted}>{o.shipping_city} {o.shipping_pincode}</Text>
                     </View>
                     <Text style={styles.orderAmt}>{formatINR(o.payout_amount)}</Text>

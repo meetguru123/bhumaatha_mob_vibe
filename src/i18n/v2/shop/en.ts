@@ -1,7 +1,7 @@
 // Store (marketplace) strings. Merged under the `shop` key.
 export default {
   title: 'BHUMATA Store',
-  tagline: 'Straight from natural farms to your kitchen',
+  tagline: 'Fresh from natural farms',
   searchPlaceholder: 'Search oils, millets, honey…',
   deliverTo: 'Deliver to {{place}}',
   setPincode: 'Set delivery PIN code',
@@ -12,6 +12,7 @@ export default {
   allProducts: 'All products',
   seeAll: 'See all',
   products: '{{count}} products',
+  products_one: '{{count}} product',
   sellOnBhumata: 'Grow it? Sell it here',
   sellOnBhumataSub: 'Open your farm shop — keep 90% of every sale.',
   myShop: 'My farm shop',
@@ -67,6 +68,7 @@ export default {
 
   reviews: 'Ratings & reviews',
   reviewsCount: '{{n}} reviews',
+  reviewsCount_one: '{{n}} review',
   noReviews: 'No reviews yet — be the first after you try it.',
   verifiedBuyer: 'Verified buyer',
   writeReview: 'Write a review',
@@ -94,6 +96,7 @@ export default {
     delivery: 'Delivery', free: 'FREE', toPay: 'To pay', youSave: 'You save {{amount}} on this order',
     checkout: 'Checkout', signInToBuy: 'Sign in to buy', signInSub: 'Use your BHUMATA account — no extra password.',
     farmsCount: 'From {{n}} farms — each packs and ships your items fresh',
+    farmsCount_one: 'From 1 farm — packed and shipped fresh',
     maxQty: 'Only {{n}} available',
   },
 
@@ -106,6 +109,7 @@ export default {
     failed: 'Payment failed', notConfirmed: "We couldn't confirm the payment yet. If money was taken, it will be refunded automatically within 5–7 days, or your order will appear in My orders shortly.",
     agree: 'By placing the order you agree to our terms. Fresh produce cannot be returned; packaged items can be returned within 7 days if damaged.',
     items: '{{n}} items',
+    items_one: '{{n}} item',
   },
 
   address: {
@@ -117,12 +121,12 @@ export default {
 
   success: {
     title: 'Order placed! 🌾', sub: 'Order #{{id}} · {{amount}}', body: 'The farmers have been notified and will pack your items fresh. We will keep you posted at every step.',
-    track: 'Track order', continue: 'Continue shopping', farms: 'Packed by {{n}} farm(s)',
+    track: 'Track order', continue: 'Continue shopping', farms: 'Packed by {{n}} farms', farms_one: 'Packed by 1 farm',
   },
 
   orders: {
     title: 'My orders', empty: 'No orders yet', emptySub: 'Your orders from BHUMATA farms will show up here.',
-    order: 'Order #{{id}}', placedOn: 'Placed on {{date}}', items: '{{n}} items', viewDetails: 'View details',
+    order: 'Order #{{id}}', placedOn: 'Placed on {{date}}', items: '{{n}} items', items_one: '{{n}} item', viewDetails: 'View details',
     status: { pending: 'Placed', completed: 'Completed', canceled: 'Cancelled', requires_action: 'Needs attention', archived: 'Archived', draft: 'Draft' },
     shipment: {
       pending: 'Waiting for the farm', accepted: 'Farm is preparing it', packed: 'Packed', shipped: 'On the way', delivered: 'Delivered', cancelled: 'Cancelled',
@@ -161,7 +165,7 @@ export default {
       errors: { name: 'Add a product name', size: 'Every size needs a name, price and stock', photo: 'Add at least one photo', dupSize: 'Two sizes have the same name' },
     },
     order: {
-      newBadge: 'New', items: '{{n}} items', customer: 'Customer', shipTo: 'Ship to {{city}} {{pin}}', youEarn: 'You earn {{amount}}', commission: 'BHUMATA fee {{amount}} ({{rate}}%)',
+      newBadge: 'New', items: '{{n}} items', items_one: '{{n}} item', customer: 'Customer', shipTo: 'Ship to {{city}} {{pin}}', youEarn: 'You earn {{amount}}', commission: 'BHUMATA fee {{amount}} ({{rate}}%)',
       accept: 'Accept order', pack: 'Mark packed', ship: 'Mark shipped', deliver: 'Mark delivered', cancel: "Can't fulfil",
       shipTitle: 'Shipping details', courier: 'Courier name', courierPh: 'e.g. India Post, DTDC, Delhivery', trackingNo: 'Tracking number', trackingUrl: 'Tracking link (optional)',
       cancelTitle: 'Cancel this order?', cancelReason: 'Reason for the customer', cancelReasonPh: 'e.g. Crop damaged by rain', cancelNote: 'The customer will be refunded for your items automatically.',

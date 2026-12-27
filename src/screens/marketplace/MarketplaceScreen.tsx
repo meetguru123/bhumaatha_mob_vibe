@@ -79,7 +79,6 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
       <ScreenHeader
         title={t('shop.title')}
         subtitle={t('shop.tagline')}
-        height={150}
         right={<View style={styles.headerRight}>
           <PressableScale onPress={() => appNav.navigate('Orders')} style={styles.iconBtn} accessibilityLabel={t('shop.orders.title')}>
             <Icon name="package-variant-closed" size={22} color={Colors.primaryDark} />

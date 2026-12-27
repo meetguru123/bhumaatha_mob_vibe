@@ -81,8 +81,8 @@ export const AddressFormScreen: React.FC<Props> = ({ navigation, route }) => {
     };
     try {
       await saveAddress(address);
-      qc.invalidateQueries({ queryKey: ['shop', 'addresses'] });
       if (useForCart && cart) put(await updateCart(cart.id, { shipping_address: toCartAddress(address), billing_address: toCartAddress(address) }));
+      qc.invalidateQueries({ queryKey: ['shop', 'addresses'] });
       navigation.goBack();
     } catch (e) {
       setError((e as Error).message);

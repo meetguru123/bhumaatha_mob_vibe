@@ -121,7 +121,23 @@ export function storeGet<T>(path: string): Promise<T> {
 }
 
 /** Request as the signed-in customer. Retries once with a fresh token if it was rejected. */
-export async function storeAuth<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> {
+/**
+ * Medusa locks a cart while it changes it, so two writes to the same cart at once
+ * make the second fail ("Failed to acquire lock"). Cart and payment writes therefore
+ * run one at a time, in the order they were made.
+ */
+let cartWriteQueue: Promise<unknown> = Promise.resolve();
+const isCartWrite = (method: string, path: string) =>
+  method !== 'GET' && (path.startsWith('/store/carts') || path.startsWith('/store/payment-collections'));
+
+export function storeAuth<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> {
+  if (!isCartWrite(method, path)) return sendAuthed<T>(method, path, body);
+  const run = cartWriteQueue.then(() => sendAuthed<T>(method, path, body));
+  cartWriteQueue = run.catch(() => undefined);
+  return run;
+}
+
+async function sendAuthed<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> {
   const token = await getCustomerToken();
   try {
     return await raw<T>(method, path, body, token);

@@ -16,7 +16,7 @@ import { useCart } from '../../hooks/shop/useCart';
 import { applyPromo, removePromo } from '../../services/shop/api';
 import { CartLineItem } from '../../services/shop/types';
 import { FREE_DELIVERY_ABOVE, STANDARD_DELIVERY_FEE } from '../../config/store';
-import { formatINR, sizedImage } from '../../utils/money';
+import { formatINR, sizedImage, nCount } from '../../utils/money';
 
 type Props = NativeStackScreenProps<AppStackParams, 'Cart'>;
 
@@ -106,7 +106,7 @@ export const CartScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <View style={styles.root}>
-      <TopBar title={t('shop.cart.title')} subtitle={t('shop.checkout.items', { n: items.reduce((n, i) => n + i.quantity, 0) })} onBack={() => navigation.goBack()} />
+      <TopBar title={t('shop.cart.title')} subtitle={t('shop.checkout.items', nCount(items.reduce((n, i) => n + i.quantity, 0)))} onBack={() => navigation.goBack()} />
       <ScrollView
         contentContainerStyle={[styles.pad, { paddingBottom: 120 + insets.bottom }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await refetch(); setRefreshing(false); }} tintColor={Colors.primary} colors={[Colors.primary]} />}>
@@ -118,7 +118,7 @@ export const CartScreen: React.FC<Props> = ({ navigation }) => {
           </View>
         </View>
 
-        {groups.length > 1 && <Notice tone="info" icon="barn" text={t('shop.cart.farmsCount', { n: groups.length })} style={styles.mb} />}
+        {groups.length > 1 && <Notice tone="info" icon="barn" text={t('shop.cart.farmsCount', nCount(groups.length))} style={styles.mb} />}
 
         {groups.map(g => (
           <View key={g.farm} style={styles.group}>

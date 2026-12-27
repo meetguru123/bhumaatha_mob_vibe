@@ -139,7 +139,7 @@ export const saveAddress = async (address: Address) => {
 
 export const deleteAddress = (id: string) => storeAuth('DELETE', `/store/customers/me/addresses/${id}`);
 
-const ORDER_FIELDS = '*items,*shipping_address,+fulfillment_status,+payment_status,+item_total,+shipping_total,+discount_total,+total';
+const ORDER_FIELDS = '*items,*shipping_address,+fulfillment_status,+payment_status,+item_total,+item_subtotal,+shipping_total,+discount_total,+total';
 
 export const fetchOrders = async () =>
   (await storeAuth<{ orders: Order[] }>('GET', `/store/orders?limit=50&order=-created_at&fields=${encodeURIComponent(ORDER_FIELDS)}`)).orders;

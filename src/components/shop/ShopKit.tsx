@@ -78,7 +78,7 @@ export const PrimaryButton: React.FC<{ label: string; onPress: () => void; icon?
     ) : (
       <>
         {icon && <Icon name={icon} size={20} color={variant === 'outline' ? Colors.primary : variant === 'sun' ? Colors.primaryDark : '#fff'} />}
-        <Text style={[styles.btnText, variant === 'outline' && { color: Colors.primary }, variant === 'sun' && { color: Colors.primaryDark }]}>{label}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.btnText, variant === 'outline' && { color: Colors.primary }, variant === 'sun' && { color: Colors.primaryDark }]}>{label}</Text>
       </>
     )}
   </PressableScale>

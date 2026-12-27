@@ -23,3 +23,6 @@ export const sizedImage = (url: string | null | undefined, width: number): strin
   }
   return url;
 };
+
+/** Translation options for a counted phrase: `n` fills the text, `count` picks singular/plural wording. */
+export const nCount = (n: number) => ({ n, count: n });

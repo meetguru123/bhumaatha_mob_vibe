@@ -19,7 +19,7 @@ export const ScreenHeader: React.FC<Props> = ({ title, subtitle, height = 170, r
       <View style={[styles.row, { paddingTop: insets.top + 6 }]}>
         <View style={styles.flex}>
           <Text style={styles.title}>{title}</Text>
-          {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+          {!!subtitle && <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text>}
         </View>
         {right}
       </View>

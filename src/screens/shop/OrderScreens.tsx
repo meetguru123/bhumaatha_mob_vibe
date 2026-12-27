@@ -15,7 +15,7 @@ import { Notice, PrimaryButton, Row } from '../../components/shop/ShopKit';
 import { toast } from '../../components/shop/Toast';
 import { cancelOrder, fetchOrder, fetchOrders, fetchShipments } from '../../services/shop/api';
 import { Order, Shipment, ShipmentStatus } from '../../services/shop/types';
-import { formatINR } from '../../utils/money';
+import { formatINR, nCount } from '../../utils/money';
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -32,7 +32,7 @@ export const OrderSuccessScreen: React.FC<NativeStackScreenProps<AppStackParams,
       <Text style={styles.successTitle}>{t('shop.success.title')}</Text>
       <Text style={styles.successSub}>{t('shop.success.sub', { id: displayId, amount: formatINR(total) })}</Text>
       <Text style={styles.successBody}>{t('shop.success.body')}</Text>
-      <View style={styles.successChip}><Icon name="barn" size={16} color={Colors.lime} /><Text style={styles.successChipText}>{t('shop.success.farms', { n: farms })}</Text></View>
+      <View style={styles.successChip}><Icon name="barn" size={16} color={Colors.lime} /><Text style={styles.successChipText}>{t('shop.success.farms', nCount(farms))}</Text></View>
       <View style={styles.flex} />
       <PrimaryButton label={t('shop.success.track')} icon="map-marker-path" variant="sun" onPress={() => navigation.replace('OrderDetail', { orderId })} style={styles.successBtn} />
       <PrimaryButton label={t('shop.success.continue')} variant="outline" onPress={() => navigation.goBack()} style={styles.successBtn} />
@@ -85,7 +85,7 @@ export const OrdersScreen: React.FC<NativeStackScreenProps<AppStackParams, 'Orde
               {o.items.length > 4 && <View style={styles.moreThumb}><Text style={styles.moreText}>+{o.items.length - 4}</Text></View>}
             </View>
             <View style={styles.orderFoot}>
-              <Text style={styles.muted}>{t('shop.orders.items', { n: o.items.reduce((n, i) => n + i.quantity, 0) })}</Text>
+              <Text style={styles.muted}>{t('shop.orders.items', nCount(o.items.reduce((n, i) => n + i.quantity, 0)))}</Text>
               <Text style={styles.total}>{formatINR(o.total)}</Text>
             </View>
           </PressableScale>
@@ -224,7 +224,7 @@ export const OrderDetailScreen: React.FC<NativeStackScreenProps<AppStackParams, 
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{t('shop.cart.bill')}</Text>
-          <Row label={t('shop.cart.itemTotal')} value={formatINR(order.item_total)} />
+          <Row label={t('shop.cart.itemTotal')} value={formatINR(order.item_subtotal ?? order.item_total + order.discount_total)} />
           {order.discount_total > 0 && <Row label={t('shop.cart.discount')} value={`− ${formatINR(order.discount_total)}`} tone="green" />}
           <Row label={t('shop.cart.delivery')} value={order.shipping_total === 0 ? t('shop.cart.free') : formatINR(order.shipping_total)} tone={order.shipping_total === 0 ? 'green' : undefined} />
           <View style={styles.divider} />
