@@ -105,6 +105,11 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
             </PressableScale>
           );
         })}
+        <PressableScale onPress={() => appNav.navigate('Stays')} style={styles.tab} accessibilityRole="link">
+          <Text style={styles.tabEmoji}>🏡</Text>
+          <Text style={styles.tabText}>{t('actions.stays')}</Text>
+          <Icon name="chevron-right" size={16} color={Colors.textMuted} />
+        </PressableScale>
       </ScrollView>
       {tab === 'events' && (
         <View style={styles.evActions}>

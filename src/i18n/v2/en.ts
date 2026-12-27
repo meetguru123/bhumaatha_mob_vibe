@@ -38,6 +38,7 @@ export default {
     communityCtaTitle: 'Share what you grow', communityCtaSub: 'Tips, harvests and questions from growers like you.',
   },
   actions: {
+    stays: 'Farm stays', hostStay: 'Host a stay',
     registerFarm: 'Register farm', myFarm: 'My farm', shareSeeds: 'Share seeds', findFarms: 'Find farms', buyProduce: 'Buy produce',
     events: 'Events', volunteer: 'Volunteer', forests: 'Forests', seeds: 'Seeds', community: 'Community', saved: 'Saved',
   },

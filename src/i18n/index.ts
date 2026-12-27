@@ -20,13 +20,13 @@ const merge = (base: Dict, extra: Dict): Dict => {
  */
 const build = (lng: string): Dict => {
   const parts: Record<string, () => Dict[]> = {
-    en: () => [require('./locales/en.json'), require('./v2/en').default, require('./v2/shop/en').default, require('./v2/events/en').default],
-    kn: () => [require('./locales/kn.json'), require('./v2/kn').default, require('./v2/shop/kn').default, require('./v2/events/kn').default],
-    te: () => [require('./locales/te.json'), require('./v2/te').default, require('./v2/shop/te').default, require('./v2/events/te').default],
-    hi: () => [require('./locales/hi.json'), require('./v2/hi').default, require('./v2/shop/hi').default, require('./v2/events/hi').default],
+    en: () => [require('./locales/en.json'), require('./v2/en').default, require('./v2/shop/en').default, require('./v2/events/en').default, require('./v2/stays/en').default],
+    kn: () => [require('./locales/kn.json'), require('./v2/kn').default, require('./v2/shop/kn').default, require('./v2/events/kn').default, require('./v2/stays/kn').default],
+    te: () => [require('./locales/te.json'), require('./v2/te').default, require('./v2/shop/te').default, require('./v2/events/te').default, require('./v2/stays/te').default],
+    hi: () => [require('./locales/hi.json'), require('./v2/hi').default, require('./v2/shop/hi').default, require('./v2/events/hi').default, require('./v2/stays/hi').default],
   };
-  const [base, v2, shop, ev] = (parts[lng] ?? parts.en)();
-  return merge(merge(base, v2), { shop, ev });
+  const [base, v2, shop, ev, st] = (parts[lng] ?? parts.en)();
+  return merge(merge(base, v2), { shop, ev, st });
 };
 
 /** Loads a language's strings if they are not loaded yet. */

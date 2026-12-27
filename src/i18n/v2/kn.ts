@@ -37,6 +37,7 @@ export default {
     communityCtaTitle: 'ನೀವು ಬೆಳೆಯುವುದನ್ನು ಹಂಚಿಕೊಳ್ಳಿ', communityCtaSub: 'ನಿಮ್ಮಂತಹ ರೈತರಿಂದ ಸಲಹೆ, ಬೆಳೆ ಮತ್ತು ಪ್ರಶ್ನೆಗಳು.',
   },
   actions: {
+    stays: 'ಫಾರ್ಮ್ ಸ್ಟೇ', hostStay: 'ಸ್ಟೇ ನಡೆಸಿ',
     registerFarm: 'ತೋಟ ನೋಂದಣಿ', myFarm: 'ನನ್ನ ತೋಟ', shareSeeds: 'ಬೀಜ ಹಂಚಿ', findFarms: 'ತೋಟ ಹುಡುಕಿ', buyProduce: 'ಉತ್ಪನ್ನ ಖರೀದಿ',
     events: 'ಕಾರ್ಯಕ್ರಮಗಳು', volunteer: 'ಸ್ವಯಂಸೇವೆ', forests: 'ಕಾಡುಗಳು', seeds: 'ಬೀಜಗಳು', community: 'ಸಮುದಾಯ', saved: 'ಉಳಿಸಿದವು',
   },

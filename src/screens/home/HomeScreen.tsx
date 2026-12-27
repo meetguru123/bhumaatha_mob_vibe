@@ -57,13 +57,13 @@ const ACTIONS: Record<UserRole, Action[]> = {
   farmer: [
     { key: 'myFarm', icon: 'barn', color: '#1F7A4D', bg: '#DDF5E6' },
     { key: 'shareSeeds', icon: 'seed-outline', color: '#8B5E1A', bg: '#F6EAD4' },
-    { key: 'events', icon: 'calendar-star', color: '#AD1457', bg: '#FCE4EE' },
+    { key: 'hostStay', icon: 'home-heart', color: '#A66300', bg: '#FFF4DC' },
     { key: 'community', icon: 'account-group-outline', color: '#2563EB', bg: '#E0EAFF' },
   ],
   consumer: [
     { key: 'findFarms', icon: 'map-search-outline', color: '#1F7A4D', bg: '#DDF5E6' },
     { key: 'buyProduce', icon: 'basket-outline', color: '#E65100', bg: '#FFE9D6' },
-    { key: 'seeds', icon: 'sprout-outline', color: '#8B5E1A', bg: '#F6EAD4' },
+    { key: 'stays', icon: 'home-heart', color: '#2E7D32', bg: '#E3F3E1' },
     { key: 'events', icon: 'calendar-star', color: '#AD1457', bg: '#FCE4EE' },
   ],
   volunteer: [
@@ -75,8 +75,8 @@ const ACTIONS: Record<UserRole, Action[]> = {
   explorer: [
     { key: 'forests', icon: 'pine-tree', color: '#2E7D32', bg: '#E3F3E1' },
     { key: 'findFarms', icon: 'map-search-outline', color: '#1F7A4D', bg: '#DDF5E6' },
+    { key: 'stays', icon: 'home-heart', color: '#2E7D32', bg: '#E3F3E1' },
     { key: 'events', icon: 'calendar-star', color: '#AD1457', bg: '#FCE4EE' },
-    { key: 'seeds', icon: 'sprout-outline', color: '#8B5E1A', bg: '#F6EAD4' },
   ],
 };
 
@@ -217,6 +217,8 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
       case 'seeds': return toDiscover('seeds');
       case 'buyProduce': return tabNav?.navigate('Marketplace');
       case 'community': return tabNav?.navigate('Community');
+      case 'stays': return appNav.navigate('Stays');
+      case 'hostStay': return appNav.navigate('MyStays');
     }
   };
 

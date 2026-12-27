@@ -37,6 +37,7 @@ export default {
     communityCtaTitle: 'जो उगाते हैं, साझा करें', communityCtaSub: 'आप जैसे किसानों के सुझाव, फसल और सवाल।',
   },
   actions: {
+    stays: 'फार्म स्टे', hostStay: 'स्टे होस्ट करें',
     registerFarm: 'खेत पंजीकृत करें', myFarm: 'मेरा खेत', shareSeeds: 'बीज साझा करें', findFarms: 'खेत खोजें', buyProduce: 'उपज खरीदें',
     events: 'कार्यक्रम', volunteer: 'स्वयंसेवा', forests: 'जंगल', seeds: 'बीज', community: 'समुदाय', saved: 'सहेजे गए',
   },

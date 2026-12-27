@@ -103,6 +103,13 @@ export const MainNavigator = () => (
     <App.Screen name="HostEvent" getComponent={() => require('../screens/events/HostEventScreen').HostEventScreen} />
     <App.Screen name="HostedEvents" getComponent={() => require('../screens/events/HostedEventsScreen').HostedEventsScreen} />
     <App.Screen name="ManageEvent" getComponent={() => require('../screens/events/ManageEventScreen').ManageEventScreen} />
+    <App.Screen name="Stays" getComponent={() => require('../screens/stays/StaysScreen').StaysScreen} />
+    <App.Screen name="StayDetail" getComponent={() => require('../screens/stays/StayDetailScreen').StayDetailScreen} />
+    <App.Screen name="BookStay" getComponent={() => require('../screens/stays/BookStayScreen').BookStayScreen} />
+    <App.Screen name="MyStayBookings" getComponent={() => require('../screens/stays/MyStayBookingsScreen').MyStayBookingsScreen} />
+    <App.Screen name="MyStays" getComponent={() => require('../screens/stays/MyStaysScreen').MyStaysScreen} />
+    <App.Screen name="HostStay" getComponent={() => require('../screens/stays/HostStayScreen').HostStayScreen} />
+    <App.Screen name="ManageStay" getComponent={() => require('../screens/stays/ManageStayScreen').ManageStayScreen} />
     <App.Screen name="SellerHome" getComponent={() => require('../screens/seller/SellerHomeScreen').SellerHomeScreen} />
     <App.Screen name="SellerApply" getComponent={() => require('../screens/seller/SellerApplyScreen').SellerApplyScreen} />
     <App.Screen name="SellerProductForm" getComponent={() => require('../screens/seller/SellerProductFormScreen').SellerProductFormScreen} />

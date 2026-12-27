@@ -47,3 +47,29 @@ export async function payWithRazorpay(
     return { ok: false, cancelled, message };
   }
 }
+
+/** Opens Razorpay checkout for an order created by our own server (farm stays). */
+export async function openRazorpayOrder(o: {
+  keyId: string; orderId: string; amountPaise: number; description: string;
+  prefill: { name?: string; contact?: string };
+}): Promise<RazorpayResult> {
+  try {
+    const res = await RazorpayCheckout.open({
+      key: o.keyId,
+      order_id: o.orderId,
+      amount: String(o.amountPaise),
+      currency: 'INR',
+      name: 'BHUMATA',
+      description: o.description,
+      prefill: { name: o.prefill.name ?? '', email: '', contact: o.prefill.contact ?? '' },
+      theme: { color: Colors.primary },
+    });
+    return { ok: true, paymentId: res.razorpay_payment_id, orderId: res.razorpay_order_id, signature: res.razorpay_signature };
+  } catch (e) {
+    const err = e as { code?: number; description?: string; error?: { description?: string; reason?: string } };
+    const cancelled = err.code === 0 || err.error?.reason === 'payment_cancelled' || /cancel/i.test(err.description ?? '');
+    let message = err.error?.description ?? err.description ?? 'Payment failed. No money was taken.';
+    try { message = JSON.parse(message).error?.description ?? message; } catch { /* plain text */ }
+    return { ok: false, cancelled, message };
+  }
+}

@@ -37,6 +37,7 @@ export default {
     communityCtaTitle: 'మీరు పండించేది పంచుకోండి', communityCtaSub: 'మీలాంటి రైతుల నుండి చిట్కాలు, పంటలు, ప్రశ్నలు.',
   },
   actions: {
+    stays: 'ఫార్మ్ స్టేలు', hostStay: 'స్టే నిర్వహించండి',
     registerFarm: 'పొలం నమోదు', myFarm: 'నా పొలం', shareSeeds: 'విత్తనాలు పంచండి', findFarms: 'పొలాలు వెతకండి', buyProduce: 'ఉత్పత్తులు కొనండి',
     events: 'కార్యక్రమాలు', volunteer: 'స్వచ్ఛంద సేవ', forests: 'అడవులు', seeds: 'విత్తనాలు', community: 'సమాజం', saved: 'సేవ్ చేసినవి',
   },

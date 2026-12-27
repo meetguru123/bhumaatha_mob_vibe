@@ -9,7 +9,7 @@ import { TopBar } from '../../components/common/ui';
 import { PressableScale } from '../../components/common/PressableScale';
 import { SmartImage } from '../../components/common/SmartImage';
 
-const KIND_EMOJI: Record<SavedItem['kind'], string> = { farm: '🌾', forest: '🌳', event: '🗓️', seed: '🌱', product: '🧺' };
+const KIND_EMOJI: Record<SavedItem['kind'], string> = { farm: '🌾', forest: '🌳', event: '🗓️', seed: '🌱', product: '🧺', stay: '🏡' };
 
 export const SavedScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -22,6 +22,7 @@ export const SavedScreen: React.FC = () => {
     else if (item.kind === 'forest') nav.navigate('Tabs', { screen: 'Discover', params: { screen: 'ForestSpaceDetail', params: { forestSpaceId: item.id } } });
     else if (item.kind === 'event') nav.navigate('Tabs', { screen: 'Discover', params: { screen: 'EventDetail', params: { eventId: item.id } } });
     else if (item.kind === 'product') nav.navigate('Tabs', { screen: 'Marketplace', params: { screen: 'ProductDetail', params: { handle: item.id.replace(/^product:/, '') } } });
+    else if (item.kind === 'stay') nav.navigate('StayDetail', { stayId: item.id });
     else nav.navigate('Tabs', { screen: 'Discover', params: { screen: 'SeedDetail', params: { seedId: item.id } } });
   };
 

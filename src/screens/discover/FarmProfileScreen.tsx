@@ -19,6 +19,8 @@ import { contactPerson, openMaps, shareText } from '../../lib/contact';
 import { fetchFarmNatureStars } from '../../services/api/badges';
 import { BADGE_EMOJI, BadgeType } from '../../services/api/natureStars';
 import { useActivityStore } from '../../store/useActivityStore';
+import { useAppNavigation } from '../../navigation/useAppNavigation';
+import { fetchStays } from '../../services/api/stays';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'FarmProfile'>;
 
@@ -52,6 +54,10 @@ export const FarmProfileScreen: React.FC<Props> = ({ navigation, route }) => {
   const scrollY = useRef(new Animated.Value(0)).current;
   const [verifiedOpen, setVerifiedOpen] = useState(false);
   const { data: farm, isLoading } = useQuery({ queryKey: ['farm', farmId], queryFn: () => fetchFarmById(farmId) });
+  const appNav = useAppNavigation();
+  // Same list as the Stays screen, so it is usually already cached.
+  const staysQ = useQuery({ queryKey: ['stays'], queryFn: fetchStays, enabled: !!farm?.isStay });
+  const farmStay = staysQ.data?.find(s => s.farmId === farmId);
   const starsQ = useQuery({ queryKey: ['farmStars', farmId], queryFn: () => fetchFarmNatureStars(farmId) });
   const visitFarm = useActivityStore(s => s.visitFarm);
   // Counts toward the Farm Explorer badge.
@@ -111,6 +117,17 @@ export const FarmProfileScreen: React.FC<Props> = ({ navigation, route }) => {
                 </View>
               ))}
             </View>
+          )}
+
+          {!!farmStay && (
+            <PressableScale style={styles.stayCta} onPress={() => appNav.navigate('StayDetail', { stayId: farmStay.id })} to={0.98}>
+              <Icon name="home-heart" size={24} color={Colors.primaryDark} />
+              <View style={styles.flex}>
+                <Text style={styles.stayCtaTitle}>{t('st.stayHere')}</Text>
+                <Text style={styles.stayCtaSub} numberOfLines={1}>{farmStay.name} · {t('st.fromNight', { price: `₹${farmStay.priceFrom.toLocaleString('en-IN')}` })}</Text>
+              </View>
+              <Icon name="chevron-right" size={22} color={Colors.primaryDark} />
+            </PressableScale>
           )}
 
           {(farm.verified || !!starsQ.data?.length) && (
@@ -180,6 +197,9 @@ export const FarmProfileScreen: React.FC<Props> = ({ navigation, route }) => {
 };
 
 const styles = StyleSheet.create({
+  stayCta: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, padding: 14, borderRadius: Radius.lg, backgroundColor: Colors.primaryLight },
+  stayCtaTitle: { fontSize: FontSize.md, fontWeight: '900', color: Colors.primaryDark },
+  stayCtaSub: { fontSize: FontSize.xs, color: Colors.textSecondary, marginTop: 2 },
   root: { flex: 1, backgroundColor: Colors.background },
   center: { alignItems: 'center', justifyContent: 'center', padding: Spacing.xl },
   flex: { flex: 1 },
