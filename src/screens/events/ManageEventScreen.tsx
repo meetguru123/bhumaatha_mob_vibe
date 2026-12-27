@@ -75,6 +75,7 @@ export const ManageEventScreen: React.FC<Props> = ({ navigation, route }) => {
   const e = eventQ.data;
   const st = e ? hostState(e) : null;
   const canCancelEvent = e && e.status === 'scheduled' && !e.past;
+  const inReview = st === 'pending' || st === 'rejected';
 
   const rowActions = (a: Attendee) => {
     const opts: { text: string; onPress?: () => void; style?: 'cancel' | 'destructive' }[] = [];
@@ -101,6 +102,14 @@ export const ManageEventScreen: React.FC<Props> = ({ navigation, route }) => {
           <Text style={styles.meta}>📅 {e.dateLabel} · {e.timeLabel}</Text>
           {!!e.location && <Text style={styles.meta}>📍 {e.location}</Text>}
           {e.status === 'cancelled' && <Notice tone="error" icon="calendar-remove" text={t('ev.eventCancelled', { reason: e.cancelReason ?? '' })} style={styles.mt} />}
+          {inReview && (
+            <>
+              <Notice tone={st === 'rejected' ? 'warn' : 'info'} icon={st === 'rejected' ? 'alert-circle-outline' : 'progress-clock'}
+                text={st === 'rejected' ? t('ev.host.rejected', { reason: e.rejectionReason ?? '' }) : t('ev.host.pendingNote')} style={styles.mt} />
+              <PrimaryButton label={t(st === 'rejected' ? 'ev.host.editResubmit' : 'ev.host.editEvent')} icon="pencil"
+                onPress={() => navigation.navigate('HostEvent', { eventId })} style={styles.mt} />
+            </>
+          )}
           <PressableScale onPress={() => navigation.navigate('Tabs', { screen: 'Discover', params: { screen: 'EventDetail', params: { eventId } } })} style={styles.link}>
             <Text style={styles.linkText}>{t('ev.manage.viewPublic')} ›</Text>
           </PressableScale>
@@ -113,7 +122,7 @@ export const ManageEventScreen: React.FC<Props> = ({ navigation, route }) => {
         <View style={styles.stat}><Text style={styles.statNum}>{inr(stats.collected)}</Text><Text style={styles.statLabel}>{stats.due > 0 ? t('ev.manage.dueAmount', { amount: inr(stats.due) }) : t('ev.manage.collected')}</Text></View>
       </View>
 
-      {e?.status === 'scheduled' && (
+      {e?.status === 'scheduled' && !inReview && (
         <View style={styles.checkin}>
           <Text style={styles.sectionTitle}>{t('ev.manage.checkInTitle')}</Text>
           <View style={styles.checkRow}>

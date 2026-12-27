@@ -31,7 +31,7 @@ export default {
     state: { pending: 'Waiting for review', rejected: 'Needs changes', live: 'Live', cancelled: 'Cancelled', ended: 'Ended' },
     pendingNote: 'Your event is waiting for review. It will be visible to everyone once approved.',
     rejected: 'The BHUMATA team asked for changes: {{reason}} Edit the event and submit it again.',
-    youHost: "You're hosting this event", manage: 'Manage event', editResubmit: 'Edit & resubmit',
+    youHost: "You're hosting this event", manage: 'Manage event', editEvent: 'Edit event', editResubmit: 'Edit & resubmit',
     seats: '{{taken}} of {{total}} spots taken', seatsNoCap: '{{taken}} people registered',
   },
   form: {
