@@ -1,7 +1,7 @@
 import { Seed } from '../../types';
 import { supabase } from '../../lib/supabase';
 
-const COLS = 'id, name, botanical_name, common_name, owner_id, quantity_available, uom, species, description, photos, exchange_type, price, is_available, users!owner_id(first_name, last_name, phone)';
+const COLS = 'id, name, botanical_name, common_name, owner_id, quantity_available, uom, species, description, photos, exchange_type, price, is_available, public_profiles!owner_id(first_name, last_name)';
 
 function toAvailability(row: any): Seed['availability'] {
   if (!row.is_available) return 'unavailable';
@@ -10,7 +10,7 @@ function toAvailability(row: any): Seed['availability'] {
 }
 
 function mapRow(row: any): Seed {
-  const u = row.users as any;
+  const u = row.public_profiles as any;
   return {
     id: row.id,
     name: row.name ?? '',

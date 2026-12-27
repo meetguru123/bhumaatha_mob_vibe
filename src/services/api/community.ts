@@ -15,7 +15,7 @@ function mapPost(row: any, userId?: string): Post {
   const likes: { user_id: string }[] = row.post_likes ?? [];
   return {
     id: row.id,
-    author: { id: row.author_id, name: authorName(row.users), phone: '', role: 'consumer' },
+    author: { id: row.author_id, name: authorName(row.public_profiles), phone: '', role: 'consumer' },
     content: row.content,
     image: row.image_url ?? undefined,
     category: (row.category ?? 'PERMACULTURE') as CategoryKey,
@@ -23,7 +23,7 @@ function mapPost(row: any, userId?: string): Post {
     liked: !!userId && likes.some(l => l.user_id === userId),
     comments: (row.post_comments ?? []).map((c: any): Comment => ({
       id: c.id,
-      author: { id: c.author_id, name: authorName(c.users), phone: '', role: 'consumer' },
+      author: { id: c.author_id, name: authorName(c.public_profiles), phone: '', role: 'consumer' },
       text: c.text,
       createdAt: c.created_at,
     })),
@@ -31,7 +31,7 @@ function mapPost(row: any, userId?: string): Post {
   };
 }
 
-const SELECT = 'id, author_id, content, category, image_url, created_at, users!author_id(first_name, last_name), post_likes(user_id), post_comments(id, author_id, text, created_at, users!author_id(first_name, last_name))';
+const SELECT = 'id, author_id, content, category, image_url, created_at, public_profiles!author_id(first_name, last_name), post_likes(user_id), post_comments(id, author_id, text, created_at, public_profiles!author_id(first_name, last_name))';
 
 export const fetchPosts = async (categories?: CategoryKey[], userId?: string): Promise<Feed> => {
   const { data, error } = await supabase.from('posts').select(SELECT).order('created_at', { ascending: false }).limit(50);

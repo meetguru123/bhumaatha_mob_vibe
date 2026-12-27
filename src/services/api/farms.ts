@@ -1,7 +1,7 @@
 import { Farm, CategoryKey } from '../../types';
 import { supabase } from '../../lib/supabase';
 
-const BASE = 'id, name, address, lat, long, photos, description, verification_status, rejection_reason, owner1, is_cattle, is_stay, is_active, area_in_acres, phone1, users!owner1(first_name, last_name, phone)';
+const BASE = 'id, name, address, lat, long, photos, description, verification_status, rejection_reason, owner1, is_cattle, is_stay, is_active, area_in_acres, phone1, public_profiles!owner1(first_name, last_name)';
 
 // `practices` arrives with migration 012. Until then we query without it.
 let hasPractices: boolean | null = null;
@@ -18,7 +18,7 @@ async function selectFarms<T>(build: (cols: string) => PromiseLike<{ data: T | n
 }
 
 function mapRow(row: any): Farm {
-  const ownerData = row.users as any;
+  const ownerData = row.public_profiles as any;
   const owner = ownerData
     ? [ownerData.first_name, ownerData.last_name].filter(Boolean).join(' ') || 'Farmer'
     : 'Farmer';
