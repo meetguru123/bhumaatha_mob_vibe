@@ -17,6 +17,7 @@ import { Colors, FontSize, Spacing, Radius, Shadow } from '../../constants/theme
 import { Button } from '../../components/common/Button';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { supabase } from '../../lib/supabase';
+import { DEV_LOGIN } from '../../config/devLogin';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'OTP'>;
 
@@ -40,12 +41,9 @@ export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
     setLoading(true);
 
     // Dev bypass: 000000 signs into the admin account → real session → real data
-    if (__DEV__ && otp === '000000') {
-      // Dev-only test account; this branch is removed from release bundles.
-      const { error: devError } = await supabase.auth.signInWithPassword({
-        email: 'admin@bhumaatha.com',
-        password: '<dev-password>',
-      });
+    if (__DEV__ && otp === '000000' && DEV_LOGIN) {
+      // Dev-only test account from the git-ignored src/config/devLogin.local.ts.
+      const { error: devError } = await supabase.auth.signInWithPassword(DEV_LOGIN);
       setLoading(false);
       if (devError) { Alert.alert('Dev login failed', devError.message); return; }
       // onAuthStateChange handles setting the store

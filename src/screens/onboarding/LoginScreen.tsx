@@ -13,15 +13,13 @@ import { LANGUAGES } from '../../constants/languages';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { Language } from '../../types';
 import { supabase } from '../../lib/supabase';
+import { DEV_LOGIN } from '../../config/devLogin';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'Login'>;
 type Mode = 'phone' | 'email';
 
-/** Test account for development builds only — this whole block is stripped from release bundles. */
-const devCredentials = () => {
-  if (__DEV__) return { email: 'admin@bhumaatha.com', password: '<dev-password>' };
-  return null;
-};
+/** Test account for development builds only (see src/config/devLogin.ts). */
+const devCredentials = () => (__DEV__ ? DEV_LOGIN : null);
 
 export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
