@@ -86,6 +86,7 @@ export const MainNavigator = () => (
     <App.Screen name="RegisterFarm" getComponent={() => require('../screens/farmer/RegisterFarmScreen').RegisterFarmScreen} />
     <App.Screen name="ShareSeed" getComponent={() => require('../screens/farmer/ShareSeedScreen').ShareSeedScreen} />
     <App.Screen name="Volunteer" getComponent={() => require('../screens/volunteer/VolunteerScreen').VolunteerScreen} />
+    <App.Screen name="EditProfile" getComponent={() => require('../screens/profile/EditProfileScreen').EditProfileScreen} />
     <App.Screen name="MyListings" getComponent={() => require('../screens/profile/MyListingsScreen').MyListingsScreen} />
     <App.Screen name="Saved" getComponent={() => require('../screens/profile/SavedScreen').SavedScreen} />
     <App.Screen name="About" getComponent={() => require('../screens/profile/AboutScreen').AboutScreen} />

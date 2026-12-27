@@ -82,6 +82,7 @@ export interface NewFarm {
   practices: CategoryKey[];
   lat?: number;
   lng?: number;
+  photos?: string[];
 }
 
 /** Submits a farm for admin verification (status = pending). */
@@ -97,6 +98,7 @@ export const registerFarm = async (userId: string, f: NewFarm) => {
     description: f.description.trim(),
     lat: f.lat ?? null,
     long: f.lng ?? null,
+    photos: f.photos ?? [],
     verification_status: 'pending',
     is_active: true,
   };
@@ -109,5 +111,27 @@ export const registerFarm = async (userId: string, f: NewFarm) => {
     row.description = `${row.description}\n\nPractices: ${f.practices.join(', ')}`.trim();
     ({ error } = await supabase.from('farms').insert(row));
   }
+  if (error) throw new Error(error.message);
+};
+
+/**
+ * Saves changes to one of my farms. A farm the team sent back goes to them for
+ * another look (the database also enforces this for members).
+ */
+export const updateFarm = async (farmId: string, f: NewFarm, resubmit = false) => {
+  const row: Record<string, unknown> = {
+    name: f.name.trim(),
+    address: f.address.trim(),
+    area_in_acres: f.areaAcres ?? null,
+    phone1: f.phone.trim(),
+    is_cattle: f.isCattle,
+    is_stay: f.isStay,
+    description: f.description.trim(),
+    photos: f.photos ?? [],
+  };
+  if (resubmit) row.verification_status = 'pending';
+  if (f.lat != null && f.lng != null) { row.lat = f.lat; row.long = f.lng; }
+  if (hasPractices !== false) row.practices = f.practices;
+  const { error } = await supabase.from('farms').update(row).eq('id', farmId);
   if (error) throw new Error(error.message);
 };

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Image, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -83,9 +83,19 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
         <NatureScene height={180} density="light" />
         <View style={styles.content}>
           <View style={styles.profileCard}>
-            <View style={styles.avatar}><Text style={styles.avatarText}>{user?.name?.[0]?.toUpperCase() || '?'}</Text></View>
+            <PressableScale onPress={() => appNav.navigate('EditProfile')} accessibilityLabel={t('eg.pf.edit')}>
+              <View style={styles.avatar}>
+                {user?.avatar
+                  ? <Image source={{ uri: user.avatar }} style={styles.avatarImg} />
+                  : <Text style={styles.avatarText}>{user?.name?.[0]?.toUpperCase() || '?'}</Text>}
+              </View>
+            </PressableScale>
             <Text style={styles.name}>{user?.name || t('home.friend')}</Text>
             {!!user?.phone && <Text style={styles.phone}>+91 {user.phone}</Text>}
+            <PressableScale style={styles.editProfile} onPress={() => appNav.navigate('EditProfile')}>
+              <Icon name="pencil-outline" size={15} color={Colors.primaryDark} />
+              <Text style={styles.editProfileText}>{t('eg.pf.edit')}</Text>
+            </PressableScale>
 
             <Text style={styles.roleTitle}>{t('roles.title')}</Text>
             <Text style={styles.roleHint}>{t('roles.multiHint')}</Text>
@@ -198,8 +208,11 @@ const styles = StyleSheet.create({
   scroll: { paddingBottom: TAB_BAR_SPACE },
   content: { paddingHorizontal: Spacing.lg },
   profileCard: { marginTop: -56, backgroundColor: Colors.surface, borderRadius: Radius.xl, paddingBottom: Spacing.lg, paddingHorizontal: 16, alignItems: 'center', marginBottom: 14, ...Shadow.md },
-  avatar: { width: 96, height: 96, borderRadius: 48, marginTop: -48, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 5, borderColor: Colors.surface, ...Shadow.md },
+  avatar: { width: 96, height: 96, borderRadius: 48, marginTop: -48, overflow: 'hidden', backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 5, borderColor: Colors.surface, ...Shadow.md },
   avatarText: { fontSize: 38, color: '#fff', fontWeight: '900' },
+  avatarImg: { width: '100%', height: '100%', borderRadius: 48 },
+  editProfile: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, paddingHorizontal: 14, paddingVertical: 7, borderRadius: Radius.full, backgroundColor: Colors.primaryLight },
+  editProfileText: { fontSize: FontSize.sm, fontWeight: '800', color: Colors.primaryDark },
   name: { fontSize: FontSize.xxl, fontWeight: '900', color: Colors.textMain, letterSpacing: -0.6, marginTop: 10, textAlign: 'center' },
   phone: { fontSize: FontSize.sm, color: Colors.textMuted, marginTop: 2 },
   roleTitle: { alignSelf: 'flex-start', fontSize: FontSize.sm, fontWeight: '800', color: Colors.textSecondary, marginTop: 18 },

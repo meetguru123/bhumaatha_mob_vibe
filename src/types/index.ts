@@ -107,6 +107,8 @@ export interface Seed {
   quantity?: number | null;
   uom?: string;
   growerPhone?: string;
+  photos?: string[];
+  isAvailable?: boolean;
 }
 
 export interface Post {

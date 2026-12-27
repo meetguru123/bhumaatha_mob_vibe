@@ -54,8 +54,9 @@ export type MainTabParams = {
 /** Top-level stack: the tabs plus screens any tab can open. */
 export type AppStackParams = {
   Tabs: NavigatorScreenParams<MainTabParams> | undefined;
-  RegisterFarm: undefined;
-  ShareSeed: undefined;
+  RegisterFarm: { farmId?: string } | undefined;
+  ShareSeed: { seedId?: string } | undefined;
+  EditProfile: undefined;
   Volunteer: undefined;
   MyListings: undefined;
   Saved: undefined;

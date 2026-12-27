@@ -25,6 +25,8 @@ function mapRow(row: any): Seed {
     description: row.description ?? '',
     category: 'desi',
     image: row.photos?.[0],
+    photos: row.photos ?? [],
+    isAvailable: !!row.is_available,
     exchangeType: (row.exchange_type ?? 'exchange') as Seed['exchangeType'],
     price: row.price ?? null,
     quantity: row.quantity_available ?? null,
@@ -67,6 +69,7 @@ export interface NewSeed {
   exchangeType: 'exchange' | 'free' | 'sale';
   price?: number;
   description: string;
+  photos?: string[];
 }
 
 export const shareSeed = async (userId: string, s: NewSeed) => {
@@ -79,7 +82,33 @@ export const shareSeed = async (userId: string, s: NewSeed) => {
     exchange_type: s.exchangeType,
     price: s.exchangeType === 'sale' ? s.price ?? null : null,
     description: s.description.trim(),
+    photos: s.photos ?? [],
     is_available: true,
   });
+  if (error) throw new Error(error.message);
+};
+
+export const updateSeed = async (seedId: string, s: NewSeed) => {
+  const { error } = await supabase.from('seed_plant_hub').update({
+    name: s.name.trim(),
+    common_name: s.localName.trim() || null,
+    quantity_available: s.quantity ?? null,
+    uom: s.uom,
+    exchange_type: s.exchangeType,
+    price: s.exchangeType === 'sale' ? s.price ?? null : null,
+    description: s.description.trim(),
+    photos: s.photos ?? [],
+  }).eq('id', seedId);
+  if (error) throw new Error(error.message);
+};
+
+/** Hide a listing while I have none to give, or show it again. */
+export const setSeedAvailable = async (seedId: string, available: boolean) => {
+  const { error } = await supabase.from('seed_plant_hub').update({ is_available: available }).eq('id', seedId);
+  if (error) throw new Error(error.message);
+};
+
+export const deleteSeed = async (seedId: string) => {
+  const { error } = await supabase.from('seed_plant_hub').delete().eq('id', seedId);
   if (error) throw new Error(error.message);
 };
