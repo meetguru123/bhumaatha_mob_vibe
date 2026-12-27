@@ -39,6 +39,10 @@ import { OrderDetailScreen, OrdersScreen, OrderSuccessScreen } from '../screens/
 import { WriteReviewScreen } from '../screens/shop/WriteReviewScreen';
 import { ReportIssueScreen } from '../screens/shop/ReportIssueScreen';
 import { WishlistScreen } from '../screens/shop/WishlistScreen';
+import { MyEventsScreen } from '../screens/events/MyEventsScreen';
+import { HostEventScreen } from '../screens/events/HostEventScreen';
+import { HostedEventsScreen } from '../screens/events/HostedEventsScreen';
+import { ManageEventScreen } from '../screens/events/ManageEventScreen';
 import { SellerHomeScreen } from '../screens/seller/SellerHomeScreen';
 import { SellerApplyScreen } from '../screens/seller/SellerApplyScreen';
 import { SellerProductFormScreen } from '../screens/seller/SellerProductFormScreen';
@@ -131,6 +135,10 @@ export const MainNavigator = () => (
     <App.Screen name="WriteReview" component={WriteReviewScreen} />
     <App.Screen name="ReportIssue" component={ReportIssueScreen} />
     <App.Screen name="Wishlist" component={WishlistScreen} />
+    <App.Screen name="MyEvents" component={MyEventsScreen} />
+    <App.Screen name="HostEvent" component={HostEventScreen} />
+    <App.Screen name="HostedEvents" component={HostedEventsScreen} />
+    <App.Screen name="ManageEvent" component={ManageEventScreen} />
     <App.Screen name="SellerHome" component={SellerHomeScreen} />
     <App.Screen name="SellerApply" component={SellerApplyScreen} />
     <App.Screen name="SellerProductForm" component={SellerProductFormScreen} />

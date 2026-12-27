@@ -60,6 +60,8 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   const interests = selectedCategories.map(k => getCategoryByKey(k)).filter(Boolean);
   const tiles = [
     { key: 'orders', icon: 'package-variant-closed', bg: '#FFF1DB', color: '#A66300', label: t('shop.orders.title'), onPress: () => appNav.navigate('Orders') },
+    { key: 'tickets', icon: 'ticket-confirmation-outline', bg: '#FCE4EE', color: '#AD1457', label: t('ev.myTickets'), onPress: () => appNav.navigate('MyEvents') },
+    { key: 'hosting', icon: 'calendar-star', bg: '#EDE7F6', color: '#5E35B1', label: t('ev.host.myEvents'), onPress: () => appNav.navigate('HostedEvents') },
     { key: 'shop', icon: 'storefront-outline', bg: '#E8F4FD', color: '#1C6FB8', label: t('shop.myShop'), onPress: () => appNav.navigate('SellerHome') },
     { key: 'listings', icon: 'barn', bg: '#DDF5E6', color: Colors.primary, label: t('profile.myListings'), onPress: () => appNav.navigate('MyListings') },
     { key: 'saved', icon: 'heart-outline', bg: '#FDE4E4', color: Colors.error, label: `${t('profile.saved')}${savedCount ? ` (${savedCount})` : ''}`, onPress: () => appNav.navigate('Saved') },

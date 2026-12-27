@@ -8,7 +8,8 @@ import { DiscoverTabParams } from '../../navigation/types';
 import { Colors, FontSize, Radius, Shadow, Spacing, TAB_BAR_SPACE } from '../../constants/theme';
 import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { fetchFarms } from '../../services/api/farms';
-import { fetchEvents } from '../../services/api/events';
+import { EventFull, fetchEvents } from '../../services/api/events';
+import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { fetchSeeds } from '../../services/api/seeds';
 import { fetchForestSpaces } from '../../services/api/forestSpaces';
 import { ScreenHeader } from '../../components/nature/ScreenHeader';
@@ -40,6 +41,7 @@ const AVAIL: Record<Seed['availability'], { bg: string; fg: string }> = {
 
 export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
+  const appNav = useAppNavigation();
   const [query, setQuery] = useState('');
   const scrollY = useRef(new Animated.Value(0)).current;
   const coords = useUserLocation();
@@ -104,6 +106,18 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
           );
         })}
       </ScrollView>
+      {tab === 'events' && (
+        <View style={styles.evActions}>
+          <PressableScale style={styles.evAction} onPress={() => appNav.navigate('MyEvents')} accessibilityRole="button">
+            <Icon name="ticket-confirmation-outline" size={18} color={Colors.primaryDark} />
+            <Text style={styles.evActionText}>{t('ev.myTickets')}</Text>
+          </PressableScale>
+          <PressableScale style={[styles.evAction, styles.evActionSolid]} onPress={() => appNav.navigate('HostedEvents')} accessibilityRole="button">
+            <Icon name="calendar-plus" size={18} color="#fff" />
+            <Text style={[styles.evActionText, styles.evActionTextSolid]}>{t('ev.host.cta')}</Text>
+          </PressableScale>
+        </View>
+      )}
     </View>
   );
 
@@ -139,19 +153,31 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
       return renderPhotoCard(f.name, f.description || t('forestDetail.defaultAbout'), f.images[0] ?? FOREST_FALLBACK, null, () => navigation.navigate('ForestSpaceDetail', { forestSpaceId: f.id }), `🌳 ${t('farmDetail.acres', { n: f.areaInAcres })}`);
     }
     if (tab === 'events') {
-      const e = item as Event;
-      const [day, mon] = e.date.split(' ');
+      const e = item as EventFull;
+      const d = new Date(e.startIso);
+      const low = e.spotsLeft != null && e.spotsLeft <= 5;
       return (
         <PressableScale style={styles.eventCard} onPress={() => navigation.navigate('EventDetail', { eventId: e.id })} to={0.98}>
-          <SmartImage uri={e.image} style={styles.eventImage} />
+          <View>
+            <SmartImage uri={e.image} style={styles.eventImage} />
+            {e.registered ? (
+              <View style={[styles.evBadge, styles.evGoing]}><Icon name="check-circle" size={14} color="#fff" /><Text style={styles.evBadgeText}>{t('ev.going')}</Text></View>
+            ) : e.spotsLeft === 0 ? (
+              <View style={[styles.evBadge, styles.evFull]}><Text style={styles.evBadgeText}>{t('ev.full')}</Text></View>
+            ) : low ? (
+              <View style={[styles.evBadge, styles.evLow]}><Text style={styles.evBadgeText}>{t('ev.fewLeft', { n: e.spotsLeft })}</Text></View>
+            ) : null}
+            <View style={styles.evPrice}><Text style={styles.evPriceText}>{e.priceFrom > 0 ? t('ev.from', { price: `₹${e.priceFrom.toLocaleString('en-IN')}` }) : t('ev.free')}</Text></View>
+          </View>
           <View style={styles.eventBody}>
             <View style={styles.dateBlock}>
-              <Text style={styles.dateDay}>{day}</Text>
-              <Text style={styles.dateMon}>{mon}</Text>
+              <Text style={styles.dateDay}>{d.getDate()}</Text>
+              <Text style={styles.dateMon}>{d.toLocaleDateString('en-IN', { month: 'short' })}</Text>
             </View>
             <View style={styles.flex}>
               <Text style={styles.eventTitle} numberOfLines={2}>{e.title}</Text>
-              <Text style={styles.eventMeta} numberOfLines={1}>🕒 {e.time}  ·  📍 {e.location}</Text>
+              <Text style={styles.eventMeta} numberOfLines={1}>🕒 {e.multiDay ? e.dateLabel : e.timeLabel}</Text>
+              {!!e.location && <Text style={styles.eventMeta} numberOfLines={1}>📍 {e.location}</Text>}
               <Text style={styles.eventOrg} numberOfLines={1}>{t('eventDetail.host', { name: e.organizer })}</Text>
             </View>
           </View>
@@ -264,6 +290,18 @@ const styles = StyleSheet.create({
   eventTitle: { fontSize: FontSize.lg, fontWeight: '800', color: Colors.textMain, letterSpacing: -0.3 },
   eventMeta: { fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 4 },
   eventOrg: { fontSize: FontSize.xs, color: Colors.primary, fontWeight: '700', marginTop: 4 },
+  evActions: { flexDirection: 'row', gap: 10, paddingHorizontal: Spacing.lg, marginBottom: 16 },
+  evAction: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: Radius.full, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  evActionSolid: { backgroundColor: Colors.primary, borderColor: Colors.primary },
+  evActionText: { fontSize: FontSize.sm, fontWeight: '800', color: Colors.primaryDark },
+  evActionTextSolid: { color: '#fff' },
+  evBadge: { position: 'absolute', top: 12, left: 12, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.full },
+  evGoing: { backgroundColor: Colors.success },
+  evFull: { backgroundColor: Colors.error },
+  evLow: { backgroundColor: Colors.warning },
+  evBadgeText: { color: '#fff', fontSize: FontSize.xs, fontWeight: '900' },
+  evPrice: { position: 'absolute', top: 12, right: 12, paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.full, backgroundColor: 'rgba(255,255,255,0.95)' },
+  evPriceText: { fontSize: FontSize.xs, fontWeight: '900', color: Colors.primaryDark },
   gridRow: { paddingHorizontal: Spacing.lg, gap: 14 },
   seedCard: { flex: 1, marginBottom: 14, borderRadius: Radius.md, overflow: 'hidden', backgroundColor: Colors.surface, ...Shadow.sm },
   seedImage: { width: '100%', height: 120 },

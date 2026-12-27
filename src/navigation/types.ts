@@ -77,4 +77,9 @@ export type AppStackParams = {
   SellerProductForm: { productId?: string } | undefined;
   SellerOrders: { tab?: 'new' | 'active' | 'shipped' | 'done' } | undefined;
   SellerEarnings: undefined;
+  // Events
+  MyEvents: undefined;
+  HostEvent: { eventId?: string } | undefined;
+  HostedEvents: undefined;
+  ManageEvent: { eventId: string };
 };

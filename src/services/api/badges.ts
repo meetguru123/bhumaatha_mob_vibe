@@ -9,7 +9,7 @@ export type ServerStats = Omit<BadgeStats, 'joined' | 'saved' | 'visitedFarms' |
 export const fetchBadgeStats = async (userId: string): Promise<ServerStats> => {
   const [seeds, reservations, farms, volunteer, posts] = await Promise.all([
     supabase.from('seed_plant_hub').select('id', { count: 'exact', head: true }).eq('owner_id', userId),
-    supabase.from('reservations').select('id', { count: 'exact', head: true }).eq('user_id', userId),
+    supabase.from('reservations').select('id', { count: 'exact', head: true }).eq('user_id', userId).neq('status', 'cancelled'),
     supabase.from('farms').select('verification_status, is_cattle, is_stay').eq('owner1', userId),
     supabase.from('volunteers').select('id, hours_contributed').eq('user_id', userId).maybeSingle(),
     supabase.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', userId),
