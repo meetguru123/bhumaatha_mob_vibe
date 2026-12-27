@@ -1,5 +1,5 @@
-import React from 'react';
-import { LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Keyboard, LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Colors, FontSize, Radius, Shadow } from '../constants/theme';
@@ -15,7 +15,19 @@ const ICONS: Record<string, [string, string]> = {
 const TAB_ROOTS = new Set(['HomeScreen', 'DiscoverScreen', 'MarketplaceScreen', 'CommunityScreen', 'ProfileScreen']);
 
 /** Floating dark pill tab bar; the active tab expands into a lime capsule with its label. */
+/** True while the on-screen keyboard is open, so the bar doesn't sit on top of it. */
+const useKeyboardOpen = () => {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setOpen(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setOpen(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+  return open;
+};
+
 export const FloatingTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation, insets }) => {
+  const keyboardOpen = useKeyboardOpen();
   // Show only on each tab's main screen. Detail screens (product, farm, seed…) have their
   // own footers (Add to cart, Book…) that the bar would cover. Checking the route name, not
   // the stack index, also covers screens opened directly from another tab (e.g. Home → product).
@@ -23,6 +35,7 @@ export const FloatingTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors
   const nested = focused.state as { index?: number; routes?: { name: string }[] } | undefined;
   const current = nested?.routes?.[nested.index ?? 0]?.name;
   if (current && !TAB_ROOTS.has(current)) return null;
+  if (keyboardOpen) return null;
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, 10) + 6 }]}>

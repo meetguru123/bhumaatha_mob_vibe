@@ -17,7 +17,8 @@ import { getCategoryByKey } from '../../constants/categories';
 import { fetchFarmById } from '../../services/api/farms';
 import { contactPerson, openMaps, shareText } from '../../lib/contact';
 import { fetchFarmNatureStars } from '../../services/api/badges';
-import { BADGE_EMOJI, BadgeType } from '../../services/api/natureStars';
+import { starName } from '../../services/api/natureStars';
+import { StarIcon } from '../../components/badges/StarIcon';
 import { useActivityStore } from '../../store/useActivityStore';
 import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { fetchStays } from '../../services/api/stays';
@@ -142,8 +143,8 @@ export const FarmProfileScreen: React.FC<Props> = ({ navigation, route }) => {
                 )}
                 {starsQ.data?.map(s => (
                   <View key={s.id} style={[styles.recog, styles.recogStar]}>
-                    <Text style={styles.recogEmoji}>{BADGE_EMOJI[s.badge as BadgeType] ?? '⭐'}</Text>
-                    <Text style={styles.recogText}>{t(`badges.stars.${s.badge}`)}</Text>
+                    <StarIcon star={s} size={16} />
+                    <Text style={styles.recogText}>{starName(s, t)}</Text>
                   </View>
                 ))}
               </View>

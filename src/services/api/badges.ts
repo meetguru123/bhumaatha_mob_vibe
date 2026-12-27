@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import { BadgeStats } from '../../badges/definitions';
+import { NatureStar, STAR_SELECT, toNatureStar } from './natureStars';
 
 const isMissingTable = (msg?: string) => !!msg && /(does not exist|could not find the table|schema cache)/i.test(msg);
 
@@ -37,15 +38,15 @@ export const fetchBadgeStats = async (userId: string): Promise<ServerStats> => {
   };
 };
 
-export interface FarmRecognition { id: string; badge: string; reason: string }
+export type FarmRecognition = NatureStar;
 
 /** Nature Stars the BHUMATA team awarded to a farm. */
 export const fetchFarmNatureStars = async (farmId: string): Promise<FarmRecognition[]> => {
   const { data, error } = await supabase
     .from('nature_stars')
-    .select('id, badge_type, reason')
+    .select(STAR_SELECT)
     .eq('recipient_farm_id', farmId)
     .eq('is_active', true);
   if (error) return [];
-  return (data ?? []).map(r => ({ id: r.id, badge: r.badge_type, reason: r.reason ?? '' }));
+  return ((data ?? []) as unknown as Parameters<typeof toNatureStar>[0][]).map(toNatureStar);
 };

@@ -279,11 +279,12 @@ export const fetchMyTickets = async (): Promise<Ticket[]> => {
   });
 };
 
-export interface RegisterInput { eventId: string; ticketId: string | null; adults: number; kids: number; name: string; phone: string }
+export interface RegisterInput { eventId: string; ticketId: string | null; adults: number; kids: number; name: string; phone: string; coupon?: string | null }
 
 export const registerForEvent = async (i: RegisterInput): Promise<MyRegistration> => {
   const { data, error } = await supabase.rpc('register_for_event', {
     p_event: i.eventId, p_type: i.ticketId, p_adults: i.adults, p_kids: i.kids, p_name: i.name.trim(), p_phone: i.phone.trim(),
+    p_coupon: i.coupon ?? null,
   });
   if (error) throw new Error(error.message);
   return toReg(data as Row);

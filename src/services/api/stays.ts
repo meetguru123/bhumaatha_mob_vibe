@@ -151,11 +151,12 @@ export const quoteStay = async (roomId: string, checkIn: string, checkOut: strin
 export interface NewBooking { id: string; code: string; total: number; status: BookingStatus }
 
 export const createStayBooking = async (p: {
-  roomId: string; checkIn: string; checkOut: string; guests: number; rooms: number; name: string; phone: string; notes?: string;
+  roomId: string; checkIn: string; checkOut: string; guests: number; rooms: number; name: string; phone: string; notes?: string; coupon?: string | null;
 }): Promise<NewBooking> => {
   const { data, error } = await supabase.rpc('create_stay_booking', {
     p_room: p.roomId, p_in: p.checkIn, p_out: p.checkOut, p_guests: p.guests, p_rooms: p.rooms,
     p_name: p.name.trim(), p_phone: p.phone.trim(), p_notes: p.notes?.trim() || null,
+    p_coupon: p.coupon ?? null,
   });
   if (error) throw new Error(error.message);
   const b = data as Row;

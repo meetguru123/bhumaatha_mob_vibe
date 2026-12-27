@@ -9,7 +9,8 @@ import { BadgeTile } from '../../components/badges/BadgeTile';
 import { LevelCard } from '../../components/badges/LevelCard';
 import { useBadges } from '../../badges/useBadges';
 import { navigateToAction } from '../../badges/navigateToAction';
-import { BADGE_EMOJI } from '../../services/api/natureStars';
+import { starName } from '../../services/api/natureStars';
+import { StarIcon } from '../../components/badges/StarIcon';
 
 export const BadgesScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -37,9 +38,9 @@ export const BadgesScreen: React.FC = () => {
           <View style={styles.stars}>
             {stars.map(s => (
               <View key={s.id} style={styles.star}>
-                <Text style={styles.starEmoji}>{BADGE_EMOJI[s.badge]}</Text>
+                <StarIcon star={s} size={34} />
                 <View style={styles.flex}>
-                  <Text style={styles.starName}>{t(`badges.stars.${s.badge}`)}</Text>
+                  <Text style={styles.starName}>{starName(s, t)}</Text>
                   {!!s.reason && <Text style={styles.starReason} numberOfLines={3}>{s.reason}</Text>}
                 </View>
               </View>
@@ -80,7 +81,6 @@ const styles = StyleSheet.create({
   sectionSub: { fontSize: FontSize.sm, color: Colors.textMuted, marginTop: 2, marginBottom: 12 },
   stars: { gap: 10 },
   star: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: Radius.lg, backgroundColor: '#FFF6DE', borderWidth: 1, borderColor: '#F5E3B0' },
-  starEmoji: { fontSize: 34 },
   starName: { fontSize: FontSize.md, fontWeight: '900', color: '#6B4A0F' },
   starReason: { fontSize: FontSize.sm, color: '#6B4A0F', opacity: 0.8, marginTop: 2 },
   empty: { fontSize: FontSize.sm, color: Colors.textMuted, lineHeight: 20 },

@@ -14,6 +14,8 @@ import { SmartImage } from '../../components/common/SmartImage';
 import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { BottomBar, Notice, PrimaryButton, Row } from '../../components/shop/ShopKit';
 import { inr, policyLines } from '../../components/stays/stayKit';
+import { CouponBox } from '../../components/common/CouponBox';
+import type { AppliedCoupon } from '../../services/api/coupons';
 
 type Props = NativeStackScreenProps<AppStackParams, 'BookStay'>;
 
@@ -29,6 +31,7 @@ export const BookStayScreen: React.FC<Props> = ({ navigation, route }) => {
   const [name, setName] = useState(user?.name ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [notes, setNotes] = useState('');
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
   // Once a booking is created we keep paying for that same booking, so a retry never double-books.
   const [bookingId, setBookingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -39,6 +42,8 @@ export const BookStayScreen: React.FC<Props> = ({ navigation, route }) => {
   const stay = stayQ.data;
   const room = stay?.rooms.find(r => r.id === roomId);
   const quote = quoteQ.data;
+  const discount = quote && coupon ? Math.min(coupon.discount, quote.total) : 0;
+  const payable = quote ? quote.total - discount : 0;
   const phoneOk = /^[0-9+ ]{10,15}$/.test(phone.trim());
   const canPay = !!quote && name.trim().length > 1 && phoneOk && !busy;
 
@@ -53,7 +58,7 @@ export const BookStayScreen: React.FC<Props> = ({ navigation, route }) => {
     try {
       let id = bookingId;
       if (!id) {
-        const b = await createStayBooking({ roomId, checkIn, checkOut, guests, rooms, name, phone, notes });
+        const b = await createStayBooking({ roomId, checkIn, checkOut, guests, rooms, name, phone, notes, coupon: coupon?.code ?? null });
         if (b.status === 'confirmed') { refresh(); setDone({ code: b.code }); return; }
         id = b.id;
         setBookingId(id);
@@ -116,11 +121,20 @@ export const BookStayScreen: React.FC<Props> = ({ navigation, route }) => {
           {!quote ? <SkeletonBox height={60} style={styles.mt} /> : (
             <>
               <Row label={t('st.book.line', { rooms, nights: quote.nights, count: quote.nights })} value={inr(quote.total)} />
-              <Row label={t('st.book.total')} value={inr(quote.total)} strong />
+              {discount > 0 && <Row label={`${t('cp.discount')} (${coupon!.code})`} value={`− ${inr(discount)}`} tone="green" />}
+              <Row label={t('st.book.total')} value={inr(payable)} strong />
               <Text style={styles.note}>{t('st.book.payNote')}</Text>
             </>
           )}
         </View>
+
+        {!!quote && quote.total > 0 && (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>{t('cp.title')}</Text>
+            <View style={styles.mt} />
+            <CouponBox scope="stays" targetId={stayId} amount={quote.total} value={coupon} onChange={setCoupon} disabled={!!bookingId} />
+          </View>
+        )}
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{t('st.book.guestDetails')}</Text>
@@ -143,7 +157,7 @@ export const BookStayScreen: React.FC<Props> = ({ navigation, route }) => {
         {quoteQ.isError && <Notice tone="error" icon="alert-circle-outline" text={(quoteQ.error as Error).message} style={styles.mt} />}
       </ScrollView>
       <BottomBar bottomInset={insets.bottom}>
-        <PrimaryButton label={quote ? (quote.total > 0 ? t('st.book.pay', { amount: inr(quote.total) }) : t('st.book.confirmFree')) : t('st.checking')}
+        <PrimaryButton label={quote ? (payable > 0 ? t('st.book.pay', { amount: inr(payable) }) : t('st.book.confirmFree')) : t('st.checking')}
           icon="lock-outline" busy={busy} disabled={!canPay} onPress={pay} style={styles.flex} />
       </BottomBar>
     </KeyboardAvoidingView>

@@ -6,7 +6,8 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { useActivityStore } from '../../store/useActivityStore';
 import { useBadges } from '../../badges/useBadges';
 import { BADGES, earnedKeys } from '../../badges/definitions';
-import { BADGE_EMOJI, BadgeType } from '../../services/api/natureStars';
+import { starEmoji, starName } from '../../services/api/natureStars';
+import { StarIcon } from './StarIcon';
 import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { Button } from '../common/Button';
 import { PressableScale } from '../common/PressableScale';
@@ -52,10 +53,12 @@ export const BadgeCelebration: React.FC = () => {
 
   let emoji = '🏅';
   let name = '';
+  let star: (typeof stars)[number] | undefined;
   if (current.startsWith('star:')) {
-    const type = current.split(':')[2] as BadgeType;
-    emoji = BADGE_EMOJI[type] ?? '⭐';
-    name = t(`badges.stars.${type}`);
+    const [, id, type] = current.split(':');
+    star = stars.find(s => s.id === id) ?? { id, badge: type, reason: '', awardedAt: '', name: null, emoji: null, imageUrl: null };
+    emoji = starEmoji(star);
+    name = starName(star, t);
   } else {
     const [id, tier] = current.split(':');
     const def = BADGES.find(b => b.id === id);
@@ -71,7 +74,7 @@ export const BadgeCelebration: React.FC = () => {
       <View style={styles.backdrop}>
         <Animated.View style={[styles.card, { transform: [{ scale }] }]}>
           <Text style={styles.confetti}>🎉 🌿 ✨</Text>
-          <View style={styles.medal}><Text style={styles.emoji}>{emoji}</Text></View>
+          <View style={styles.medal}>{star ? <StarIcon star={star} size={56} /> : <Text style={styles.emoji}>{emoji}</Text>}</View>
           <Text style={styles.title}>{t('badges.newTitle')}</Text>
           <Text style={styles.body}>{t('badges.newBody', { badge: name })}</Text>
           {rest > 0 && <Text style={styles.more}>{t('badges.more', { n: rest })}</Text>}

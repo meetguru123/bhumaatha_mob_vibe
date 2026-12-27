@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { CouponBox } from '../../components/common/CouponBox';
+import type { AppliedCoupon } from '../../services/api/coupons';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -91,11 +93,14 @@ export const EventDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   const [kids, setKids] = useState(0);
   const [name, setName] = useState(user?.name ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
 
   useEffect(() => { if (event?.tickets.length && !ticketId) setTicketId(event.tickets[0].id); }, [event, ticketId]);
 
   const ticket = event?.tickets.find(x => x.id === ticketId) ?? null;
-  const total = ticket ? adults * ticket.adultPrice + kids * ticket.kidPrice : 0;
+  const subtotal = ticket ? adults * ticket.adultPrice + kids * ticket.kidPrice : 0;
+  const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
+  const total = subtotal - discount;
   const maxSeats = Math.min(10, event?.spotsLeft ?? 10);
   const volunteering = !!signupsQ.data?.some(s => s.eventId === eventId);
 
@@ -108,7 +113,7 @@ export const EventDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   };
 
   const register = useMutation({
-    mutationFn: () => registerForEvent({ eventId, ticketId: ticket?.id ?? null, adults, kids, name, phone }),
+    mutationFn: () => registerForEvent({ eventId, ticketId: ticket?.id ?? null, adults, kids, name, phone, coupon: coupon?.code ?? null }),
     onSuccess: () => { refreshAll(); toast.success(t('ev.registered')); },
     onError: (e: Error) => { Alert.alert(t('ev.couldNotRegister'), e.message); refetch(); },
   });
@@ -269,6 +274,17 @@ export const EventDetailScreen: React.FC<Props> = ({ navigation, route }) => {
                     <Field label={t('ev.yourName')} value={name} onChangeText={setName} icon="account-outline" autoCapitalize="words" required />
                     <Field label={t('ev.yourPhone')} value={phone} onChangeText={setPhone} icon="phone-outline" keyboardType="phone-pad" maxLength={15} required
                       hint={t('ev.sharedWithHost')} />
+                    {subtotal > 0 && (
+                      <View style={styles.couponGap}>
+                        <CouponBox scope="events" targetId={eventId} amount={subtotal} value={coupon} onChange={setCoupon} />
+                      </View>
+                    )}
+                    {discount > 0 && (
+                      <View style={styles.discountRow}>
+                        <Text style={styles.discountLabel}>{t('cp.discount')} ({coupon!.code})</Text>
+                        <Text style={styles.discountValue}>− {inr(discount)}</Text>
+                      </View>
+                    )}
                     <View style={styles.totalRow}>
                       <Text style={styles.totalLabel}>{t('eventDetail.total')}</Text>
                       <Text style={styles.totalValue}>{total > 0 ? inr(total) : t('ev.free')}</Text>
@@ -342,6 +358,10 @@ const styles = StyleSheet.create({
   stepBtnOff: { opacity: 0.4 },
   stepValue: { fontSize: FontSize.lg, fontWeight: '900', color: Colors.textMain, minWidth: 22, textAlign: 'center' },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 14, borderTopWidth: 1, borderTopColor: Colors.border },
+  couponGap: { marginBottom: 14 },
+  discountRow: { flexDirection: 'row', justifyContent: 'space-between', paddingBottom: 10 },
+  discountLabel: { fontSize: FontSize.sm, color: Colors.textSecondary },
+  discountValue: { fontSize: FontSize.sm, fontWeight: '800', color: Colors.primary },
   totalLabel: { fontSize: FontSize.md, color: Colors.textSecondary },
   totalValue: { fontSize: FontSize.lg, fontWeight: '900', color: Colors.primary },
   note: { fontSize: FontSize.sm, color: Colors.textMuted, marginTop: 10, lineHeight: 19 },
