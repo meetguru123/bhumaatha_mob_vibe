@@ -5,8 +5,9 @@ import { Colors, FontSize, Radius, Shadow, Spacing } from '../../constants/theme
 import { useAuthStore } from '../../store/useAuthStore';
 import { useActivityStore } from '../../store/useActivityStore';
 import { useBadges } from '../../badges/useBadges';
-import { BADGES, earnedKeys } from '../../badges/definitions';
-import { starEmoji, starName } from '../../services/api/natureStars';
+import { BADGES, earnedKeys, tierFinish } from '../../badges/definitions';
+import { starName } from '../../services/api/natureStars';
+import { BadgeMedal } from './BadgeMedal';
 import { StarIcon } from './StarIcon';
 import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { Button } from '../common/Button';
@@ -51,18 +52,18 @@ export const BadgeCelebration: React.FC = () => {
 
   if (!current) return null;
 
-  let emoji = '🏅';
+  let medal: { shape: string; color: string; symbol: string; finish: string } = { shape: 'medal', color: 'green', symbol: 'medal', finish: 'gold' };
   let name = '';
   let star: (typeof stars)[number] | undefined;
   if (current.startsWith('star:')) {
     const [, id, type] = current.split(':');
-    star = stars.find(s => s.id === id) ?? { id, badge: type, reason: '', awardedAt: '', name: null, emoji: null, imageUrl: null };
-    emoji = starEmoji(star);
-    name = starName(star, t);
+    const found = stars.find(s => s.id === id) ?? { id, badge: type, reason: '', awardedAt: '', name: null, emoji: null, imageUrl: null, shape: null, finish: null, color: null, symbol: null };
+    star = found;
+    name = starName(found, t);
   } else {
     const [id, tier] = current.split(':');
     const def = BADGES.find(b => b.id === id);
-    emoji = def?.emoji ?? '🏅';
+    if (def) medal = { ...def.medal, finish: tierFinish(Number(tier) || 1, def.tiers.length) };
     const title = t(`badges.${id}.title`);
     name = def && def.tiers.length > 1 ? t('badges.newTier', { badge: title, n: tier }) : title;
   }
@@ -74,7 +75,7 @@ export const BadgeCelebration: React.FC = () => {
       <View style={styles.backdrop}>
         <Animated.View style={[styles.card, { transform: [{ scale }] }]}>
           <Text style={styles.confetti}>🎉 🌿 ✨</Text>
-          <View style={styles.medal}>{star ? <StarIcon star={star} size={56} /> : <Text style={styles.emoji}>{emoji}</Text>}</View>
+          <View style={styles.medal}>{star ? <StarIcon star={star} size={92} /> : <BadgeMedal badge={medal} size={124} />}</View>
           <Text style={styles.title}>{t('badges.newTitle')}</Text>
           <Text style={styles.body}>{t('badges.newBody', { badge: name })}</Text>
           {rest > 0 && <Text style={styles.more}>{t('badges.more', { n: rest })}</Text>}
@@ -92,8 +93,7 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(6,24,16,0.55)', alignItems: 'center', justifyContent: 'center', padding: Spacing.lg },
   card: { width: '100%', maxWidth: 360, alignItems: 'center', padding: 26, borderRadius: Radius.xl, backgroundColor: Colors.background, ...Shadow.lg },
   confetti: { fontSize: 26, letterSpacing: 6 },
-  medal: { width: 112, height: 112, borderRadius: 56, marginTop: 14, backgroundColor: Colors.lime, alignItems: 'center', justifyContent: 'center', borderWidth: 6, borderColor: '#fff', ...Shadow.md },
-  emoji: { fontSize: 56 },
+  medal: { marginTop: 14, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: FontSize.xxl, fontWeight: '900', color: Colors.textMain, marginTop: 18 },
   body: { fontSize: FontSize.lg, color: Colors.textSecondary, textAlign: 'center', marginTop: 6, lineHeight: 24 },
   more: { fontSize: FontSize.sm, color: Colors.primary, fontWeight: '800', marginTop: 6 },

@@ -91,4 +91,7 @@ export type AppStackParams = {
   MyStays: undefined;
   HostStay: { stayId?: string } | undefined;
   ManageStay: { stayId: string };
+  // Blog
+  Blog: undefined;
+  BlogPost: { id: string };
 };

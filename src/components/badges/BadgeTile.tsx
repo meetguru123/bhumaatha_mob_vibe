@@ -3,7 +3,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Colors, FontSize, Radius, Shadow } from '../../constants/theme';
-import { BadgeProgress } from '../../badges/definitions';
+import { BadgeProgress, tierFinish } from '../../badges/definitions';
+import { BadgeMedal } from './BadgeMedal';
 import { PressableScale } from '../common/PressableScale';
 
 interface Props {
@@ -21,8 +22,10 @@ export const BadgeTile: React.FC<Props> = ({ badge, onAction }) => {
   return (
     <View style={[styles.card, earned && { backgroundColor: def.bg, borderColor: `${def.color}33` }]}
       accessible accessibilityLabel={`${title}. ${earned ? t('badges.tier', { n: tier }) : t('badges.toGo', { n: nextGoal ? nextGoal - value : 0 })}`}>
-      <View style={[styles.medal, earned ? { backgroundColor: '#fff', borderColor: def.color } : styles.medalLocked]}>
-        <Text style={[styles.emoji, !earned && styles.emojiLocked]}>{def.emoji}</Text>
+      <View style={styles.medal}>
+        <View style={!earned && styles.locked}>
+          <BadgeMedal badge={earned ? { ...def.medal, finish: tierFinish(tier, maxTier) } : { shape: def.medal.shape, symbol: def.medal.symbol, color: 'slate', finish: 'silver' }} size={62} />
+        </View>
         {!earned && <View style={styles.lock}><Icon name="lock" size={11} color="#fff" /></View>}
       </View>
       <Text style={[styles.title, earned && { color: def.color }]} numberOfLines={2}>{title}</Text>
@@ -61,10 +64,8 @@ export const BadgeTile: React.FC<Props> = ({ badge, onAction }) => {
 
 const styles = StyleSheet.create({
   card: { flex: 1, alignItems: 'center', padding: 14, borderRadius: Radius.lg, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, ...Shadow.sm },
-  medal: { width: 64, height: 64, borderRadius: 32, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
-  medalLocked: { backgroundColor: Colors.surfaceSecondary, borderColor: Colors.border },
-  emoji: { fontSize: 30 },
-  emojiLocked: { opacity: 0.35 },
+  medal: { minHeight: 70, alignItems: 'center', justifyContent: 'center' },
+  locked: { opacity: 0.4 },
   lock: { position: 'absolute', right: -2, bottom: -2, width: 22, height: 22, borderRadius: 11, backgroundColor: Colors.textMuted, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
   title: { fontSize: FontSize.md, fontWeight: '900', color: Colors.textMain, textAlign: 'center', marginTop: 10 },
   stars: { flexDirection: 'row', gap: 2, marginTop: 4 },

@@ -69,6 +69,7 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
     { key: 'saved', icon: 'heart-outline', bg: '#FDE4E4', color: Colors.error, label: `${t('profile.saved')}${savedCount ? ` (${savedCount})` : ''}`, onPress: () => appNav.navigate('Saved') },
     { key: 'seeds', icon: 'seed-outline', bg: '#F6EAD4', color: '#8B5E1A', label: t('profile.shareSeeds'), onPress: () => appNav.navigate('ShareSeed') },
     { key: 'volunteer', icon: 'hand-heart-outline', bg: '#FCE4EE', color: '#BE185D', label: t('profile.volunteer'), onPress: () => appNav.navigate('Volunteer') },
+    { key: 'blog', icon: 'book-open-page-variant-outline', bg: '#E3ECE5', color: '#0B3D2E', label: t('eg.bl.title'), onPress: () => appNav.navigate('Blog') },
   ];
 
   return (

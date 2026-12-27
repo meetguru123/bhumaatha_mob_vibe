@@ -12,6 +12,7 @@ import { DetailHero } from '../../components/common/DetailHero';
 import { PressableScale } from '../../components/common/PressableScale';
 import { DetailSkeleton, NotFound } from '../discover/FarmProfileScreen';
 import { contactPerson, shareText } from '../../lib/contact';
+import { ReviewsSection } from '../../components/reviews/ReviewsSection';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'SeedDetail'>;
 
@@ -70,6 +71,8 @@ export const SeedDetailScreen: React.FC<Props> = ({ navigation, route }) => {
               <Text style={styles.description}>{seed.description}</Text>
             </>
           )}
+
+          <ReviewsSection type="seed" id={seedId} />
         </View>
       </ScrollView>
 

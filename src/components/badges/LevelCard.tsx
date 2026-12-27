@@ -5,6 +5,9 @@ import { Colors, FontSize, Radius } from '../../constants/theme';
 import { useBadges } from '../../badges/useBadges';
 import { SkeletonBox } from '../common/SkeletonCard';
 import { PressableScale } from '../common/PressableScale';
+import { LEVEL_MEDAL, tierFinish } from '../../badges/definitions';
+import { BadgeMedal } from './BadgeMedal';
+import { StarIcon } from './StarIcon';
 
 /** Eco level (Seed → Forest), points and progress. Compact variant shows earned badge emojis and opens the Badges screen. */
 export const LevelCard: React.FC<{ compact?: boolean; onPress?: () => void }> = ({ compact, onPress }) => {
@@ -13,15 +16,15 @@ export const LevelCard: React.FC<{ compact?: boolean; onPress?: () => void }> = 
 
   if (isLoading) return <SkeletonBox height={compact ? 150 : 130} borderRadius={Radius.lg} />;
 
-  const earnedEmojis = [
-    ...badges.filter(b => b.tier > 0).map(b => b.def.emoji),
-    ...stars.map(() => '⭐'),
+  const earned = [
+    ...stars.map(s => <StarIcon key={s.id} star={s} size={20} />),
+    ...badges.filter(b => b.tier > 0).map(b => <BadgeMedal key={b.def.id} badge={{ ...b.def.medal, finish: tierFinish(b.tier, b.maxTier) }} size={27} />),
   ];
 
   const body = (
     <View style={styles.card}>
       <View style={styles.top}>
-        <View style={styles.levelBubble}><Text style={styles.levelEmoji}>{level.current.emoji}</Text></View>
+        <BadgeMedal badge={LEVEL_MEDAL[level.current.key] ?? LEVEL_MEDAL.seed} size={54} />
         <View style={styles.flex}>
           <Text style={styles.levelName}>{t(`badges.levels.${level.current.key}`)}</Text>
           <Text style={styles.points}>{t('badges.points', { n: points })} · {t('badges.earnedCount', { n: earnedCount })}</Text>
@@ -31,13 +34,13 @@ export const LevelCard: React.FC<{ compact?: boolean; onPress?: () => void }> = 
       <View style={styles.track}><View style={[styles.fill, { width: `${Math.round(level.progress * 100)}%` }]} /></View>
       <Text style={styles.next}>
         {level.next
-          ? t('badges.nextLevel', { n: level.toNext, level: `${t(`badges.levels.${level.next.key}`)} ${level.next.emoji}` })
+          ? t('badges.nextLevel', { n: level.toNext, level: t(`badges.levels.${level.next.key}`) })
           : t('badges.maxLevel')}
       </Text>
-      {compact && earnedEmojis.length > 0 && (
+      {compact && earned.length > 0 && (
         <View style={styles.emojis}>
-          {earnedEmojis.slice(0, 8).map((e, i) => <View key={i} style={styles.mini}><Text style={styles.miniEmoji}>{e}</Text></View>)}
-          {earnedEmojis.length > 8 && <Text style={styles.moreText}>{t('badges.more', { n: earnedEmojis.length - 8 })}</Text>}
+          {earned.slice(0, 8)}
+          {earned.length > 8 && <Text style={styles.moreText}>{t('badges.more', { n: earned.length - 8 })}</Text>}
         </View>
       )}
     </View>

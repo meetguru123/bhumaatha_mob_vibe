@@ -14,6 +14,7 @@ import { fetchForestSpaceById } from '../../services/api/forestSpaces';
 import { openMaps, shareText } from '../../lib/contact';
 import { DetailSkeleton, NotFound } from './FarmProfileScreen';
 import { useActivityStore } from '../../store/useActivityStore';
+import { ReviewsSection } from '../../components/reviews/ReviewsSection';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'ForestSpaceDetail'>;
 
@@ -78,6 +79,8 @@ export const ForestSpaceDetailScreen: React.FC<Props> = ({ navigation, route }) 
               <Text style={styles.ruleText}>{t(`forestDetail.${e.key}`)}</Text>
             </View>
           ))}
+
+          <ReviewsSection type="forest_space" id={forestSpaceId} />
         </View>
       </Animated.ScrollView>
       <StatusScrim scrollY={scrollY} until={380} />

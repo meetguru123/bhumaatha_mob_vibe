@@ -10,6 +10,7 @@ const IN_TAB: Record<string, string> = {
   ProductDetail: 'Marketplace',
   FarmShop: 'Marketplace',
   PostDetail: 'Community',
+  CommunityScreen: 'Community',
 };
 
 /** Opens the screen an alert points to. Returns false when there is nowhere to go. */

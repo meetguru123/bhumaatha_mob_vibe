@@ -22,6 +22,7 @@ import { StarIcon } from '../../components/badges/StarIcon';
 import { useActivityStore } from '../../store/useActivityStore';
 import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { fetchStays } from '../../services/api/stays';
+import { ReviewsSection } from '../../components/reviews/ReviewsSection';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'FarmProfile'>;
 
@@ -177,6 +178,8 @@ export const FarmProfileScreen: React.FC<Props> = ({ navigation, route }) => {
               </View>
             </NatureScene>
           </PressableScale>
+
+          <ReviewsSection type="farm" id={farmId} />
         </View>
       </Animated.ScrollView>
       <StatusScrim scrollY={scrollY} until={380} />

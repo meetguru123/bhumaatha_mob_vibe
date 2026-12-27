@@ -17,6 +17,7 @@ import { DetailSkeleton, NotFound } from '../discover/FarmProfileScreen';
 import { DateRangeField } from '../../components/stays/DateRangeField';
 import { amenityIcon, amenityLabel, inr, policyLines } from '../../components/stays/stayKit';
 import { callNumber, openMaps, shareText } from '../../lib/contact';
+import { ReviewsSection } from '../../components/reviews/ReviewsSection';
 
 type Props = NativeStackScreenProps<AppStackParams, 'StayDetail'>;
 
@@ -253,6 +254,8 @@ export const StayDetailScreen: React.FC<Props> = ({ navigation, route }) => {
             <Text style={styles.policyName}>{t(`st.preset.${stay.preset}`)}</Text>
             {policyLines(t, stay.preset).map(l => <Text key={l} style={styles.policyLine}>•  {l}</Text>)}
           </View>
+
+          <ReviewsSection type="stay" id={stayId} />
         </View>
       </ScrollView>
       {!hosting && rooms.length > 0 && (

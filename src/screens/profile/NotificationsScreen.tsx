@@ -26,6 +26,10 @@ type Props = NativeStackScreenProps<AppStackParams, 'Notifications'>;
 
 // Icon + colour per kind of alert, so the list scans at a glance.
 const LOOK: { match: RegExp; icon: string; color: string; bg: string }[] = [
+  { match: /^review_(new|reply|low|hidden)/, icon: 'star-half-full', color: '#CA8A04', bg: '#FEF9C3' },
+  { match: /blog/, icon: 'book-open-page-variant', color: '#0B3D2E', bg: '#DDF5E6' },
+  { match: /team_message/, icon: 'bullhorn-outline', color: '#1F7A4D', bg: '#DDF5E6' },
+  { match: /post_|comment|community/, icon: 'forum-outline', color: '#2563EB', bg: '#E0EAFF' },
   { match: /approved|live/, icon: 'check-decagram', color: '#1F7A4D', bg: '#DDF5E6' },
   { match: /updated/, icon: 'calendar-alert', color: '#B45309', bg: '#FEF3C7' },
   { match: /changes/, icon: 'pencil-circle', color: '#B45309', bg: '#FEF3C7' },

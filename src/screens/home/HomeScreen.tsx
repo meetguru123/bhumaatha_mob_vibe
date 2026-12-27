@@ -34,6 +34,8 @@ import { AutoCarousel, Slide } from '../../components/home/AutoCarousel';
 import { StoriesRail, StoryItem } from '../../components/stories/StoriesRail';
 import { StoryViewer } from '../../components/stories/StoryViewer';
 import { UserRole } from '../../types';
+import { fetchBlogPosts } from '../../services/api/blog';
+import { BlogCardView } from '../../components/blog/BlogCardView';
 
 type Props = CompositeScreenProps<NativeStackScreenProps<HomeTabParams, 'HomeScreen'>, BottomTabScreenProps<MainTabParams>>;
 type SectionKey = 'farms' | 'events' | 'forests' | 'products' | 'community';
@@ -134,7 +136,7 @@ const RailSkeleton: React.FC<{ w: number; h: number }> = ({ w, h }) => (
 const Empty: React.FC<{ text: string }> = ({ text }) => <View style={styles.emptyCard}><Text style={styles.emptyText}>{text}</Text></View>;
 
 export const HomeScreen: React.FC<Props> = ({ navigation }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const appNav = useAppNavigation();
   const insets = useSafeAreaInsets();
   const user = useAuthStore(s => s.user);
@@ -155,6 +157,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const postsQ = useQuery({ queryKey: ['posts', selectedCategories, user?.id], queryFn: () => fetchPosts(selectedCategories, user?.id) });
   const forestQ = useQuery({ queryKey: ['forest_spaces'], queryFn: fetchForestSpaces });
   const seedsQ = useQuery({ queryKey: ['seeds'], queryFn: () => fetchSeeds() });
+  const blogQ = useQuery({ queryKey: ['blog', i18n.language], queryFn: () => fetchBlogPosts(i18n.language, 8) });
   const myFarmsQ = useQuery({ queryKey: ['myFarms', user?.id], queryFn: () => fetchMyFarms(user!.id), enabled: has('farmer') && !!user });
   const volunteerQ = useQuery({ queryKey: ['volunteerProfile', user?.id], queryFn: () => fetchMyVolunteerProfile(user!.id), enabled: has('volunteer') && !!user });
 
@@ -501,6 +504,16 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         </View>
 
         {sectionOrder.map(key => sections[key]())}
+
+        {!!blogQ.data?.length && (
+          <Section title={t('eg.bl.fromBlog')} emoji="📰" onSeeAll={() => appNav.navigate('Blog')}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
+              {[...blogQ.data].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 6).map(p => (
+                <BlogCardView key={p.id} post={p} wide width={280} onPress={() => appNav.navigate('BlogPost', { id: p.id })} />
+              ))}
+            </ScrollView>
+          </Section>
+        )}
 
         <Section title={t('home.learnTitle')} emoji="📖">
           <View style={styles.padded}>

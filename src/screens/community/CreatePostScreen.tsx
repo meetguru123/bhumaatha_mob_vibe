@@ -10,6 +10,7 @@ import { ChoiceChips, TopBar } from '../../components/common/ui';
 import { CATEGORIES } from '../../constants/categories';
 import { CategoryKey } from '../../types';
 import { createPost } from '../../services/api/community';
+import { PhotoPicker } from '../../components/common/PhotoPicker';
 import { useAuthStore } from '../../store/useAuthStore';
 
 type Props = NativeStackScreenProps<CommunityTabParams, 'CreatePost'>;
@@ -20,15 +21,21 @@ export const CreatePostScreen: React.FC<Props> = ({ navigation }) => {
   const userId = useAuthStore(s => s.user?.id)!;
   const [content, setContent] = useState('');
   const [category, setCategory] = useState<CategoryKey | ''>('');
+  const [photos, setPhotos] = useState<string[]>([]);
 
   const mutation = useMutation({
-    mutationFn: () => createPost(userId, content, category),
+    mutationFn: () => createPost(userId, content, category, photos),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['badgeStats'] }); // may unlock a badge
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       navigation.goBack();
     },
-    onError: (e: Error) => Alert.alert(t('common.error'), e.message),
+    onError: (e: Error) => {
+      if (e.message === 'MUTED') {
+        queryClient.invalidateQueries({ queryKey: ['muteUntil'] });
+        Alert.alert(t('eg.rv.muted'), t('eg.cm.mutedSub'), [{ text: t('common.ok'), onPress: () => navigation.goBack() }]);
+      } else Alert.alert(t('common.error'), e.message);
+    },
   });
 
   return (
@@ -47,6 +54,8 @@ export const CreatePostScreen: React.FC<Props> = ({ navigation }) => {
           textAlignVertical="top"
           autoFocus
         />
+        <Text style={styles.label}>{t('eg.cm.addPhotos')}</Text>
+        <PhotoPicker photos={photos} onChange={setPhotos} folder="community" max={4} />
         <Text style={styles.label}>{t('community.topic')}</Text>
         <ChoiceChips<CategoryKey>
           options={CATEGORIES.map(c => ({ key: c.key, label: t(c.labelKey), icon: c.icon }))}

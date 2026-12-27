@@ -119,6 +119,14 @@ export interface Post {
   comments: Comment[];
   createdAt: string;
   liked?: boolean;
+  /** extra photos (the old single `image` stays for older posts) */
+  photos?: string[];
+  pinned?: boolean;
+  /** written by the BHUMATA team */
+  announcement?: boolean;
+  /** only the author ever sees their own hidden post */
+  hidden?: boolean;
+  hiddenReason?: string | null;
 }
 
 export interface Comment {

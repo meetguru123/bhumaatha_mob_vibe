@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { FlatList, RefreshControl, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -10,7 +10,8 @@ import { PostCard } from '../../components/community/PostCard';
 import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { ScreenHeader } from '../../components/nature/ScreenHeader';
 import { PressableScale } from '../../components/common/PressableScale';
-import { fetchPosts } from '../../services/api/community';
+import { fetchMuteUntil, fetchPosts } from '../../services/api/community';
+import { ReportSheet } from '../../components/community/ReportSheet';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { useAuthStore } from '../../store/useAuthStore';
 
@@ -21,6 +22,8 @@ export const CommunityScreen: React.FC<Props> = ({ navigation }) => {
   const { selectedCategories } = usePreferencesStore();
   const userId = useAuthStore(s => s.user?.id);
   const { data, isLoading, isRefetching, refetch } = useQuery({ queryKey: ['posts', selectedCategories, userId], queryFn: () => fetchPosts(selectedCategories, userId) });
+  const { data: mutedUntil } = useQuery({ queryKey: ['muteUntil', userId], queryFn: () => fetchMuteUntil(userId!), enabled: !!userId });
+  const [reporting, setReporting] = useState<string | null>(null);
 
   const header = <ScreenHeader title={t('community.title')} subtitle={t('community.subtitle')} />;
 
@@ -53,10 +56,21 @@ export const CommunityScreen: React.FC<Props> = ({ navigation }) => {
         ListHeaderComponent={
           <View>
             {header}
-            <PressableScale style={styles.composer} onPress={() => navigation.navigate('CreatePost')} to={0.98}>
-              <View style={styles.composerAvatar}><Icon name="pencil-outline" size={18} color="#fff" /></View>
-              <Text style={styles.composerText}>{t('community.write')}</Text>
-            </PressableScale>
+            {mutedUntil ? (
+              <View style={[styles.composer, styles.mutedBox]}>
+                <View style={[styles.composerAvatar, styles.mutedIcon]}><Icon name="volume-off" size={18} color="#fff" /></View>
+                <View style={styles.flex}>
+                  <Text style={styles.mutedTitle}>{t('eg.cm.muted', { date: new Date(mutedUntil).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) })}</Text>
+                  <Text style={styles.mutedSub}>{t('eg.cm.mutedSub')}</Text>
+                </View>
+              </View>
+            ) : (
+              <PressableScale style={styles.composer} onPress={() => navigation.navigate('CreatePost')} to={0.98}>
+                <View style={styles.composerAvatar}><Icon name="pencil-outline" size={18} color="#fff" /></View>
+                <Text style={styles.composerText}>{t('community.write')}</Text>
+                <Icon name="image-outline" size={22} color={Colors.textMuted} />
+              </PressableScale>
+            )}
           </View>
         }
         contentContainerStyle={styles.list}
@@ -64,7 +78,7 @@ export const CommunityScreen: React.FC<Props> = ({ navigation }) => {
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={Colors.primary} colors={[Colors.primary]} />}
         renderItem={({ item }) => (
           <View style={styles.pad}>
-            <PostCard post={item} onPress={() => navigation.navigate('PostDetail', { postId: item.id })} />
+            <PostCard post={item} onPress={() => navigation.navigate('PostDetail', { postId: item.id })} onReport={() => setReporting(item.id)} />
           </View>
         )}
         ListEmptyComponent={isLoading
@@ -77,12 +91,18 @@ export const CommunityScreen: React.FC<Props> = ({ navigation }) => {
             </View>
           )}
       />
+      <ReportSheet target={reporting ? { postId: reporting } : null} onClose={() => setReporting(null)} />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.background },
+  flex: { flex: 1 },
+  mutedBox: { borderRadius: Radius.lg, alignItems: 'flex-start', paddingVertical: 14 },
+  mutedIcon: { backgroundColor: Colors.warning },
+  mutedTitle: { fontSize: FontSize.md, fontWeight: '800', color: Colors.textMain },
+  mutedSub: { fontSize: FontSize.sm, color: Colors.textSecondary, marginTop: 3, lineHeight: 19 },
   pad: { paddingHorizontal: Spacing.lg },
   skel: { marginBottom: 12 },
   list: { gap: 12, paddingBottom: TAB_BAR_SPACE },

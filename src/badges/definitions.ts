@@ -31,22 +31,24 @@ export interface BadgeDef {
   stat: keyof BadgeStats;
   tiers: number[];
   action?: BadgeAction;
+  /** Medal artwork (see components/badges/badgeArt). The metal follows the tier reached. */
+  medal: { shape: string; color: string; symbol: string };
 }
 
 export const BADGES: BadgeDef[] = [
-  { id: 'welcome', emoji: '🌿', color: '#1F7A4D', bg: '#DDF5E6', stat: 'joined', tiers: [1] },
-  { id: 'seedKeeper', emoji: '🌱', color: '#6B8E23', bg: '#EEF6DC', stat: 'seeds', tiers: [1, 5, 15], action: 'shareSeed' },
-  { id: 'farmSteward', emoji: '🌾', color: '#A0712B', bg: '#F6EAD4', stat: 'farmsRegistered', tiers: [1], action: 'registerFarm' },
-  { id: 'verifiedFarm', emoji: '✅', color: '#1F7A4D', bg: '#DDF5E6', stat: 'farmsVerified', tiers: [1], action: 'myListings' },
-  { id: 'desiGuardian', emoji: '🐄', color: '#8B5E1A', bg: '#FFF1DB', stat: 'desiFarms', tiers: [1], action: 'registerFarm' },
-  { id: 'openGate', emoji: '🏡', color: '#2563EB', bg: '#E0EAFF', stat: 'stayFarms', tiers: [1], action: 'registerFarm' },
-  { id: 'helpingHands', emoji: '🤝', color: '#C62828', bg: '#FDE4E4', stat: 'volunteerEvents', tiers: [1, 3, 10], action: 'volunteer' },
-  { id: 'earthHours', emoji: '⏳', color: '#7C3AED', bg: '#EDE9FE', stat: 'volunteerHours', tiers: [10, 50, 100], action: 'volunteer' },
-  { id: 'gatherer', emoji: '🗓️', color: '#AD1457', bg: '#FCE4EE', stat: 'reservations', tiers: [1, 3, 10], action: 'events' },
-  { id: 'explorer', emoji: '🧭', color: '#0277BD', bg: '#E1F2FB', stat: 'visitedFarms', tiers: [3, 10, 25], action: 'farms' },
-  { id: 'forestFriend', emoji: '🌳', color: '#2E7D32', bg: '#E3F3E1', stat: 'visitedForests', tiers: [1, 3, 5], action: 'forests' },
-  { id: 'natureLover', emoji: '💚', color: '#15803D', bg: '#DCFCE7', stat: 'saved', tiers: [1, 5, 15], action: 'farms' },
-  { id: 'voice', emoji: '🗣️', color: '#B45309', bg: '#FEF3C7', stat: 'posts', tiers: [1, 5, 20], action: 'community' },
+  { id: 'welcome', emoji: '🌿', color: '#1F7A4D', bg: '#DDF5E6', stat: 'joined', tiers: [1], medal: { shape: 'laurel', color: 'green', symbol: 'leaf' } },
+  { id: 'seedKeeper', emoji: '🌱', color: '#6B8E23', bg: '#EEF6DC', stat: 'seeds', tiers: [1, 5, 15], action: 'shareSeed', medal: { shape: 'rosette', color: 'green', symbol: 'seed' } },
+  { id: 'farmSteward', emoji: '🌾', color: '#A0712B', bg: '#F6EAD4', stat: 'farmsRegistered', tiers: [1], action: 'registerFarm', medal: { shape: 'shield', color: 'amber', symbol: 'tractor' } },
+  { id: 'verifiedFarm', emoji: '✅', color: '#1F7A4D', bg: '#DDF5E6', stat: 'farmsVerified', tiers: [1], action: 'myListings', medal: { shape: 'shield', color: 'emerald', symbol: 'star' } },
+  { id: 'desiGuardian', emoji: '🐄', color: '#8B5E1A', bg: '#FFF1DB', stat: 'desiFarms', tiers: [1], action: 'registerFarm', medal: { shape: 'hexagon', color: 'orange', symbol: 'cow' } },
+  { id: 'openGate', emoji: '🏡', color: '#2563EB', bg: '#E0EAFF', stat: 'stayFarms', tiers: [1], action: 'registerFarm', medal: { shape: 'hexagon', color: 'blue', symbol: 'campfire' } },
+  { id: 'helpingHands', emoji: '🤝', color: '#C62828', bg: '#FDE4E4', stat: 'volunteerEvents', tiers: [1, 3, 10], action: 'volunteer', medal: { shape: 'medal', color: 'rose', symbol: 'handshake' } },
+  { id: 'earthHours', emoji: '⏳', color: '#7C3AED', bg: '#EDE9FE', stat: 'volunteerHours', tiers: [10, 50, 100], action: 'volunteer', medal: { shape: 'star', color: 'purple', symbol: 'earth' } },
+  { id: 'gatherer', emoji: '🗓️', color: '#AD1457', bg: '#FCE4EE', stat: 'reservations', tiers: [1, 3, 10], action: 'events', medal: { shape: 'rosette', color: 'rose', symbol: 'community' } },
+  { id: 'explorer', emoji: '🧭', color: '#0277BD', bg: '#E1F2FB', stat: 'visitedFarms', tiers: [3, 10, 25], action: 'farms', medal: { shape: 'hexagon', color: 'teal', symbol: 'bicycle' } },
+  { id: 'forestFriend', emoji: '🌳', color: '#2E7D32', bg: '#E3F3E1', stat: 'visitedForests', tiers: [1, 3, 5], action: 'forests', medal: { shape: 'laurel', color: 'emerald', symbol: 'forest' } },
+  { id: 'natureLover', emoji: '💚', color: '#15803D', bg: '#DCFCE7', stat: 'saved', tiers: [1, 5, 15], action: 'farms', medal: { shape: 'medal', color: 'emerald', symbol: 'heart' } },
+  { id: 'voice', emoji: '🗣️', color: '#B45309', bg: '#FEF3C7', stat: 'posts', tiers: [1, 5, 20], action: 'community', medal: { shape: 'shield', color: 'amber', symbol: 'mic' } },
 ];
 
 export const POINTS_PER_TIER = 10;
@@ -99,3 +101,16 @@ export function computeLevel(points: number) {
 /** Stable keys for each earned tier — used to detect newly earned badges. */
 export const earnedKeys = (list: BadgeProgress[]) =>
   list.flatMap(b => Array.from({ length: b.tier }, (_, i) => `${b.def.id}:${i + 1}`));
+
+/** Bronze → silver → gold as tiers are reached; one-step badges are gold. */
+export const tierFinish = (tier: number, maxTier: number): 'bronze' | 'silver' | 'gold' =>
+  maxTier <= 1 || tier >= maxTier ? 'gold' : tier >= 2 ? 'silver' : 'bronze';
+
+/** Medal for each eco level, Seed (bronze) to Forest (gold). */
+export const LEVEL_MEDAL: Record<string, { shape: string; finish: string; color: string; symbol: string }> = {
+  seed: { shape: 'medal', finish: 'bronze', color: 'amber', symbol: 'seed' },
+  sprout: { shape: 'medal', finish: 'bronze', color: 'green', symbol: 'sprout' },
+  sapling: { shape: 'rosette', finish: 'silver', color: 'green', symbol: 'leaf' },
+  tree: { shape: 'laurel', finish: 'silver', color: 'emerald', symbol: 'tree' },
+  forest: { shape: 'laurel', finish: 'gold', color: 'emerald', symbol: 'forest' },
+};

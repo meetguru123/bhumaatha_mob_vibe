@@ -22,6 +22,7 @@ import { DetailSkeleton, NotFound } from '../discover/FarmProfileScreen';
 import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { callNumber, openMaps, shareText } from '../../lib/contact';
 import { peopleLabel } from '../../components/events/people';
+import { ReviewsSection } from '../../components/reviews/ReviewsSection';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'EventDetail'>;
 
@@ -315,6 +316,8 @@ export const EventDetailScreen: React.FC<Props> = ({ navigation, route }) => {
               <Icon name="chevron-right" size={22} color={Colors.textMuted} />
             </PressableScale>
           )}
+
+          <ReviewsSection type="event" id={eventId} />
         </View>
       </ScrollView>
       <View style={{ height: insets.bottom }} />
