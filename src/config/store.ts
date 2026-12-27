@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
  * Production: set PROD_URL to the deployed backend (e.g. Railway) before a release build.
  */
 const DEV_URL = Platform.OS === 'android' ? 'http://10.0.2.2:9000' : 'http://localhost:9000';
-const PROD_URL = 'https://bhumaatha-store-production.up.railway.app';
+const PROD_URL = 'https://bhumaatha-store.onrender.com';
 
 export const STORE_API_URL = __DEV__ ? DEV_URL : PROD_URL;
 

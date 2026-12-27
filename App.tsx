@@ -7,6 +7,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StyleSheet } from 'react-native';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { useAuthStore } from './src/store/useAuthStore';
+import { navigationRef } from './src/navigation/navigationRef';
+import { useNotificationStore } from './src/store/useNotificationStore';
+import { startPush } from './src/lib/push';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -22,6 +25,8 @@ const queryClient = new QueryClient({
 function App() {
   const initSupabaseAuth = useAuthStore(s => s.initSupabaseAuth);
   const isLoggedIn = useAuthStore(s => s.isLoggedIn);
+  const userId = useAuthStore(s => s.user?.id);
+  const startAlerts = useNotificationStore(s => s.start);
 
   useEffect(() => {
     const unsubscribe = initSupabaseAuth();
@@ -31,14 +36,25 @@ function App() {
   useEffect(() => {
     if (!isLoggedIn) {
       queryClient.clear();
+      useNotificationStore.getState().setUnread(0);
     }
   }, [isLoggedIn]);
+
+  // Live alerts (bell count + toast) and phone push for the signed-in member.
+  useEffect(() => {
+    if (!isLoggedIn || !userId) return;
+    const stopAlerts = startAlerts(userId);
+    let stopPushSubs: (() => void) | undefined;
+    // Wait a moment so the first screen draws before asking for notification permission.
+    const timer = setTimeout(() => { startPush(userId).then(u => { stopPushSubs = u; }); }, 2500);
+    return () => { clearTimeout(timer); stopAlerts(); stopPushSubs?.(); };
+  }, [isLoggedIn, userId, startAlerts]);
 
   return (
     <GestureHandlerRootView style={styles.flex}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
-          <NavigationContainer>
+          <NavigationContainer ref={navigationRef}>
             <RootNavigator />
           </NavigationContainer>
         </QueryClientProvider>

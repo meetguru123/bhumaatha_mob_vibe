@@ -1,6 +1,11 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+// Phone push (Firebase). Put google-services.json from your Firebase project in this
+// folder to turn it on; without it the app builds and runs, just without push.
+if (file("google-services.json").exists()) {
+    apply plugin: "com.google.gms.google-services"
+}
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
 
 /**

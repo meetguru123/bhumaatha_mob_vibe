@@ -90,6 +90,7 @@ export const MainNavigator = () => (
     <App.Screen name="Saved" getComponent={() => require('../screens/profile/SavedScreen').SavedScreen} />
     <App.Screen name="About" getComponent={() => require('../screens/profile/AboutScreen').AboutScreen} />
     <App.Screen name="Badges" getComponent={() => require('../screens/profile/BadgesScreen').BadgesScreen} />
+    <App.Screen name="Notifications" getComponent={() => require('../screens/profile/NotificationsScreen').NotificationsScreen} />
     <App.Screen name="Cart" getComponent={() => require('../screens/shop/CartScreen').CartScreen} />
     <App.Screen name="Checkout" getComponent={() => require('../screens/shop/CheckoutScreen').CheckoutScreen} />
     <App.Screen name="AddressForm" getComponent={() => require('../screens/shop/AddressFormScreen').AddressFormScreen} />

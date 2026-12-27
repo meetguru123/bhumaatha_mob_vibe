@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { User, UserRole } from '../types';
+import { stopPush } from '../lib/push';
 import { supabase } from '../lib/supabase';
 
 interface AuthState {
@@ -42,7 +43,8 @@ export const useAuthStore = create<AuthState>()(
       login: (user, token) => set({ user, token, isLoggedIn: true }),
 
       logout: () => {
-        supabase.auth.signOut();
+        // Stop push to this phone first: removing the token needs the session.
+        stopPush().finally(() => supabase.auth.signOut());
         set({ user: null, token: null, isLoggedIn: false });
       },
 

@@ -1,0 +1,23 @@
+// Alerts (bell + list + settings). Merged under the `nt` key.
+export default {
+  title: 'Alerts',
+  bell: 'Alerts, {{count}} unread',
+  markAll: 'Mark all read',
+  empty: 'No alerts yet',
+  emptySub: 'Bookings, sign-ups, approvals and orders will show up here.',
+  new: 'New',
+  earlier: 'Earlier',
+  settings: 'How should we reach you?',
+  inApp: 'In the app',
+  inAppSub: 'Always on',
+  email: 'Email',
+  emailSub: 'When your account has an email address',
+  push: 'Phone notifications',
+  pushSub: 'Even when the app is closed',
+  saved: 'Saved',
+  justNow: 'just now',
+  minAgo: '{{n}} min ago',
+  hrAgo: '{{n}} h ago',
+  dayAgo: '{{n}} d ago',
+  saveFailed: "Couldn't save. Please try again.",
+};

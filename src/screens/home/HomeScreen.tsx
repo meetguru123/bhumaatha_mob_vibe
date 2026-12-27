@@ -25,6 +25,7 @@ import { PostCard } from '../../components/community/PostCard';
 import { ProductTile } from '../../components/shop/ProductTile';
 import { NatureScene } from '../../components/nature/NatureScene';
 import { PressableScale } from '../../components/common/PressableScale';
+import { NotificationBell } from '../../components/common/NotificationBell';
 import { GradientOverlay } from '../../components/common/GradientOverlay';
 import { SmartImage } from '../../components/common/SmartImage';
 import { StatusScrim } from '../../components/common/StatusScrim';
@@ -409,6 +410,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.greetingSmall}>{greeting} ☀️</Text>
               <Text style={styles.greetingName} numberOfLines={1}>{firstName}</Text>
             </View>
+            <NotificationBell style={styles.bellGap} />
             <PressableScale style={styles.avatar} onPress={() => tabNav?.navigate('Profile')} accessibilityLabel={t('tabs.profile')}>
               <Text style={styles.avatarText}>{firstName[0]?.toUpperCase()}</Text>
             </PressableScale>
@@ -536,6 +538,7 @@ const styles = StyleSheet.create({
   greetingName: { fontSize: 30, fontWeight: '900', color: Colors.primaryDark, letterSpacing: -1 },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 2.5, borderColor: '#fff', ...Shadow.sm },
   avatarText: { color: '#fff', fontWeight: '900', fontSize: FontSize.lg },
+  bellGap: { marginRight: 10 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: Spacing.lg, marginTop: -30, backgroundColor: Colors.surface, borderRadius: Radius.full, paddingHorizontal: 20, height: 58, ...Shadow.md },
   searchText: { flex: 1, fontSize: FontSize.md, color: Colors.textMuted },
   lenses: { paddingHorizontal: Spacing.lg, gap: 8, paddingTop: 18 },

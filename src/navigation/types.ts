@@ -61,6 +61,7 @@ export type AppStackParams = {
   Saved: undefined;
   About: undefined;
   Badges: undefined;
+  Notifications: undefined;
   // Store
   Cart: undefined;
   Checkout: undefined;

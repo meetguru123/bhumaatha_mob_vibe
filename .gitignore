@@ -83,3 +83,6 @@ android/
 
 # Local dev login (test account credentials)
 src/config/devLogin.local.ts
+
+# Firebase project file (phone push) — kept out of the public repo
+android/app/google-services.json
