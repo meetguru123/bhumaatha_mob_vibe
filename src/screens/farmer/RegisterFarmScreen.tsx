@@ -68,7 +68,7 @@ export const RegisterFarmScreen: React.FC = () => {
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter(x => x !== v) : [...list, v]);
 
   return (
-    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.root} behavior="padding">
       <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
       <TopBar title={t('registerFarm.title')} onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">

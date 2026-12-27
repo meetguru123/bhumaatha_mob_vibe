@@ -1,0 +1,27 @@
+// Home screen "worlds" — one inviting, colour-coded area per kind of user. Merged under the `wd` key.
+export default {
+  forYou: 'For you', more: 'More to discover', moreSub: 'There is more you can do here', go: "Let's go", peekBack: 'Back to For you',
+  farmer: { chip: 'Grow & earn', title: 'Grow & earn from your land', sub: 'Sell, host guests and share seeds — all from your farm' },
+  consumer: { chip: 'Eat fresh', title: 'Fresh from the farm to your table', sub: 'Chemical-free food, straight from the people who grow it' },
+  volunteer: { chip: 'Lend a hand', title: 'Lend your hands to the land', sub: 'Plant trees, help on farms and meet kind people' },
+  explorer: { chip: 'Go explore', title: 'Wake up somewhere green', sub: 'Farm stays, forest walks and nature festivals' },
+  f: {
+    farmShop: { t: 'Open your farm shop', s: 'Sell online, get paid directly' },
+    hostStay: { t: 'Host guests', s: 'Earn from a farm stay' },
+    hostEvent: { t: 'Run a farm day', s: 'Workshops, tours, festivals' },
+    shareSeeds: { t: 'Share seeds', s: 'Swap native varieties' },
+    buyProduce: { t: 'Shop fresh produce', s: 'From verified natural farms, delivered to you' },
+    findFarms: { t: 'Farms near you', s: 'Visit and buy direct' },
+    stays: { t: 'Stay on a farm', s: 'Weekend escapes' },
+    seeds: { t: 'Native seeds', s: 'Grow your own' },
+    volunteer: { t: 'Become a volunteer', s: 'Pick the causes and days that suit you' },
+    volunteerActive: { t: '{{hours}} hours given to nature', s: 'See where help is needed next' },
+    events: { t: 'Join a farm day', s: 'Plantings and festivals' },
+    helpFarms: { t: 'Help a farm', s: 'Harvests and farm work' },
+    forests: { t: 'Protect forests', s: 'Plant and care for trees' },
+    staysLead: { t: 'Book a farm stay', s: 'Sleep under the stars on a natural farm' },
+    forestWalk: { t: 'Forest walks', s: 'Quiet green spaces' },
+    festivals: { t: 'Workshops & festivals', s: 'Learn, taste, celebrate' },
+    visitFarms: { t: 'Visit farms', s: 'See your food being grown' },
+  },
+};

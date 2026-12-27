@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -39,7 +39,7 @@ export const PostDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   if (!post) return <NotFound label={t('community.title')} onBack={() => navigation.goBack()} />;
 
   return (
-    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.root} behavior="padding">
       <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
       <TopBar title={t('community.title')} onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.content}>

@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Animated, FlatList, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, FlatList, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -38,7 +38,6 @@ type Props = CompositeScreenProps<NativeStackScreenProps<HomeTabParams, 'HomeScr
 type SectionKey = 'farms' | 'events' | 'forests' | 'products' | 'community';
 /** "For you" blends all of the user's roles; a role lens previews one role without changing the profile. */
 type Lens = 'forYou' | UserRole;
-const LENS_EMOJI: Record<UserRole, string> = { farmer: '🌾', consumer: '🛒', volunteer: '🤝', explorer: '📸' };
 const ALL_SECTIONS: SectionKey[] = ['farms', 'events', 'forests', 'products', 'community'];
 
 const FOREST_FALLBACK = 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=800';
@@ -52,46 +51,51 @@ const SECTION_ORDER: Record<UserRole, SectionKey[]> = {
   explorer: ['forests', 'farms', 'events', 'community', 'products'],
 };
 
-type Action = { key: string; icon: string; color: string; bg: string };
-const ACTIONS: Record<UserRole, Action[]> = {
-  farmer: [
-    { key: 'myFarm', icon: 'barn', color: '#1F7A4D', bg: '#DDF5E6' },
-    { key: 'shareSeeds', icon: 'seed-outline', color: '#8B5E1A', bg: '#F6EAD4' },
-    { key: 'hostStay', icon: 'home-heart', color: '#A66300', bg: '#FFF4DC' },
-    { key: 'community', icon: 'account-group-outline', color: '#2563EB', bg: '#E0EAFF' },
-  ],
-  consumer: [
-    { key: 'findFarms', icon: 'map-search-outline', color: '#1F7A4D', bg: '#DDF5E6' },
-    { key: 'buyProduce', icon: 'basket-outline', color: '#E65100', bg: '#FFE9D6' },
-    { key: 'stays', icon: 'home-heart', color: '#2E7D32', bg: '#E3F3E1' },
-    { key: 'events', icon: 'calendar-star', color: '#AD1457', bg: '#FCE4EE' },
-  ],
-  volunteer: [
-    { key: 'volunteer', icon: 'hand-heart-outline', color: '#C62828', bg: '#FDE4E4' },
-    { key: 'events', icon: 'calendar-star', color: '#AD1457', bg: '#FCE4EE' },
-    { key: 'findFarms', icon: 'map-search-outline', color: '#1F7A4D', bg: '#DDF5E6' },
-    { key: 'forests', icon: 'pine-tree', color: '#2E7D32', bg: '#E3F3E1' },
-  ],
-  explorer: [
-    { key: 'forests', icon: 'pine-tree', color: '#2E7D32', bg: '#E3F3E1' },
-    { key: 'findFarms', icon: 'map-search-outline', color: '#1F7A4D', bg: '#DDF5E6' },
-    { key: 'stays', icon: 'home-heart', color: '#2E7D32', bg: '#E3F3E1' },
-    { key: 'events', icon: 'calendar-star', color: '#AD1457', bg: '#FCE4EE' },
-  ],
+/**
+ * Each kind of user gets its own colour-coded "world": an inviting headline, one big lead
+ * feature and a few smaller ones. The colours make it obvious which option belongs where.
+ */
+type Feature = { id: string; action: string; icon: string };
+type World = { emoji: string; bg: string; deep: string; accent: string; soft: string; lead: Feature; more: Feature[] };
+const WORLDS: Record<UserRole, World> = {
+  farmer: {
+    emoji: '🌾', bg: '#E4F3E8', deep: '#14532D', accent: '#1F7A4D', soft: '#D3ECDB',
+    lead: { id: 'myFarm', action: 'myFarm', icon: 'barn' }, // copy depends on the farm's review status
+    more: [
+      { id: 'farmShop', action: 'farmShop', icon: 'storefront-outline' },
+      { id: 'hostStay', action: 'hostStay', icon: 'home-heart' },
+      { id: 'hostEvent', action: 'hostEvent', icon: 'calendar-star' },
+      { id: 'shareSeeds', action: 'shareSeeds', icon: 'seed-outline' },
+    ],
+  },
+  consumer: {
+    emoji: '🧺', bg: '#FFEEDC', deep: '#7C2D12', accent: '#E0600F', soft: '#FFE0C2',
+    lead: { id: 'buyProduce', action: 'buyProduce', icon: 'basket-outline' },
+    more: [
+      { id: 'findFarms', action: 'findFarms', icon: 'map-search-outline' },
+      { id: 'stays', action: 'stays', icon: 'home-heart' },
+      { id: 'seeds', action: 'seeds', icon: 'seed-outline' },
+    ],
+  },
+  volunteer: {
+    emoji: '🤝', bg: '#FCE7EE', deep: '#831843', accent: '#C2185B', soft: '#F8D3E0',
+    lead: { id: 'volunteer', action: 'volunteer', icon: 'hand-heart-outline' },
+    more: [
+      { id: 'events', action: 'events', icon: 'calendar-star' },
+      { id: 'helpFarms', action: 'findFarms', icon: 'sprout-outline' },
+      { id: 'forests', action: 'forests', icon: 'pine-tree' },
+    ],
+  },
+  explorer: {
+    emoji: '🏞️', bg: '#DFF3F1', deep: '#134E4A', accent: '#0F8A7E', soft: '#C8EAE6',
+    lead: { id: 'staysLead', action: 'stays', icon: 'home-heart' },
+    more: [
+      { id: 'forestWalk', action: 'forests', icon: 'pine-tree' },
+      { id: 'festivals', action: 'events', icon: 'party-popper' },
+      { id: 'visitFarms', action: 'findFarms', icon: 'map-search-outline' },
+    ],
+  },
 };
-
-/** Round-robin merge so every role gets its most important action near the front; no duplicates. */
-function mergeActions(lists: Action[][], cap: number): Action[] {
-  const out: Action[] = [];
-  const seen = new Set<string>();
-  for (let i = 0; i < 4; i++) {
-    for (const list of lists) {
-      const a = list[i];
-      if (a && !seen.has(a.key)) { seen.add(a.key); out.push(a); }
-    }
-  }
-  return out.slice(0, cap);
-}
 
 /** A section ranks as high as it ranks for any of the active roles. */
 const mergeSections = (roles: UserRole[]): SectionKey[] =>
@@ -133,7 +137,6 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const appNav = useAppNavigation();
   const insets = useSafeAreaInsets();
   const user = useAuthStore(s => s.user);
-  const { width } = useWindowDimensions();
   const myRoles: UserRole[] = user?.roles?.length ? user.roles : [user?.role ?? 'consumer'];
   const [lens, setLens] = useState<Lens>('forYou');
   const activeRoles: UserRole[] = lens === 'forYou' ? myRoles : [lens];
@@ -219,6 +222,8 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
       case 'community': return tabNav?.navigate('Community');
       case 'stays': return appNav.navigate('Stays');
       case 'hostStay': return appNav.navigate('MyStays');
+      case 'farmShop': return appNav.navigate('SellerHome');
+      case 'hostEvent': return appNav.navigate('HostedEvents');
     }
   };
 
@@ -229,66 +234,65 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
   const firstName = user?.name?.split(' ')[0] || t('home.friend');
   const month = new Date().getMonth() + 1;
 
-  const renderRoleCard = (role: UserRole) => {
-    // Don't flash the wrong card (e.g. "Register your farm") while we check the user's status.
-    if ((role === 'farmer' && myFarmsQ.isLoading) || (role === 'volunteer' && volunteerQ.isLoading)) {
-      return <SkeletonBox key={`sk-${role}`} height={130} borderRadius={Radius.lg} style={styles.roleSkeleton} />;
+  // The farmer's lead tile follows their farm's review status.
+  const farmerLead = () => {
+    const farm = myFarmsQ.data?.[0];
+    const status = farm?.status;
+    if (!farm) return { title: t('farmerCard.registerTitle'), sub: t('farmerCard.registerSub'), icon: 'barn' };
+    if (status === 'approved') return { title: t('farmerCard.approvedTitle'), sub: t('farmerCard.approvedSub'), icon: 'check-decagram' };
+    if (status === 'rejected') return { title: t('farmerCard.rejectedTitle'), sub: t('farmerCard.rejectedSub', { reason: farm.rejectionReason ?? '—' }), icon: 'alert-circle-outline' };
+    return { title: t('farmerCard.pendingTitle'), sub: t('farmerCard.pendingSub'), icon: 'clock-outline' };
+  };
+  const leadCopy = (role: UserRole) => {
+    const w = WORLDS[role];
+    if (role === 'farmer') return farmerLead();
+    if (role === 'volunteer' && volunteerQ.data) {
+      return { title: t('wd.f.volunteerActive.t', { hours: volunteerQ.data.hours }), sub: t('wd.f.volunteerActive.s'), icon: w.lead.icon };
     }
-    if (role === 'farmer') {
-      const farm = myFarmsQ.data?.[0];
-      const status = farm?.status;
-      const copy = !farm
-        ? { title: t('farmerCard.registerTitle'), sub: t('farmerCard.registerSub'), icon: 'barn', cta: t('actions.registerFarm'), bg: Colors.lime }
-        : status === 'approved'
-          ? { title: t('farmerCard.approvedTitle'), sub: t('farmerCard.approvedSub'), icon: 'check-decagram', cta: t('actions.shareSeeds'), bg: '#DDF5E6' }
-          : status === 'rejected'
-            ? { title: t('farmerCard.rejectedTitle'), sub: t('farmerCard.rejectedSub', { reason: farm.rejectionReason ?? '—' }), icon: 'alert-circle-outline', cta: t('actions.myFarm'), bg: '#FDECEC' }
-            : { title: t('farmerCard.pendingTitle'), sub: t('farmerCard.pendingSub'), icon: 'clock-outline', cta: t('actions.myFarm'), bg: '#FFF1DB' };
-      const onPress = !farm ? () => appNav.navigate('RegisterFarm') : status === 'approved' ? () => appNav.navigate('ShareSeed') : () => appNav.navigate('MyListings');
-      return (
-        <PressableScale key="farmer" style={[styles.roleCard, { backgroundColor: copy.bg }]} onPress={onPress} to={0.98}>
-          <View style={styles.roleIcon}><Icon name={copy.icon} size={26} color={Colors.primaryDark} /></View>
-          <View style={styles.flex}>
-            <Text style={styles.roleTitle}>{copy.title}</Text>
-            <Text style={styles.roleSub}>{copy.sub}</Text>
-            <View style={styles.roleCta}><Text style={styles.roleCtaText}>{copy.cta}</Text><Icon name="arrow-right" size={16} color={Colors.primaryDark} /></View>
-          </View>
-        </PressableScale>
-      );
-    }
-    if (role === 'volunteer') {
-      const p = volunteerQ.data;
-      return (
-        <PressableScale key="volunteer" style={[styles.roleCard, { backgroundColor: '#FDE9E4' }]} onPress={() => appNav.navigate('Volunteer')} to={0.98}>
-          <View style={styles.roleIcon}><Icon name="hand-heart" size={26} color="#C62828" /></View>
-          <View style={styles.flex}>
-            <Text style={styles.roleTitle}>{p ? t('volunteerCard.activeTitle', { hours: p.hours }) : t('volunteerCard.becomeTitle')}</Text>
-            <Text style={styles.roleSub}>{p ? t('volunteerCard.activeSub') : t('volunteerCard.becomeSub')}</Text>
-          </View>
-          <Icon name="chevron-right" size={22} color={Colors.primaryDark} />
-        </PressableScale>
-      );
-    }
-    // Buyers and explorers: build trust in what "verified" means.
+    return { title: t(`wd.f.${w.lead.id}.t`), sub: t(`wd.f.${w.lead.id}.s`), icon: w.lead.icon };
+  };
+
+  const renderWorld = (role: UserRole) => {
+    const w = WORLDS[role];
+    const loading = (role === 'farmer' && myFarmsQ.isLoading) || (role === 'volunteer' && volunteerQ.isLoading);
+    const lead = leadCopy(role);
     return (
-      <PressableScale key="trust" style={[styles.roleCard, { backgroundColor: '#E8F4EC' }]} onPress={() => setVerifiedOpen(true)} to={0.98}>
-        <View style={styles.roleIcon}><Icon name="check-decagram" size={26} color={Colors.primary} /></View>
-        <View style={styles.flex}>
-          <Text style={styles.roleTitle}>{t('verified.title')}</Text>
-          <Text style={styles.roleSub} numberOfLines={2}>{t('verified.intro')}</Text>
+      <View key={role} style={[styles.world, { backgroundColor: w.bg }]}>
+        <View style={styles.worldHead}>
+          <Text style={styles.worldEmoji}>{w.emoji}</Text>
+          <View style={styles.flex}>
+            <Text style={[styles.worldTitle, { color: w.deep }]}>{t(`wd.${role}.title`)}</Text>
+            <Text style={[styles.worldSub, { color: w.deep }]}>{t(`wd.${role}.sub`)}</Text>
+          </View>
         </View>
-        <Icon name="chevron-right" size={22} color={Colors.primaryDark} />
-      </PressableScale>
+        {loading ? <SkeletonBox height={96} borderRadius={Radius.lg} /> : (
+          <PressableScale style={styles.lead} onPress={() => runAction(w.lead.action)} to={0.98} accessibilityRole="button" accessibilityLabel={lead.title}>
+            <View style={[styles.leadIcon, { backgroundColor: w.accent }]}><Icon name={lead.icon} size={28} color="#fff" /></View>
+            <View style={styles.flex}>
+              <Text style={[styles.leadTitle, { color: w.deep }]} numberOfLines={2}>{lead.title}</Text>
+              <Text style={styles.leadSub} numberOfLines={2}>{lead.sub}</Text>
+              <View style={[styles.leadGo, { backgroundColor: w.accent }]}>
+                <Text style={styles.leadGoText}>{t('wd.go')}</Text>
+                <Icon name="arrow-right" size={14} color="#fff" />
+              </View>
+            </View>
+          </PressableScale>
+        )}
+        <View style={styles.tiles}>
+          {w.more.map(f => (
+            <PressableScale key={f.id} style={styles.tile} onPress={() => runAction(f.action)} to={0.96} accessibilityRole="button" accessibilityLabel={t(`wd.f.${f.id}.t`)}>
+              <View style={[styles.tileIcon, { backgroundColor: w.soft }]}><Icon name={f.icon} size={22} color={w.accent} /></View>
+              <Text style={[styles.tileTitle, { color: w.deep }]} numberOfLines={2}>{t(`wd.f.${f.id}.t`)}</Text>
+              <Text style={styles.tileSub} numberOfLines={2}>{t(`wd.f.${f.id}.s`)}</Text>
+            </PressableScale>
+          ))}
+        </View>
+      </View>
     );
   };
 
-  // Buyers and explorers share the same "trust" card — show it once.
-  const cardRoles = activeRoles.filter((r, i, arr) => {
-    const trust = (x: UserRole) => x === 'consumer' || x === 'explorer';
-    return !trust(r) || arr.findIndex(trust) === i;
-  });
-  const cardWidth = width - Spacing.lg * 2;
-  const actions = mergeActions(activeRoles.map(r => ACTIONS[r]), activeRoles.length > 1 ? 8 : 4);
+  // "For you" shows your own worlds in full, then teases the rest so no one misses a feature.
+  const otherRoles = ALL_ROLES.filter(r => !activeRoles.includes(r));
   const sectionOrder = mergeSections(activeRoles);
 
   const sections: Record<SectionKey, () => React.ReactNode> = {
@@ -416,47 +420,51 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           <Text style={styles.searchText}>{t('home.searchPlaceholder')}</Text>
         </PressableScale>
 
-        {/* One simple row: blend of everything you are, or peek at any other side of BHUMATA */}
+        {/* Colour-coded chips: your blend, or step into any one world without changing your profile */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.lenses}>
           {(['forYou', ...ALL_ROLES] as Lens[]).map(l => {
             const on = lens === l;
-            const mine = l !== 'forYou' && myRoles.includes(l);
+            const w = l === 'forYou' ? null : WORLDS[l];
+            const tint = w ? w.accent : Colors.primaryDark;
             return (
-              <PressableScale key={l} onPress={() => setLens(l)} style={[styles.lens, on && styles.lensOn]}
+              <PressableScale key={l} onPress={() => setLens(l)}
+                style={[styles.lens, w && { backgroundColor: w.bg, borderColor: w.soft }, on && { backgroundColor: tint, borderColor: tint }]}
                 accessibilityRole="tab" accessibilityState={{ selected: on }}>
-                <Text style={styles.lensEmoji}>{l === 'forYou' ? '✨' : LENS_EMOJI[l]}</Text>
-                <Text style={[styles.lensText, on && styles.lensTextOn]}>{t(`lens.${l}`)}</Text>
-                {mine && !on && <View style={styles.lensDot} />}
+                <Text style={styles.lensEmoji}>{w ? w.emoji : '✨'}</Text>
+                <Text style={[styles.lensText, w && { color: w.deep }, on && styles.lensTextOn]}>{l === 'forYou' ? t('wd.forYou') : t(`wd.${l}.chip`)}</Text>
               </PressableScale>
             );
           })}
         </ScrollView>
-        {lens !== 'forYou' && (
+        {lens !== 'forYou' && !myRoles.includes(lens) && (
           <PressableScale style={styles.peek} onPress={() => setLens('forYou')} to={0.98}>
             <Icon name="eye-outline" size={16} color={Colors.primaryDark} />
-            <Text style={styles.peekText} numberOfLines={2}>{t('lens.peek', { lens: t(`lens.${lens}`) })}</Text>
-            <Text style={styles.peekBack}>{t('lens.back')}</Text>
+            <Text style={styles.peekText} numberOfLines={2}>{t('lens.peek', { lens: t(`wd.${lens}.chip`) })}</Text>
+            <Text style={styles.peekBack}>{t('wd.peekBack')}</Text>
           </PressableScale>
         )}
 
-        {cardRoles.length === 1 ? (
-          <View style={styles.padded}>{renderRoleCard(cardRoles[0])}</View>
-        ) : (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={cardWidth + 12} decelerationRate="fast"
-            contentContainerStyle={styles.cardRail}>
-            {cardRoles.map(r => <View key={r} style={{ width: cardWidth }}>{renderRoleCard(r)}</View>)}
-          </ScrollView>
-        )}
+        {activeRoles.map(renderWorld)}
 
-        <Text style={styles.qaTitle}>{t('home.quickActions')}</Text>
-        <View style={styles.actions}>
-          {actions.map(a => (
-            <PressableScale key={a.key} style={styles.action} onPress={() => runAction(a.key)} accessibilityRole="button">
-              <View style={[styles.actionIcon, { backgroundColor: a.bg }]}><Icon name={a.icon} size={26} color={a.color} /></View>
-              <Text style={styles.actionLabel} numberOfLines={2}>{t(`actions.${a.key}`)}</Text>
-            </PressableScale>
-          ))}
-        </View>
+        {lens === 'forYou' && otherRoles.length > 0 && (
+          <View style={styles.moreWrap}>
+            <Text style={styles.moreTitle}>{t('wd.more')} 👀</Text>
+            <Text style={styles.moreSub}>{t('wd.moreSub')}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.moreRail}>
+              {otherRoles.map(r => {
+                const w = WORLDS[r];
+                return (
+                  <PressableScale key={r} style={[styles.teaser, { backgroundColor: w.bg }]} onPress={() => setLens(r)} to={0.97} accessibilityRole="button">
+                    <Text style={styles.teaserEmoji}>{w.emoji}</Text>
+                    <Text style={[styles.teaserTitle, { color: w.deep }]} numberOfLines={2}>{t(`wd.${r}.title`)}</Text>
+                    <Text style={[styles.teaserSub, { color: w.deep }]} numberOfLines={2}>{t(`wd.${r}.sub`)}</Text>
+                    <View style={[styles.teaserGo, { backgroundColor: w.accent }]}><Icon name="arrow-right" size={16} color="#fff" /></View>
+                  </PressableScale>
+                );
+              })}
+            </ScrollView>
+          </View>
+        )}
 
         <View style={styles.storiesWrap}>
           {farmsQ.isLoading ? (
@@ -530,29 +538,39 @@ const styles = StyleSheet.create({
   avatarText: { color: '#fff', fontWeight: '900', fontSize: FontSize.lg },
   search: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: Spacing.lg, marginTop: -30, backgroundColor: Colors.surface, borderRadius: Radius.full, paddingHorizontal: 20, height: 58, ...Shadow.md },
   searchText: { flex: 1, fontSize: FontSize.md, color: Colors.textMuted },
-  roleCard: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 20, padding: 18, borderRadius: Radius.lg },
-  roleIcon: { width: 52, height: 52, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.75)', alignItems: 'center', justifyContent: 'center' },
-  roleTitle: { fontSize: FontSize.lg, fontWeight: '900', color: Colors.primaryDark, letterSpacing: -0.3 },
-  roleSub: { fontSize: FontSize.sm, color: Colors.primaryDark, opacity: 0.78, marginTop: 3, lineHeight: 19 },
-  roleCta: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 10, backgroundColor: 'rgba(255,255,255,0.85)', paddingHorizontal: 14, paddingVertical: 7, borderRadius: Radius.full },
-  roleCtaText: { fontSize: FontSize.sm, fontWeight: '800', color: Colors.primaryDark },
   lenses: { paddingHorizontal: Spacing.lg, gap: 8, paddingTop: 18 },
   lens: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: Radius.full, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
-  lensOn: { backgroundColor: Colors.primaryDark, borderColor: Colors.primaryDark },
   lensEmoji: { fontSize: 15 },
   lensText: { fontSize: FontSize.sm, fontWeight: '800', color: Colors.textSecondary },
   lensTextOn: { color: '#fff' },
-  lensDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.primaryBright },
   peek: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: Spacing.lg, marginTop: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.md, backgroundColor: '#FFF6DE' },
   peekText: { flex: 1, fontSize: FontSize.xs, color: Colors.primaryDark, fontWeight: '600' },
   peekBack: { fontSize: FontSize.xs, color: Colors.primary, fontWeight: '900' },
-  roleSkeleton: { marginTop: 20 },
-  cardRail: { paddingHorizontal: Spacing.lg, gap: 12 },
-  qaTitle: { fontSize: FontSize.md, fontWeight: '800', color: Colors.textSecondary, paddingHorizontal: Spacing.lg, marginTop: 26, marginBottom: 12 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: Spacing.lg - 4, rowGap: 18 },
-  action: { width: '25%', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
-  actionIcon: { width: 64, height: 64, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  actionLabel: { fontSize: FontSize.xs + 1, fontWeight: '700', color: Colors.textMain, textAlign: 'center' },
+  world: { marginHorizontal: Spacing.lg, marginTop: 18, padding: 16, borderRadius: 28 },
+  worldHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
+  worldEmoji: { fontSize: 34 },
+  worldTitle: { fontSize: FontSize.lg + 1, fontWeight: '900', letterSpacing: -0.4 },
+  worldSub: { fontSize: FontSize.xs + 1, opacity: 0.78, marginTop: 2, lineHeight: 18 },
+  lead: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: Radius.lg, backgroundColor: '#fff', ...Shadow.sm },
+  leadIcon: { width: 58, height: 58, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  leadTitle: { fontSize: FontSize.md + 1, fontWeight: '900', letterSpacing: -0.3 },
+  leadSub: { fontSize: FontSize.xs + 1, color: Colors.textSecondary, marginTop: 3, lineHeight: 18 },
+  leadGo: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginTop: 9, paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.full },
+  leadGoText: { fontSize: FontSize.xs + 1, fontWeight: '800', color: '#fff' },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, marginTop: 10 },
+  tile: { width: '48.5%', padding: 12, borderRadius: Radius.lg, backgroundColor: '#fff' },
+  tileIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  tileTitle: { fontSize: FontSize.sm, fontWeight: '900' },
+  tileSub: { fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2, lineHeight: 16 },
+  moreWrap: { marginTop: 26 },
+  moreTitle: { fontSize: FontSize.lg, fontWeight: '900', color: Colors.textMain, paddingHorizontal: Spacing.lg },
+  moreSub: { fontSize: FontSize.xs + 1, color: Colors.textMuted, paddingHorizontal: Spacing.lg, marginTop: 2, marginBottom: 12 },
+  moreRail: { paddingHorizontal: Spacing.lg, gap: 12 },
+  teaser: { width: 220, padding: 16, borderRadius: Radius.lg, minHeight: 170 },
+  teaserEmoji: { fontSize: 32 },
+  teaserTitle: { fontSize: FontSize.md, fontWeight: '900', marginTop: 8, letterSpacing: -0.3 },
+  teaserSub: { fontSize: FontSize.xs, opacity: 0.78, marginTop: 4, lineHeight: 16 },
+  teaserGo: { position: 'absolute', right: 14, bottom: 14, width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   storiesWrap: { marginTop: 28 },
   impact: { marginHorizontal: Spacing.lg, marginTop: 28, padding: 20, borderRadius: Radius.lg, backgroundColor: Colors.primaryDark },
   impactTitle: { fontSize: FontSize.lg, fontWeight: '900', color: '#fff' },

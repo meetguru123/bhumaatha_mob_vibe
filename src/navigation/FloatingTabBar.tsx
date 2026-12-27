@@ -12,12 +12,17 @@ const ICONS: Record<string, [string, string]> = {
   Profile: ['account-circle', 'account-circle-outline'],
 };
 
+const TAB_ROOTS = new Set(['HomeScreen', 'DiscoverScreen', 'MarketplaceScreen', 'CommunityScreen', 'ProfileScreen']);
+
 /** Floating dark pill tab bar; the active tab expands into a lime capsule with its label. */
 export const FloatingTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation, insets }) => {
-  // Hide on pushed detail screens (farm profile, product, etc.) so their footers stay usable.
+  // Show only on each tab's main screen. Detail screens (product, farm, seed…) have their
+  // own footers (Add to cart, Book…) that the bar would cover. Checking the route name, not
+  // the stack index, also covers screens opened directly from another tab (e.g. Home → product).
   const focused = state.routes[state.index];
-  const nested = focused.state as { index?: number } | undefined;
-  if (nested?.index && nested.index > 0) return null;
+  const nested = focused.state as { index?: number; routes?: { name: string }[] } | undefined;
+  const current = nested?.routes?.[nested.index ?? 0]?.name;
+  if (current && !TAB_ROOTS.has(current)) return null;
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, 10) + 6 }]}>

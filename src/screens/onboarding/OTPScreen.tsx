@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   StatusBar,
   KeyboardAvoidingView,
-  Platform,
   Alert,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -75,7 +74,7 @@ export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
   const otpDigits = otp.padEnd(6, ' ').split('');
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
       <View style={styles.container}>
         <TouchableOpacity style={styles.back} onPress={() => navigation.goBack()}>

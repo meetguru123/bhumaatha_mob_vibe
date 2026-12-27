@@ -6,6 +6,6 @@ import { Platform } from 'react-native';
  * Production: set PROD_URL to the deployed admin app (e.g. Vercel) before a release build.
  */
 const DEV_URL = Platform.OS === 'android' ? 'http://10.0.2.2:3000' : 'http://localhost:3000';
-const PROD_URL = 'https://admin.bhumata.in';
+const PROD_URL = 'https://bhumaatha-admin.vercel.app';
 
 export const APP_API_URL = __DEV__ ? DEV_URL : PROD_URL;

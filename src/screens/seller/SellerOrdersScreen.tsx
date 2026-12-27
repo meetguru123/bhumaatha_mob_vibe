@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Modal, Platform, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Modal, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -128,7 +128,7 @@ export const SellerOrdersScreen: React.FC<Props> = ({ navigation, route }) => {
       />
 
       <Modal visible={!!shipFor} transparent animationType="slide" onRequestClose={() => setShipFor(null)} statusBarTranslucent>
-        <KeyboardAvoidingView style={styles.sheetWrap} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoidingView style={styles.sheetWrap} behavior="padding">
           <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
             <Text style={styles.sheetTitle}>{t('shop.seller.order.shipTitle')}</Text>
             <Field label={t('shop.seller.order.courier')} placeholder={t('shop.seller.order.courierPh')} value={courier} onChangeText={setCourier} />
@@ -145,7 +145,7 @@ export const SellerOrdersScreen: React.FC<Props> = ({ navigation, route }) => {
       </Modal>
 
       <Modal visible={!!cancelFor} transparent animationType="slide" onRequestClose={() => setCancelFor(null)} statusBarTranslucent>
-        <KeyboardAvoidingView style={styles.sheetWrap} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoidingView style={styles.sheetWrap} behavior="padding">
           <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
             <Text style={styles.sheetTitle}>{t('shop.seller.order.cancelTitle')}</Text>
             <Notice tone="warn" text={t('shop.seller.order.cancelNote')} />

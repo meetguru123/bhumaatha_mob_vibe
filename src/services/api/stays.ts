@@ -29,8 +29,10 @@ export interface Stay {
   description: string;
   cover?: string;
   photos: string[];
-  /** Cover first, then the gallery, then room photos — for the detail hero. */
+  /** Cover first, then the gallery, then room photos. */
   gallery: string[];
+  /** Only the farm's own photos (cover first) — room photos are shown with each room. */
+  farmPhotos: string[];
   address: string;
   lat?: number;
   lng?: number;
@@ -85,6 +87,7 @@ function toStay(r: Row): Stay {
     cover,
     photos,
     gallery,
+    farmPhotos: Array.from(new Set([r.cover_photo, ...photos].filter(Boolean) as string[])),
     address: r.address ?? r.farms?.address ?? '',
     lat: r.lat ?? undefined,
     lng: r.long ?? undefined,

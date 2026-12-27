@@ -17,7 +17,7 @@ export default {
   tooManyGuests_one: 'This room sleeps {{count}}. Add another room for more guests.', tooManyGuests_other: 'These rooms sleep {{count}}. Add another room for more guests.',
   soldOut: 'Sold out for these dates. Try other dates or another room.',
   times: 'Check-in from {{in}} · Check-out by {{out}}', onFarm: 'On {{farm}}',
-  about: 'About this stay', amenities: 'What this place offers', chooseRoom: 'Choose your room', noRooms: 'No rooms are open right now.',
+  about: 'About this stay', amenities: 'What this place offers', roomsAtFarm: 'Rooms at this farm', noRoomPhotos: 'No photos of this room yet', seeRooms: 'Tap a room to see it', chooseRoom: 'Choose your room', noRooms: 'No rooms are open right now.',
   yourTrip: 'Your trip', guests: 'Guests', rooms: 'Rooms', dates: 'Dates',
   checkIn: 'Check-in', checkOut: 'Check-out', addDate: 'Add date', pickCheckIn: 'Pick your check-in day', pickCheckOut: 'Now pick your check-out day',
   close: 'Close', done: 'Done', checking: 'Checking…', pickDatesHint: 'Pick dates to see the price', reserve: 'Reserve',

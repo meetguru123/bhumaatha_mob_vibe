@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { FlatList, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -38,43 +38,78 @@ export const Stepper: React.FC<{ label: string; sub?: string; value: number; min
   </View>
 );
 
+/** Swipeable, full-width photos of one room, with a "2 / 5" counter. */
+const RoomGallery: React.FC<{ photos: string[] }> = ({ photos }) => {
+  const { t } = useTranslation();
+  const [w, setW] = useState(0);
+  const [i, setI] = useState(0);
+  if (!photos.length) {
+    return (
+      <View style={styles.roomNoPhoto}>
+        <Icon name="bed-outline" size={28} color={Colors.textMuted} />
+        <Text style={styles.roomNoPhotoText}>{t('st.noRoomPhotos')}</Text>
+      </View>
+    );
+  }
+  return (
+    <View style={styles.roomGallery} onLayout={e => setW(e.nativeEvent.layout.width)}>
+      {w > 0 && (
+        <FlatList
+          data={photos}
+          keyExtractor={p => p}
+          horizontal
+          pagingEnabled
+          nestedScrollEnabled
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={e => setI(Math.round(e.nativeEvent.contentOffset.x / w))}
+          renderItem={({ item }) => <SmartImage uri={item} style={[styles.roomPhoto, { width: w }]} />}
+        />
+      )}
+      {photos.length > 1 && (
+        <View style={styles.roomCounter}>
+          <Icon name="image-multiple-outline" size={12} color="#fff" />
+          <Text style={styles.roomCounterText}>{i + 1} / {photos.length}</Text>
+        </View>
+      )}
+    </View>
+  );
+};
+
 const RoomCard: React.FC<{ room: Room; on: boolean; onPress: () => void }> = ({ room, on, onPress }) => {
   const { t } = useTranslation();
   return (
-    <PressableScale style={[styles.room, on && styles.roomOn]} onPress={onPress} to={0.99} accessibilityRole="radio" accessibilityState={{ checked: on }}>
-      {room.photos.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.roomPhotos}>
-          {room.photos.map(p => <SmartImage key={p} uri={p} style={styles.roomPhoto} />)}
-        </ScrollView>
-      )}
-      <View style={styles.roomHead}>
-        <Icon name={on ? 'radiobox-marked' : 'radiobox-blank'} size={22} color={on ? Colors.primary : Colors.textMuted} />
-        <View style={styles.flex}>
-          <Text style={styles.roomName}>{room.name}</Text>
-          <Text style={styles.roomMeta}>{t('st.sleeps', { count: room.capacity })} · {t('st.unitsOf', { count: room.units })}</Text>
+    <View style={[styles.room, on && styles.roomOn]}>
+      <RoomGallery photos={room.photos} />
+      <PressableScale style={styles.roomBody} onPress={onPress} to={0.99} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+        <View style={styles.roomHead}>
+          <Icon name={on ? 'radiobox-marked' : 'radiobox-blank'} size={22} color={on ? Colors.primary : Colors.textMuted} />
+          <View style={styles.flex}>
+            <Text style={styles.roomName}>{room.name}</Text>
+            <Text style={styles.roomMeta}>{t('st.sleeps', { count: room.capacity })} · {t('st.unitsOf', { count: room.units })}</Text>
+          </View>
+          <View style={styles.right}>
+            <Text style={styles.roomPrice}>{inr(room.price)}</Text>
+            <Text style={styles.roomMeta}>{t('st.perNight')}</Text>
+          </View>
         </View>
-        <View style={styles.right}>
-          <Text style={styles.roomPrice}>{inr(room.price)}</Text>
-          <Text style={styles.roomMeta}>{t('st.perNight')}</Text>
-        </View>
-      </View>
-      {!!room.description && <Text style={styles.roomDesc}>{room.description}</Text>}
-      {room.amenities.length > 0 && (
-        <View style={styles.ams}>
-          {room.amenities.map(a => (
-            <View key={a} style={styles.amSm}>
-              <Icon name={amenityIcon(a)} size={12} color={Colors.textSecondary} />
-              <Text style={styles.amSmText}>{amenityLabel(t, a)}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-    </PressableScale>
+        {!!room.description && <Text style={styles.roomDesc}>{room.description}</Text>}
+        {room.amenities.length > 0 && (
+          <View style={styles.ams}>
+            {room.amenities.map(a => (
+              <View key={a} style={styles.amSm}>
+                <Icon name={amenityIcon(a)} size={12} color={Colors.textSecondary} />
+                <Text style={styles.amSmText}>{amenityLabel(t, a)}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </PressableScale>
+    </View>
   );
 };
 
 export const StayDetailScreen: React.FC<Props> = ({ navigation, route }) => {
-  const { stayId } = route.params;
+  const { stayId, roomId: wantedRoom } = route.params;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
@@ -91,7 +126,9 @@ export const StayDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   const [checkOut, setCheckOut] = useState<string | null>(null);
   const [guests, setGuests] = useState(2);
   const [count, setCount] = useState(1);
-  useEffect(() => { if (!roomId && rooms.length) setRoomId(rooms[0].id); }, [roomId, rooms]);
+  useEffect(() => {
+    if (!roomId && rooms.length) setRoomId(rooms.find(r => r.id === wantedRoom)?.id ?? rooms[0].id);
+  }, [roomId, rooms, wantedRoom]);
 
   const room = rooms.find(r => r.id === roomId) ?? null;
   const quoteQ = useQuery({
@@ -130,7 +167,7 @@ export const StayDetailScreen: React.FC<Props> = ({ navigation, route }) => {
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <DetailHero
-          images={stay.gallery}
+          images={stay.farmPhotos.length ? stay.farmPhotos : stay.gallery}
           height={320}
           onBack={() => navigation.goBack()}
           onShare={() => shareText(t('st.shareMsg', { name: stay.name, place: stay.address, price: inr(stay.priceFrom) }))}
@@ -138,7 +175,7 @@ export const StayDetailScreen: React.FC<Props> = ({ navigation, route }) => {
         />
         <View style={styles.sheet}>
           <View style={styles.handle} />
-          <Text style={styles.kicker}>{t('st.kicker')}</Text>
+          <Text style={styles.kicker}>{stay.farmName ? `🌾 ${stay.farmName}` : t('st.kicker')}</Text>
           <Text style={styles.title}>{stay.name}</Text>
           <Text style={styles.fromPrice}>{t('st.fromNight', { price: inr(stay.priceFrom) })}</Text>
 
@@ -179,7 +216,8 @@ export const StayDetailScreen: React.FC<Props> = ({ navigation, route }) => {
             </>
           )}
 
-          <Text style={styles.sectionTitle}>{t('st.chooseRoom')}</Text>
+          <Text style={styles.sectionTitle}>{t('st.roomsAtFarm')} · {rooms.length}</Text>
+          <Text style={styles.sectionSub}>{t('st.chooseRoom')}</Text>
           <View style={styles.rooms}>
             {rooms.map(r => <RoomCard key={r.id} room={r} on={r.id === roomId} onPress={() => setRoomId(r.id)} />)}
             {!rooms.length && <Text style={styles.description}>{t('st.noRooms')}</Text>}
@@ -258,10 +296,16 @@ const styles = StyleSheet.create({
   amItem: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: 10 },
   amItemText: { flex: 1, fontSize: FontSize.md, color: Colors.textMain },
   rooms: { gap: 12 },
-  room: { padding: 14, borderRadius: Radius.lg, backgroundColor: Colors.surface, borderWidth: 1.5, borderColor: Colors.border },
+  sectionSub: { fontSize: FontSize.sm, color: Colors.textMuted, marginTop: -6, marginBottom: 12 },
+  room: { borderRadius: Radius.lg, backgroundColor: Colors.surface, borderWidth: 1.5, borderColor: Colors.border, overflow: 'hidden' },
   roomOn: { borderColor: Colors.primary, backgroundColor: '#F7FBF5' },
-  roomPhotos: { gap: 8, paddingBottom: 12 },
-  roomPhoto: { width: 150, height: 100, borderRadius: Radius.md, backgroundColor: Colors.primaryLight },
+  roomBody: { padding: 14 },
+  roomGallery: { width: '100%', aspectRatio: 16 / 10, backgroundColor: Colors.primaryLight },
+  roomPhoto: { height: '100%', backgroundColor: Colors.primaryLight },
+  roomCounter: { position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.full, backgroundColor: 'rgba(0,0,0,0.55)' },
+  roomCounterText: { fontSize: FontSize.xs, fontWeight: '700', color: '#fff' },
+  roomNoPhoto: { height: 96, alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: Colors.background },
+  roomNoPhotoText: { fontSize: FontSize.xs, color: Colors.textMuted },
   roomHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   roomName: { fontSize: FontSize.md, fontWeight: '900', color: Colors.textMain },
   roomMeta: { fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },

@@ -84,7 +84,7 @@ export type AppStackParams = {
   ManageEvent: { eventId: string };
   // Farm stays
   Stays: undefined;
-  StayDetail: { stayId: string };
+  StayDetail: { stayId: string; roomId?: string };
   BookStay: { stayId: string; roomId: string; checkIn: string; checkOut: string; guests: number; rooms: number };
   MyStayBookings: undefined;
   MyStays: undefined;
