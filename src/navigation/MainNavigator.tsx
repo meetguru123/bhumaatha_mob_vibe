@@ -7,47 +7,11 @@ import {
 } from './types';
 import { FloatingTabBar } from './FloatingTabBar';
 
+// Only the first screen is imported eagerly. Every other screen is required the first
+// time it is opened (getComponent), so its code does not run during app start-up.
 import { HomeScreen } from '../screens/home/HomeScreen';
-import { DiscoverScreen } from '../screens/discover/DiscoverScreen';
-import { FarmProfileScreen } from '../screens/discover/FarmProfileScreen';
-import { ForestSpaceDetailScreen } from '../screens/discover/ForestSpaceDetailScreen';
-import { EventDetailScreen } from '../screens/events/EventDetailScreen';
-import { SeedDetailScreen } from '../screens/seeds/SeedDetailScreen';
-import { MarketplaceScreen } from '../screens/marketplace/MarketplaceScreen';
-import { ProductDetailScreen } from '../screens/marketplace/ProductDetailScreen';
-import { CommunityScreen } from '../screens/community/CommunityScreen';
-import { PostDetailScreen } from '../screens/community/PostDetailScreen';
-import { CreatePostScreen } from '../screens/community/CreatePostScreen';
-import { ProfileScreen } from '../screens/profile/ProfileScreen';
-import { PreferencesScreen } from '../screens/onboarding/PreferencesScreen';
-import { VolunteerScreen } from '../screens/volunteer/VolunteerScreen';
-import { RegisterFarmScreen } from '../screens/farmer/RegisterFarmScreen';
-import { ShareSeedScreen } from '../screens/farmer/ShareSeedScreen';
-import { MyListingsScreen } from '../screens/profile/MyListingsScreen';
-import { SavedScreen } from '../screens/profile/SavedScreen';
-import { AboutScreen } from '../screens/profile/AboutScreen';
-import { BadgesScreen } from '../screens/profile/BadgesScreen';
 import { BadgeCelebration } from '../components/badges/BadgeCelebration';
 import { ToastHost } from '../components/shop/Toast';
-import { ProductListScreen } from '../screens/shop/ProductListScreen';
-import { SearchScreen } from '../screens/shop/SearchScreen';
-import { FarmShopScreen } from '../screens/shop/FarmShopScreen';
-import { CartScreen } from '../screens/shop/CartScreen';
-import { CheckoutScreen } from '../screens/shop/CheckoutScreen';
-import { AddressFormScreen } from '../screens/shop/AddressFormScreen';
-import { OrderDetailScreen, OrdersScreen, OrderSuccessScreen } from '../screens/shop/OrderScreens';
-import { WriteReviewScreen } from '../screens/shop/WriteReviewScreen';
-import { ReportIssueScreen } from '../screens/shop/ReportIssueScreen';
-import { WishlistScreen } from '../screens/shop/WishlistScreen';
-import { MyEventsScreen } from '../screens/events/MyEventsScreen';
-import { HostEventScreen } from '../screens/events/HostEventScreen';
-import { HostedEventsScreen } from '../screens/events/HostedEventsScreen';
-import { ManageEventScreen } from '../screens/events/ManageEventScreen';
-import { SellerHomeScreen } from '../screens/seller/SellerHomeScreen';
-import { SellerApplyScreen } from '../screens/seller/SellerApplyScreen';
-import { SellerProductFormScreen } from '../screens/seller/SellerProductFormScreen';
-import { SellerOrdersScreen } from '../screens/seller/SellerOrdersScreen';
-import { SellerEarningsScreen } from '../screens/seller/SellerEarningsScreen';
 
 const App = createNativeStackNavigator<AppStackParams>();
 const Tab = createBottomTabNavigator<MainTabParams>();
@@ -62,43 +26,43 @@ const stackOptions = { headerShown: false, animation: 'fade_from_bottom' } as co
 const HomeNavigator = () => (
   <HomeStack.Navigator screenOptions={stackOptions}>
     <HomeStack.Screen name="HomeScreen" component={HomeScreen} />
-    <HomeStack.Screen name="FarmProfile" component={FarmProfileScreen} />
-    <HomeStack.Screen name="ForestSpaceDetail" component={ForestSpaceDetailScreen} />
+    <HomeStack.Screen name="FarmProfile" getComponent={() => require('../screens/discover/FarmProfileScreen').FarmProfileScreen} />
+    <HomeStack.Screen name="ForestSpaceDetail" getComponent={() => require('../screens/discover/ForestSpaceDetailScreen').ForestSpaceDetailScreen} />
   </HomeStack.Navigator>
 );
 
 const DiscoverNavigator = () => (
   <DiscoverStack.Navigator screenOptions={stackOptions}>
-    <DiscoverStack.Screen name="DiscoverScreen" component={DiscoverScreen} />
-    <DiscoverStack.Screen name="FarmProfile" component={FarmProfileScreen} />
-    <DiscoverStack.Screen name="ForestSpaceDetail" component={ForestSpaceDetailScreen} />
-    <DiscoverStack.Screen name="EventDetail" component={EventDetailScreen} />
-    <DiscoverStack.Screen name="SeedDetail" component={SeedDetailScreen} />
+    <DiscoverStack.Screen name="DiscoverScreen" getComponent={() => require('../screens/discover/DiscoverScreen').DiscoverScreen} />
+    <DiscoverStack.Screen name="FarmProfile" getComponent={() => require('../screens/discover/FarmProfileScreen').FarmProfileScreen} />
+    <DiscoverStack.Screen name="ForestSpaceDetail" getComponent={() => require('../screens/discover/ForestSpaceDetailScreen').ForestSpaceDetailScreen} />
+    <DiscoverStack.Screen name="EventDetail" getComponent={() => require('../screens/events/EventDetailScreen').EventDetailScreen} />
+    <DiscoverStack.Screen name="SeedDetail" getComponent={() => require('../screens/seeds/SeedDetailScreen').SeedDetailScreen} />
   </DiscoverStack.Navigator>
 );
 
 const MarketplaceNavigator = () => (
   <MarketplaceStack.Navigator screenOptions={stackOptions}>
-    <MarketplaceStack.Screen name="MarketplaceScreen" component={MarketplaceScreen} />
-    <MarketplaceStack.Screen name="ProductList" component={ProductListScreen} />
-    <MarketplaceStack.Screen name="Search" component={SearchScreen} options={{ animation: 'fade' }} />
-    <MarketplaceStack.Screen name="ProductDetail" component={ProductDetailScreen} />
-    <MarketplaceStack.Screen name="FarmShop" component={FarmShopScreen} />
+    <MarketplaceStack.Screen name="MarketplaceScreen" getComponent={() => require('../screens/marketplace/MarketplaceScreen').MarketplaceScreen} />
+    <MarketplaceStack.Screen name="ProductList" getComponent={() => require('../screens/shop/ProductListScreen').ProductListScreen} />
+    <MarketplaceStack.Screen name="Search" getComponent={() => require('../screens/shop/SearchScreen').SearchScreen} options={{ animation: 'fade' }} />
+    <MarketplaceStack.Screen name="ProductDetail" getComponent={() => require('../screens/marketplace/ProductDetailScreen').ProductDetailScreen} />
+    <MarketplaceStack.Screen name="FarmShop" getComponent={() => require('../screens/shop/FarmShopScreen').FarmShopScreen} />
   </MarketplaceStack.Navigator>
 );
 
 const CommunityNavigator = () => (
   <CommunityStack.Navigator screenOptions={stackOptions}>
-    <CommunityStack.Screen name="CommunityScreen" component={CommunityScreen} />
-    <CommunityStack.Screen name="PostDetail" component={PostDetailScreen} />
-    <CommunityStack.Screen name="CreatePost" component={CreatePostScreen} />
+    <CommunityStack.Screen name="CommunityScreen" getComponent={() => require('../screens/community/CommunityScreen').CommunityScreen} />
+    <CommunityStack.Screen name="PostDetail" getComponent={() => require('../screens/community/PostDetailScreen').PostDetailScreen} />
+    <CommunityStack.Screen name="CreatePost" getComponent={() => require('../screens/community/CreatePostScreen').CreatePostScreen} />
   </CommunityStack.Navigator>
 );
 
 const ProfileNavigator = () => (
   <ProfileStack.Navigator screenOptions={stackOptions}>
-    <ProfileStack.Screen name="ProfileScreen" component={ProfileScreen} />
-    <ProfileStack.Screen name="EditPreferences" component={PreferencesScreen as any} initialParams={{ fromProfile: true }} />
+    <ProfileStack.Screen name="ProfileScreen" getComponent={() => require('../screens/profile/ProfileScreen').ProfileScreen} />
+    <ProfileStack.Screen name="EditPreferences" getComponent={() => require('../screens/onboarding/PreferencesScreen').PreferencesScreen} initialParams={{ fromProfile: true }} />
   </ProfileStack.Navigator>
 );
 
@@ -119,31 +83,31 @@ export const MainNavigator = () => (
   <>
   <App.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
     <App.Screen name="Tabs" component={Tabs} />
-    <App.Screen name="RegisterFarm" component={RegisterFarmScreen} />
-    <App.Screen name="ShareSeed" component={ShareSeedScreen} />
-    <App.Screen name="Volunteer" component={VolunteerScreen} />
-    <App.Screen name="MyListings" component={MyListingsScreen} />
-    <App.Screen name="Saved" component={SavedScreen} />
-    <App.Screen name="About" component={AboutScreen} />
-    <App.Screen name="Badges" component={BadgesScreen} />
-    <App.Screen name="Cart" component={CartScreen} />
-    <App.Screen name="Checkout" component={CheckoutScreen} />
-    <App.Screen name="AddressForm" component={AddressFormScreen} />
-    <App.Screen name="OrderSuccess" component={OrderSuccessScreen} options={{ animation: 'fade', gestureEnabled: false }} />
-    <App.Screen name="Orders" component={OrdersScreen} />
-    <App.Screen name="OrderDetail" component={OrderDetailScreen} />
-    <App.Screen name="WriteReview" component={WriteReviewScreen} />
-    <App.Screen name="ReportIssue" component={ReportIssueScreen} />
-    <App.Screen name="Wishlist" component={WishlistScreen} />
-    <App.Screen name="MyEvents" component={MyEventsScreen} />
-    <App.Screen name="HostEvent" component={HostEventScreen} />
-    <App.Screen name="HostedEvents" component={HostedEventsScreen} />
-    <App.Screen name="ManageEvent" component={ManageEventScreen} />
-    <App.Screen name="SellerHome" component={SellerHomeScreen} />
-    <App.Screen name="SellerApply" component={SellerApplyScreen} />
-    <App.Screen name="SellerProductForm" component={SellerProductFormScreen} />
-    <App.Screen name="SellerOrders" component={SellerOrdersScreen} />
-    <App.Screen name="SellerEarnings" component={SellerEarningsScreen} />
+    <App.Screen name="RegisterFarm" getComponent={() => require('../screens/farmer/RegisterFarmScreen').RegisterFarmScreen} />
+    <App.Screen name="ShareSeed" getComponent={() => require('../screens/farmer/ShareSeedScreen').ShareSeedScreen} />
+    <App.Screen name="Volunteer" getComponent={() => require('../screens/volunteer/VolunteerScreen').VolunteerScreen} />
+    <App.Screen name="MyListings" getComponent={() => require('../screens/profile/MyListingsScreen').MyListingsScreen} />
+    <App.Screen name="Saved" getComponent={() => require('../screens/profile/SavedScreen').SavedScreen} />
+    <App.Screen name="About" getComponent={() => require('../screens/profile/AboutScreen').AboutScreen} />
+    <App.Screen name="Badges" getComponent={() => require('../screens/profile/BadgesScreen').BadgesScreen} />
+    <App.Screen name="Cart" getComponent={() => require('../screens/shop/CartScreen').CartScreen} />
+    <App.Screen name="Checkout" getComponent={() => require('../screens/shop/CheckoutScreen').CheckoutScreen} />
+    <App.Screen name="AddressForm" getComponent={() => require('../screens/shop/AddressFormScreen').AddressFormScreen} />
+    <App.Screen name="OrderSuccess" getComponent={() => require('../screens/shop/OrderScreens').OrderSuccessScreen} options={{ animation: 'fade', gestureEnabled: false }} />
+    <App.Screen name="Orders" getComponent={() => require('../screens/shop/OrderScreens').OrdersScreen} />
+    <App.Screen name="OrderDetail" getComponent={() => require('../screens/shop/OrderScreens').OrderDetailScreen} />
+    <App.Screen name="WriteReview" getComponent={() => require('../screens/shop/WriteReviewScreen').WriteReviewScreen} />
+    <App.Screen name="ReportIssue" getComponent={() => require('../screens/shop/ReportIssueScreen').ReportIssueScreen} />
+    <App.Screen name="Wishlist" getComponent={() => require('../screens/shop/WishlistScreen').WishlistScreen} />
+    <App.Screen name="MyEvents" getComponent={() => require('../screens/events/MyEventsScreen').MyEventsScreen} />
+    <App.Screen name="HostEvent" getComponent={() => require('../screens/events/HostEventScreen').HostEventScreen} />
+    <App.Screen name="HostedEvents" getComponent={() => require('../screens/events/HostedEventsScreen').HostedEventsScreen} />
+    <App.Screen name="ManageEvent" getComponent={() => require('../screens/events/ManageEventScreen').ManageEventScreen} />
+    <App.Screen name="SellerHome" getComponent={() => require('../screens/seller/SellerHomeScreen').SellerHomeScreen} />
+    <App.Screen name="SellerApply" getComponent={() => require('../screens/seller/SellerApplyScreen').SellerApplyScreen} />
+    <App.Screen name="SellerProductForm" getComponent={() => require('../screens/seller/SellerProductFormScreen').SellerProductFormScreen} />
+    <App.Screen name="SellerOrders" getComponent={() => require('../screens/seller/SellerOrdersScreen').SellerOrdersScreen} />
+    <App.Screen name="SellerEarnings" getComponent={() => require('../screens/seller/SellerEarningsScreen').SellerEarningsScreen} />
   </App.Navigator>
   {/* Celebrates newly earned badges anywhere in the app */}
   <BadgeCelebration />

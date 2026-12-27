@@ -8,7 +8,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { DiscoverTabParams } from '../../navigation/types';
 import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { Colors, FontSize, Radius, Shadow, Spacing } from '../../constants/theme';
-import { cancelReservation, EventFull, fetchEventById, fetchMyReservation, fmtWeekday, fmtTime, MyRegistration, registerForEvent } from '../../services/api/events';
+import { cancelReservation, EventFull, cachedEvent, fetchEventById, fetchMyReservation, fmtWeekday, fmtTime, MyRegistration, registerForEvent } from '../../services/api/events';
 import { fetchMySignups, fetchMyVolunteerProfile, signUpForEvent, withdrawFromEvent } from '../../services/api/volunteer';
 import { useAuthStore } from '../../store/useAuthStore';
 import { DetailHero } from '../../components/common/DetailHero';
@@ -81,7 +81,7 @@ export const EventDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   const user = useAuthStore(s => s.user);
   const userId = user?.id;
 
-  const { data: event, isLoading, refetch } = useQuery({ queryKey: ['event', eventId], queryFn: () => fetchEventById(eventId) });
+  const { data: event, isLoading, refetch } = useQuery({ queryKey: ['event', eventId], queryFn: () => fetchEventById(eventId), placeholderData: () => cachedEvent(qc, eventId) });
   const myResQ = useQuery({ queryKey: ['myReservation', eventId], queryFn: () => fetchMyReservation(eventId), enabled: !!userId });
   const volQ = useQuery({ queryKey: ['volunteerProfile', userId], queryFn: () => fetchMyVolunteerProfile(userId!), enabled: !!userId });
   const signupsQ = useQuery({ queryKey: ['volunteerSignups', volQ.data?.id], queryFn: () => fetchMySignups(volQ.data!.id), enabled: !!volQ.data });

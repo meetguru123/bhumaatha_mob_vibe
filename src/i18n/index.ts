@@ -1,21 +1,5 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import en from './locales/en.json';
-import kn from './locales/kn.json';
-import te from './locales/te.json';
-import hi from './locales/hi.json';
-import en2 from './v2/en';
-import kn2 from './v2/kn';
-import te2 from './v2/te';
-import hi2 from './v2/hi';
-import enShop from './v2/shop/en';
-import knShop from './v2/shop/kn';
-import teShop from './v2/shop/te';
-import hiShop from './v2/shop/hi';
-import enEv from './v2/events/en';
-import knEv from './v2/events/kn';
-import teEv from './v2/events/te';
-import hiEv from './v2/events/hi';
 
 type Dict = { [k: string]: string | Dict };
 
@@ -30,17 +14,41 @@ const merge = (base: Dict, extra: Dict): Dict => {
   return out;
 };
 
+/**
+ * Builds one language's strings. Each language is required only when first used, so
+ * start-up parses and merges English (the fallback) plus the user's own language, not all four.
+ */
+const build = (lng: string): Dict => {
+  const parts: Record<string, () => Dict[]> = {
+    en: () => [require('./locales/en.json'), require('./v2/en').default, require('./v2/shop/en').default, require('./v2/events/en').default],
+    kn: () => [require('./locales/kn.json'), require('./v2/kn').default, require('./v2/shop/kn').default, require('./v2/events/kn').default],
+    te: () => [require('./locales/te.json'), require('./v2/te').default, require('./v2/shop/te').default, require('./v2/events/te').default],
+    hi: () => [require('./locales/hi.json'), require('./v2/hi').default, require('./v2/shop/hi').default, require('./v2/events/hi').default],
+  };
+  const [base, v2, shop, ev] = (parts[lng] ?? parts.en)();
+  return merge(merge(base, v2), { shop, ev });
+};
+
+/** Loads a language's strings if they are not loaded yet. */
+export const ensureLanguage = (lng?: string) => {
+  if (lng && ['en', 'kn', 'te', 'hi'].includes(lng) && !i18n.hasResourceBundle(lng, 'translation')) {
+    i18n.addResourceBundle(lng, 'translation', build(lng));
+  }
+};
+
 i18n.use(initReactI18next).init({
   compatibilityJSON: 'v4',
-  resources: {
-    en: { translation: merge(merge(en as Dict, en2 as Dict), { shop: enShop as Dict, ev: enEv as Dict }) },
-    kn: { translation: merge(merge(kn as Dict, kn2 as Dict), { shop: knShop as Dict, ev: knEv as Dict }) },
-    te: { translation: merge(merge(te as Dict, te2 as Dict), { shop: teShop as Dict, ev: teEv as Dict }) },
-    hi: { translation: merge(merge(hi as Dict, hi2 as Dict), { shop: hiShop as Dict, ev: hiEv as Dict }) },
-  },
+  resources: { en: { translation: build('en') } },
   lng: 'en',
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
 });
+
+// Every language switch goes through here, so the strings are always loaded first.
+const changeLanguage = i18n.changeLanguage.bind(i18n);
+i18n.changeLanguage = ((lng?: string, cb?: Parameters<typeof changeLanguage>[1]) => {
+  ensureLanguage(lng);
+  return changeLanguage(lng, cb);
+}) as typeof i18n.changeLanguage;
 
 export default i18n;

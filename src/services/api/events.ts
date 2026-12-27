@@ -1,5 +1,6 @@
 import { Event, CategoryKey } from '../../types';
 import { supabase } from '../../lib/supabase';
+import type { QueryClient } from '@tanstack/react-query';
 
 /**
  * Events: browse, register, cancel, host.
@@ -178,6 +179,8 @@ const myUserId = async () => (await supabase.auth.getSession()).data.session?.us
 // ── Browse ──────────────────────────────────────────────────────────────────
 /** Upcoming, approved events (soonest first), with seats taken and whether I'm going. */
 export const fetchEvents = async (categories?: CategoryKey[]): Promise<EventFull[]> => {
+  // "Am I going?" doesn't depend on the event list, so it runs alongside it.
+  const goingP = myGoingIds();
   const { data, error } = await supabase
     .from('events')
     .select(EVENT_COLS)
@@ -188,7 +191,7 @@ export const fetchEvents = async (categories?: CategoryKey[]): Promise<EventFull
     .order('start_date', { ascending: true });
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as Row[];
-  const [seats, going] = await Promise.all([seatsFor(rows.map(r => r.id)), myGoingIds()]);
+  const [seats, going] = await Promise.all([seatsFor(rows.map(r => r.id)), goingP]);
   const events = rows.map(r => ({ ...toEvent(r, seats[r.id] ?? 0), registered: going.has(r.id) }));
   if (!categories || categories.length === 0) return events;
   return events.filter(e => categories.includes(e.category));
@@ -201,12 +204,22 @@ async function myGoingIds(): Promise<Set<string>> {
   return new Set((data ?? []).map((r: Row) => r.event_id));
 }
 
-export const fetchEventById = async (id: string): Promise<EventFull | undefined> => {
-  const { data, error } = await supabase.from('events').select(EVENT_COLS).eq('id', id).maybeSingle();
-  if (error || !data) return undefined;
-  const seats = await seatsFor([id]);
+/** One event. The row and its seat count are fetched in parallel (one round trip, not two).
+ *  Returns null (never undefined — React Query treats undefined as a failed fetch). */
+export const fetchEventById = async (id: string): Promise<EventFull | null> => {
+  const [{ data, error }, seats] = await Promise.all([
+    supabase.from('events').select(EVENT_COLS).eq('id', id).maybeSingle(),
+    seatsFor([id]),
+  ]);
+  if (error) throw new Error(error.message);
+  if (!data) return null;
   return toEvent(data as Row, seats[id] ?? 0);
 };
+
+/** An event already in a list cache (browse list or "Events I host"), so detail screens render instantly. */
+export const cachedEvent = (qc: QueryClient, id: string): EventFull | undefined =>
+  qc.getQueryData<EventFull[]>(['events', 'all'])?.find(e => e.id === id) ??
+  qc.getQueryData<EventFull[]>(['hostedEvents'])?.find(e => e.id === id);
 
 /** @deprecated kept for older callers — use `event.tickets`. */
 export const fetchReservationTypes = async (eventId: string): Promise<TicketType[]> => (await fetchEventById(eventId))?.tickets ?? [];

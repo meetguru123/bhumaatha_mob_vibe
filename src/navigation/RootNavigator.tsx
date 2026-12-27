@@ -3,8 +3,6 @@ import { View, ActivityIndicator } from 'react-native';
 import { useAuthStore } from '../store/useAuthStore';
 import { usePreferencesStore } from '../store/usePreferencesStore';
 import { useAppStore } from '../store/useAppStore';
-import { OnboardingNavigator } from './OnboardingNavigator';
-import { MainNavigator } from './MainNavigator';
 import { Colors } from '../constants/theme';
 
 export const RootNavigator = () => {
@@ -28,9 +26,12 @@ export const RootNavigator = () => {
     );
   }
 
+  // Required on demand: a signed-in user never loads the onboarding screens, and vice versa.
   if (!isLoggedIn || !isCompleted) {
+    const { OnboardingNavigator } = require('./OnboardingNavigator');
     return <OnboardingNavigator />;
   }
 
+  const { MainNavigator } = require('./MainNavigator');
   return <MainNavigator />;
 };

@@ -13,7 +13,7 @@ import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { Notice, PrimaryButton } from '../../components/shop/ShopKit';
 import { toast } from '../../components/shop/Toast';
 import { ReasonSheet } from '../../components/events/ReasonSheet';
-import { Attendee, cancelEvent, checkInByCode, fetchAttendees, fetchEventById, manageRegistration, RegAction } from '../../services/api/events';
+import { Attendee, cancelEvent, checkInByCode, fetchAttendees, cachedEvent, fetchEventById, manageRegistration, RegAction } from '../../services/api/events';
 import { callNumber } from '../../lib/contact';
 import { HOST_PILL, hostState } from './HostedEventsScreen';
 import { peopleLabel } from '../../components/events/people';
@@ -28,7 +28,7 @@ export const ManageEventScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
-  const eventQ = useQuery({ queryKey: ['event', eventId], queryFn: () => fetchEventById(eventId) });
+  const eventQ = useQuery({ queryKey: ['event', eventId], queryFn: () => fetchEventById(eventId), placeholderData: () => cachedEvent(qc, eventId) });
   const attQ = useQuery({ queryKey: ['attendees', eventId], queryFn: () => fetchAttendees(eventId) });
   const [filter, setFilter] = useState<Filter>('all');
   const [code, setCode] = useState('');

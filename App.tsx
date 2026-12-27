@@ -13,7 +13,8 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 5 * 60 * 1000,
       retry: 1,
-      gcTime: 30 * 1000,
+      // Keep unused screens' data for 10 min so going back shows it instantly instead of a spinner.
+      gcTime: 10 * 60 * 1000,
     },
   },
 });
