@@ -15,7 +15,8 @@ import { AutoCarousel, Slide } from '../../components/home/AutoCarousel';
 import { ProductTile } from '../../components/shop/ProductTile';
 import { CartButton } from '../../components/shop/ShopKit';
 import { toast } from '../../components/shop/Toast';
-import { fetchCatalog, fetchCategories, fetchShopFarms } from '../../services/shop/api';
+import { fetchCatalog, fetchCategories, fetchOrders, fetchProductsByIds, fetchShopFarms } from '../../services/shop/api';
+import { useAuthStore } from '../../store/useAuthStore';
 import { ShopProduct } from '../../services/shop/types';
 import { useCart } from '../../hooks/shop/useCart';
 import { useShopStore } from '../../store/useShopStore';
@@ -34,6 +35,18 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
   const pincodeLabel = useShopStore(s => s.pincodeLabel);
   const pincode = useShopStore(s => s.pincode);
 
+  const signedIn = useAuthStore(s => !!s.user);
+  const recentlyViewed = useShopStore(s => s.recentlyViewed);
+  // "Buy again": products from past orders, most recent first.
+  const ordersQ = useQuery({ queryKey: ['shop', 'orders'], queryFn: fetchOrders, enabled: signedIn, staleTime: 5 * 60_000 });
+  const boughtIds = useMemo(
+    () => [...new Set((ordersQ.data ?? []).flatMap(o => o.items.map(i => i.product_id)).filter(Boolean))].slice(0, 12),
+    [ordersQ.data],
+  );
+  const buyAgainQ = useQuery({ queryKey: ['shop', 'buyAgain', boughtIds], queryFn: () => fetchProductsByIds(boughtIds), enabled: boughtIds.length > 0 });
+  const viewedIds = recentlyViewed.slice(0, 12);
+  const viewedQ = useQuery({ queryKey: ['shop', 'viewed', viewedIds], queryFn: () => fetchProductsByIds(viewedIds), enabled: viewedIds.length > 1, placeholderData: prev => prev });
+
   const categoriesQ = useQuery({ queryKey: ['shop', 'categories'], queryFn: fetchCategories });
   const farmsQ = useQuery({ queryKey: ['shop', 'farms'], queryFn: fetchShopFarms });
   const dealsQ = useQuery({ queryKey: ['shop', 'deals'], queryFn: () => fetchCatalog({ sort: 'discount', in_stock: true, limit: 8 }) });
@@ -49,7 +62,8 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
   const refreshing = allQ.isRefetching || categoriesQ.isRefetching;
   const refresh = useCallback(() => {
     categoriesQ.refetch(); farmsQ.refetch(); dealsQ.refetch(); newQ.refetch(); allQ.refetch();
-  }, [categoriesQ, farmsQ, dealsQ, newQ, allQ]);
+    if (signedIn) ordersQ.refetch();
+  }, [categoriesQ, farmsQ, dealsQ, newQ, allQ, ordersQ, signedIn]);
 
   const open = (p: ShopProduct) => navigation.navigate('ProductDetail', { handle: p.handle });
   const onAddError = (m: string) => toast.error(m);
@@ -60,11 +74,11 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
     { id: 'honey', tag: '🍯', title: t('shop.banner.honey'), subtitle: t('shop.banner.honeySub'), image: categoriesQ.data?.find(c => c.handle === 'honey-sweeteners')?.image ?? undefined, onPress: () => navigation.navigate('ProductList', { category: 'honey-sweeteners', title: t('shop.banner.honey') }) },
   ];
 
-  const rail = (title: string, products: ShopProduct[] | undefined, loading: boolean, onSeeAll: () => void) => (
+  const rail = (title: string, products: ShopProduct[] | undefined, loading: boolean, onSeeAll?: () => void) => (
     <View>
       <View style={styles.sectionHead}>
         <Text style={styles.sectionTitle}>{title}</Text>
-        <PressableScale onPress={onSeeAll} hitSlop={8}><Text style={styles.seeAll}>{t('shop.seeAll')}</Text></PressableScale>
+        {!!onSeeAll && <PressableScale onPress={onSeeAll} hitSlop={8}><Text style={styles.seeAll}>{t('shop.seeAll')}</Text></PressableScale>}
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.railContent}>
         {loading
@@ -80,8 +94,8 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
         title={t('shop.title')}
         subtitle={t('shop.tagline')}
         right={<View style={styles.headerRight}>
-          <PressableScale onPress={() => appNav.navigate('Orders')} style={styles.iconBtn} accessibilityLabel={t('shop.orders.title')}>
-            <Icon name="package-variant-closed" size={22} color={Colors.primaryDark} />
+          <PressableScale onPress={() => appNav.navigate('Wishlist')} style={styles.iconBtn} accessibilityLabel={t('shop.wishlist.title')}>
+            <Icon name="heart-outline" size={22} color={Colors.primaryDark} />
           </PressableScale>
           <CartButton count={count} onPress={() => appNav.navigate('Cart')} />
         </View>}
@@ -97,6 +111,12 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
           <Icon name="map-marker-outline" size={16} color={Colors.primary} />
           <Text style={styles.pinText} numberOfLines={1}>{pincode ? t('shop.deliverTo', { place: pincodeLabel ?? pincode }) : t('shop.setPincode')}</Text>
         </PressableScale>
+        {signedIn && (
+          <PressableScale style={styles.pinChip} onPress={() => appNav.navigate('Orders')} hitSlop={6} accessibilityLabel={t('shop.orders.title')}>
+            <Icon name="package-variant-closed" size={16} color={Colors.primary} />
+            <Text style={styles.pinText}>{t('shop.orders.title')}</Text>
+          </PressableScale>
+        )}
         <View style={styles.freeChip}>
           <Icon name="truck-fast-outline" size={15} color={Colors.primaryDark} />
           <Text style={styles.freeText}>{t('shop.freeDelivery', { amount: formatINR(FREE_DELIVERY_ABOVE) })}</Text>
@@ -116,6 +136,9 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
             </PressableScale>
           ))}
       </View>
+
+      {boughtIds.length > 0 && (buyAgainQ.data?.length ?? 1) > 0 && rail(t('shop.buyAgain'), buyAgainQ.data, buyAgainQ.isLoading, () => appNav.navigate('Orders'))}
+      {viewedIds.length > 1 && (viewedQ.data?.length ?? 1) > 0 && rail(t('shop.recentlyViewed'), viewedQ.data, viewedQ.isLoading)}
 
       <View style={styles.promise}>
         <Text style={styles.promiseTitle}>{t('shop.promise.title')}</Text>

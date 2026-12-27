@@ -33,6 +33,16 @@ export const SavedScreen: React.FC = () => {
         data={items}
         keyExtractor={i => `${i.kind}-${i.id}`}
         contentContainerStyle={styles.content}
+        ListHeaderComponent={
+          <PressableScale style={[styles.item, styles.wishRow]} onPress={() => navigation.navigate('Wishlist')} to={0.98}>
+            <View style={[styles.img, styles.wishIcon]}><Icon name="basket-outline" size={26} color={Colors.primaryDark} /></View>
+            <View style={styles.flex}>
+              <Text style={styles.title}>{t('shop.wishlist.title')}</Text>
+              <Text style={styles.sub} numberOfLines={1}>{t('shop.title')}</Text>
+            </View>
+            <Icon name="chevron-right" size={22} color={Colors.textMuted} />
+          </PressableScale>
+        }
         ListEmptyComponent={
           <View style={styles.empty}>
             <Text style={styles.emptyEmoji}>💚</Text>
@@ -58,6 +68,8 @@ export const SavedScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  wishRow: { borderWidth: 1, borderColor: Colors.primaryLight },
+  wishIcon: { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primaryLight },
   root: { flex: 1, backgroundColor: Colors.background },
   content: { paddingHorizontal: Spacing.lg, paddingBottom: 48 },
   flex: { flex: 1 },

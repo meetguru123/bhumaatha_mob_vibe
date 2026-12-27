@@ -37,6 +37,8 @@ import { CheckoutScreen } from '../screens/shop/CheckoutScreen';
 import { AddressFormScreen } from '../screens/shop/AddressFormScreen';
 import { OrderDetailScreen, OrdersScreen, OrderSuccessScreen } from '../screens/shop/OrderScreens';
 import { WriteReviewScreen } from '../screens/shop/WriteReviewScreen';
+import { ReportIssueScreen } from '../screens/shop/ReportIssueScreen';
+import { WishlistScreen } from '../screens/shop/WishlistScreen';
 import { SellerHomeScreen } from '../screens/seller/SellerHomeScreen';
 import { SellerApplyScreen } from '../screens/seller/SellerApplyScreen';
 import { SellerProductFormScreen } from '../screens/seller/SellerProductFormScreen';
@@ -127,6 +129,8 @@ export const MainNavigator = () => (
     <App.Screen name="Orders" component={OrdersScreen} />
     <App.Screen name="OrderDetail" component={OrderDetailScreen} />
     <App.Screen name="WriteReview" component={WriteReviewScreen} />
+    <App.Screen name="ReportIssue" component={ReportIssueScreen} />
+    <App.Screen name="Wishlist" component={WishlistScreen} />
     <App.Screen name="SellerHome" component={SellerHomeScreen} />
     <App.Screen name="SellerApply" component={SellerApplyScreen} />
     <App.Screen name="SellerProductForm" component={SellerProductFormScreen} />

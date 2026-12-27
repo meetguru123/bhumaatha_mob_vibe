@@ -17,7 +17,8 @@ import { PincodeCheck } from '../../components/shop/PincodeCheck';
 import { toast } from '../../components/shop/Toast';
 import { fetchMyReviews, fetchReviews, fetchShopProduct } from '../../services/shop/api';
 import { useCart } from '../../hooks/shop/useCart';
-import { useSavedStore } from '../../store/useSavedStore';
+import { useShopStore } from '../../store/useShopStore';
+import { WishHeart } from '../../components/shop/WishHeart';
 import { formatINR, sizedImage, nCount } from '../../utils/money';
 
 type Props = NativeStackScreenProps<MarketplaceTabParams, 'ProductDetail'>;
@@ -29,8 +30,7 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   const appNav = useAppNavigation();
   const { handle } = route.params;
   const { count, add, setQty, lineOf } = useCart();
-  const saved = useSavedStore(s => s.items.some(i => i.id === `product:${handle}`));
-  const toggleSave = useSavedStore(s => s.toggle);
+  const addViewed = useShopStore(s => s.addViewed);
 
   const q = useQuery({ queryKey: ['shop', 'product', handle], queryFn: () => fetchShopProduct(handle) });
   const product = q.data?.product;
@@ -42,6 +42,8 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   const [qty, setQtyLocal] = useState(1);
   const [imageIndex, setImageIndex] = useState(0);
   const [busy, setBusy] = useState<'add' | 'buy' | 'qty' | null>(null);
+
+  useEffect(() => { if (product?.id) addViewed(product.id); }, [product?.id, addViewed]);
 
   useEffect(() => {
     if (product && !variantId) setVariantId((product.variants.find(v => v.in_stock) ?? product.variants[0])?.id ?? null);
@@ -126,11 +128,7 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
               <PressableScale onPress={share} style={styles.roundBtn} accessibilityLabel={t('shop.share')}>
                 <Icon name="share-variant-outline" size={20} color={Colors.primaryDark} />
               </PressableScale>
-              <PressableScale
-                onPress={() => toggleSave({ id: `product:${handle}`, kind: 'product', title: product.title, subtitle: product.farm?.name, image: product.thumbnail ?? undefined })}
-                style={styles.roundBtn} accessibilityLabel="save" accessibilityState={{ selected: saved }}>
-                <Icon name={saved ? 'heart' : 'heart-outline'} size={21} color={saved ? Colors.error : Colors.primaryDark} />
-              </PressableScale>
+              <WishHeart productId={product.id} size={21} style={styles.roundBtn} />
               <CartButton count={count} onPress={() => appNav.navigate('Cart')} light />
             </View>
           </View>

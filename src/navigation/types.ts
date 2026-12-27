@@ -1,5 +1,5 @@
 import { NavigatorScreenParams } from '@react-navigation/native';
-import type { Address, SortKey } from '../services/shop/types';
+import type { Address, OrderIssue, Shipment, SortKey } from '../services/shop/types';
 
 export type OnboardingStackParams = {
   Splash: undefined;
@@ -69,6 +69,8 @@ export type AppStackParams = {
   Orders: undefined;
   OrderDetail: { orderId: string };
   WriteReview: { productId: string; title: string; thumbnail?: string | null };
+  ReportIssue: { orderId: string; shipment: Shipment; issues: OrderIssue[] };
+  Wishlist: undefined;
   // Farm shop (sellers)
   SellerHome: undefined;
   SellerApply: { edit?: boolean } | undefined;

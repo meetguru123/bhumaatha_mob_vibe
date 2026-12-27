@@ -13,8 +13,9 @@ import { SmartImage } from '../../components/common/SmartImage';
 import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { Notice, PrimaryButton, Row } from '../../components/shop/ShopKit';
 import { toast } from '../../components/shop/Toast';
-import { cancelOrder, fetchOrder, fetchOrders, fetchShipments } from '../../services/shop/api';
-import { Order, Shipment, ShipmentStatus } from '../../services/shop/types';
+import { cancelOrder, fetchOrder, fetchOrderIssues, fetchOrders, fetchProductsByIds, fetchShipments } from '../../services/shop/api';
+import { Order, OrderIssue, Shipment, ShipmentStatus } from '../../services/shop/types';
+import { useCart } from '../../hooks/shop/useCart';
 import { formatINR, nCount } from '../../utils/money';
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -86,7 +87,12 @@ export const OrdersScreen: React.FC<NativeStackScreenProps<AppStackParams, 'Orde
             </View>
             <View style={styles.orderFoot}>
               <Text style={styles.muted}>{t('shop.orders.items', nCount(o.items.reduce((n, i) => n + i.quantity, 0)))}</Text>
-              <Text style={styles.total}>{formatINR(o.total)}</Text>
+              <View style={styles.totalCol}>
+                <Text style={styles.total}>{formatINR(o.summary?.paid_total || o.total)}</Text>
+                {(o.summary?.refunded_total ?? 0) > 0 && (
+                  <Text style={styles.refundedSmall}>{`${t('shop.orders.refunded')} ${formatINR(o.summary!.refunded_total)}`}</Text>
+                )}
+              </View>
             </View>
           </PressableScale>
         )}
@@ -120,6 +126,40 @@ const Timeline: React.FC<{ s: Shipment }> = ({ s }) => {
   );
 };
 
+const ISSUE_WINDOW_DAYS = 7;
+
+/** Problem-report status for one package, or the "Report a problem" link while it can still be reported. */
+const ShipmentIssue: React.FC<{ s: Shipment; issues: OrderIssue[]; onReport: () => void }> = ({ s, issues, onReport }) => {
+  const { t } = useTranslation();
+  const latest = issues[0];
+  const since = s.delivered_at ?? s.shipped_at;
+  const inWindow = !!since && Date.now() - new Date(since).getTime() < ISSUE_WINDOW_DAYS * 86_400_000;
+  // Anything left to claim? Quantities in refunded or open reports are used up; rejected ones are not.
+  const claimed = new Map<string, number>();
+  issues.filter((i) => i.status !== 'rejected').forEach((i) => i.items.forEach((it) => claimed.set(it.line_item_id, (claimed.get(it.line_item_id) ?? 0) + it.quantity)));
+  const leftToClaim = s.items.some((it) => it.quantity > (claimed.get(it.line_item_id) ?? 0));
+  const canReport = (s.status === 'delivered' || s.status === 'shipped') && inWindow && latest?.status !== 'open' && leftToClaim;
+  return (
+    <>
+      {latest && (
+        <Notice
+          tone={latest.status === 'refunded' ? 'success' : latest.status === 'open' ? 'info' : 'warn'}
+          icon={latest.status === 'refunded' ? 'cash-refund' : latest.status === 'open' ? 'progress-clock' : 'information-outline'}
+          text={[t(`shop.issue.status.${latest.status}`, { amount: formatINR(latest.refund_amount ?? 0) }), latest.resolution_note].filter(Boolean).join(' — ')}
+          style={styles.mtSm}
+        />
+      )}
+      {canReport && (
+        <PressableScale style={styles.reportBtn} onPress={onReport} accessibilityRole="button">
+          <Icon name="alert-circle-outline" size={18} color={Colors.error} />
+          <Text style={styles.reportText}>{t('shop.issue.report')}</Text>
+          <Icon name="chevron-right" size={18} color={Colors.textMuted} />
+        </PressableScale>
+      )}
+    </>
+  );
+};
+
 export const OrderDetailScreen: React.FC<NativeStackScreenProps<AppStackParams, 'OrderDetail'>> = ({ navigation, route }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -127,7 +167,34 @@ export const OrderDetailScreen: React.FC<NativeStackScreenProps<AppStackParams, 
   const { orderId } = route.params;
   const orderQ = useQuery({ queryKey: ['shop', 'order', orderId], queryFn: () => fetchOrder(orderId) });
   const shipQ = useQuery({ queryKey: ['shop', 'shipments', orderId], queryFn: () => fetchShipments(orderId) });
+  const issuesQ = useQuery({ queryKey: ['shop', 'issues', orderId], queryFn: () => fetchOrderIssues(orderId) });
   const [cancelling, setCancelling] = useState(false);
+  const [reordering, setReordering] = useState(false);
+  const { add } = useCart();
+
+  /** Puts every item from this order that is still in stock back in the cart. */
+  const buyAgain = async () => {
+    if (!order) return;
+    setReordering(true);
+    try {
+      const products = await fetchProductsByIds([...new Set(order.items.map(i => i.product_id))]);
+      let added = 0;
+      for (const item of order.items) {
+        const product = products.find(p => p.id === item.product_id);
+        const variant = product?.variants.find(v => v.id === item.variant_id) ?? product?.variants.find(v => v.title === item.variant_title);
+        if (!product || !variant?.in_stock) continue;
+        const quantity = Math.min(item.quantity, variant.available_quantity ?? item.quantity);
+        if (quantity < 1) continue;
+        try { await add.mutateAsync({ product, variant, quantity }); added += 1; } catch { /* skip items that can't be added */ }
+      }
+      if (added === 0) toast.error(t('shop.reorderNone'));
+      else toast.success(t('shop.reordered', nCount(added)), { label: t('shop.goToCart'), onPress: () => navigation.navigate('Cart') });
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setReordering(false);
+    }
+  };
   const order = orderQ.data;
   const shipments = shipQ.data ?? [];
 
@@ -154,7 +221,8 @@ export const OrderDetailScreen: React.FC<NativeStackScreenProps<AppStackParams, 
     ]);
   };
 
-  const refresh = () => { orderQ.refetch(); shipQ.refetch(); };
+  const refresh = () => { orderQ.refetch(); shipQ.refetch(); issuesQ.refetch(); };
+  const issues = issuesQ.data ?? [];
 
   if (!order) {
     return (
@@ -173,7 +241,7 @@ export const OrderDetailScreen: React.FC<NativeStackScreenProps<AppStackParams, 
     <View style={styles.root}>
       <TopBar title={t('shop.orders.order', { id: order.display_id })} subtitle={t('shop.orders.placedOn', { date: fmtDate(order.created_at) })} onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={[styles.listPad, { paddingBottom: 40 + insets.bottom }]}
-        refreshControl={<RefreshControl refreshing={orderQ.isRefetching || shipQ.isRefetching} onRefresh={refresh} tintColor={Colors.primary} colors={[Colors.primary]} />}>
+        refreshControl={<RefreshControl refreshing={orderQ.isRefetching || shipQ.isRefetching || issuesQ.isRefetching} onRefresh={refresh} tintColor={Colors.primary} colors={[Colors.primary]} />}>
         {order.status === 'canceled' && <Notice tone="warn" text={`${t('shop.orders.status.canceled')} · ${t('shop.orders.refundNote')}`} style={styles.mb} />}
 
         {shipQ.isLoading && <SkeletonBox width="100%" height={160} borderRadius={Radius.md} />}
@@ -219,6 +287,8 @@ export const OrderDetailScreen: React.FC<NativeStackScreenProps<AppStackParams, 
                 </View>
               );
             })}
+            <ShipmentIssue s={s} issues={issues.filter(i => i.seller_order_id === s.id)}
+              onReport={() => navigation.navigate('ReportIssue', { orderId, shipment: s, issues: issues.filter(i => i.seller_order_id === s.id) })} />
           </View>
         ))}
 
@@ -228,7 +298,10 @@ export const OrderDetailScreen: React.FC<NativeStackScreenProps<AppStackParams, 
           {order.discount_total > 0 && <Row label={t('shop.cart.discount')} value={`− ${formatINR(order.discount_total)}`} tone="green" />}
           <Row label={t('shop.cart.delivery')} value={order.shipping_total === 0 ? t('shop.cart.free') : formatINR(order.shipping_total)} tone={order.shipping_total === 0 ? 'green' : undefined} />
           <View style={styles.divider} />
-          <Row label={t('shop.orders.paid')} value={formatINR(order.total)} strong />
+          <Row label={t('shop.orders.paid')} value={formatINR(order.summary?.paid_total || order.total)} strong />
+          {(order.summary?.refunded_total ?? 0) > 0 && (
+            <Row label={t('shop.orders.refunded')} value={`− ${formatINR(order.summary!.refunded_total)}`} tone="green" />
+          )}
         </View>
 
         {!!order.shipping_address && (
@@ -240,6 +313,9 @@ export const OrderDetailScreen: React.FC<NativeStackScreenProps<AppStackParams, 
           </View>
         )}
 
+        {order.items.length > 0 && (
+          <PrimaryButton label={t('shop.buyAgainAll')} icon="cart-arrow-down" variant={order.status === 'canceled' ? 'solid' : 'outline'} onPress={buyAgain} busy={reordering} style={styles.mb} />
+        )}
         {canCancel && <PrimaryButton label={t('shop.orders.cancel')} icon="close-circle-outline" variant="outline" onPress={confirmCancel} busy={cancelling} />}
         <PressableScale style={styles.help} onPress={() => Linking.openURL(`mailto:support@bhumata.in?subject=Order%20%23${order.display_id}`)}>
           <Icon name="lifebuoy" size={18} color={Colors.textMuted} />
@@ -272,6 +348,8 @@ const styles = StyleSheet.create({
   moreText: { fontWeight: '900', color: Colors.primary },
   orderFoot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 },
   total: { fontSize: FontSize.lg, fontWeight: '900', color: Colors.textMain },
+  totalCol: { alignItems: 'flex-end' },
+  refundedSmall: { fontSize: FontSize.xs, fontWeight: '700', color: Colors.success, marginTop: 2 },
   empty: { alignItems: 'center', padding: Spacing.xl, marginTop: 40 },
   emptyEmoji: { fontSize: 56 },
   emptyTitle: { fontSize: FontSize.lg, fontWeight: '900', color: Colors.textMain, marginTop: 10, textAlign: 'center' },
@@ -296,6 +374,8 @@ const styles = StyleSheet.create({
   itemPrice: { fontSize: FontSize.sm, fontWeight: '900', color: Colors.textMain },
   divider: { height: 1, backgroundColor: Colors.border, marginVertical: 8 },
   addr: { fontSize: FontSize.md, fontWeight: '800', color: Colors.textMain },
+  reportBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border },
+  reportText: { flex: 1, fontSize: FontSize.sm, fontWeight: '800', color: Colors.error },
   help: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 16, marginTop: 8 },
   helpText: { fontSize: FontSize.sm, color: Colors.textMuted, fontWeight: '700' },
   successRoot: { flex: 1, backgroundColor: Colors.primaryDark, alignItems: 'center', paddingHorizontal: Spacing.lg },

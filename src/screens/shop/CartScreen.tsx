@@ -13,7 +13,8 @@ import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { BottomBar, Notice, PrimaryButton, QtyStepper, Row } from '../../components/shop/ShopKit';
 import { toast } from '../../components/shop/Toast';
 import { useCart } from '../../hooks/shop/useCart';
-import { applyPromo, removePromo } from '../../services/shop/api';
+import { useQuery } from '@tanstack/react-query';
+import { applyPromo, fetchOffers, removePromo } from '../../services/shop/api';
 import { CartLineItem } from '../../services/shop/types';
 import { FREE_DELIVERY_ABOVE, STANDARD_DELIVERY_FEE } from '../../config/store';
 import { formatINR, sizedImage, nCount } from '../../utils/money';
@@ -55,16 +56,20 @@ export const CartScreen: React.FC<Props> = ({ navigation }) => {
     try { await setQty.mutateAsync({ lineId: line.id, quantity: n }); } catch (e) { toast.error((e as Error).message); } finally { setBusyLine(null); }
   };
 
-  const apply = async () => {
-    if (!cart || !code.trim()) return;
+  const offersQ = useQuery({ queryKey: ['shop', 'offers'], queryFn: fetchOffers, staleTime: 5 * 60_000 });
+  const offers = offersQ.data ?? [];
+
+  const apply = async (typed?: string) => {
+    const wanted = (typed ?? code).trim().toUpperCase();
+    if (!cart || !wanted) return;
     setPromoBusy(true);
     try {
-      const updated = await applyPromo(cart.id, code.trim().toUpperCase());
-      if (!updated.promotions?.some(p => p.code?.toUpperCase() === code.trim().toUpperCase())) {
+      const updated = await applyPromo(cart.id, wanted);
+      if (!updated.promotions?.some(p => p.code?.toUpperCase() === wanted)) {
         toast.error(t('shop.errors.generic'));
       } else {
         put(updated);
-        toast.success(t('shop.cart.applied', { code: code.trim().toUpperCase() }));
+        toast.success(t('shop.cart.applied', { code: wanted }));
         setCode('');
       }
     } catch (e) {
@@ -156,10 +161,30 @@ export const CartScreen: React.FC<Props> = ({ navigation }) => {
             <View style={styles.promoRow}>
               <Icon name="ticket-percent-outline" size={22} color={Colors.primary} />
               <TextInput value={code} onChangeText={setCode} placeholder={t('shop.cart.couponPh')} placeholderTextColor={Colors.textMuted}
-                autoCapitalize="characters" style={styles.promoInput} onSubmitEditing={apply} returnKeyType="done" />
-              <PressableScale onPress={apply} disabled={promoBusy || !code.trim()} hitSlop={8}>
+                autoCapitalize="characters" style={styles.promoInput} onSubmitEditing={() => apply()} returnKeyType="done" />
+              <PressableScale onPress={() => apply()} disabled={promoBusy || !code.trim()} hitSlop={8}>
                 {promoBusy ? <ActivityIndicator color={Colors.primary} /> : <Text style={[styles.applyText, !code.trim() && { opacity: 0.4 }]}>{t('shop.cart.apply')}</Text>}
               </PressableScale>
+            </View>
+          )}
+          {!promo && offers.length > 0 && (
+            <View style={styles.offers}>
+              <Text style={styles.offersTitle}>{t('shop.offers.title')}</Text>
+              {offers.map(o => {
+                const save = o.type === 'percentage' ? Math.round((itemTotal * o.value) / 100) : Math.min(o.value, itemTotal);
+                return (
+                  <PressableScale key={o.code} style={styles.offer} onPress={() => apply(o.code)} disabled={promoBusy} accessibilityLabel={`${t('shop.offers.apply')} ${o.code}`}>
+                    <View style={styles.offerCode}><Text style={styles.offerCodeText}>{o.code}</Text></View>
+                    <View style={styles.flex}>
+                      <Text style={styles.offerTitle}>{o.title}</Text>
+                      <Text style={styles.offerSub} numberOfLines={2}>
+                        {[save > 0 ? t('shop.cart.youSave', { amount: formatINR(save) }) : null, o.description, o.ends_at ? t('shop.offers.ends', { date: new Date(o.ends_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) }) : null].filter(Boolean).join(' · ')}
+                      </Text>
+                    </View>
+                    <Text style={styles.applyText}>{t('shop.offers.apply')}</Text>
+                  </PressableScale>
+                );
+              })}
             </View>
           )}
         </View>
@@ -213,6 +238,13 @@ const styles = StyleSheet.create({
   linePrice: { fontSize: FontSize.md, fontWeight: '900', color: Colors.textMain },
   lineMrp: { fontSize: 12, color: Colors.textMuted, textDecorationLine: 'line-through' },
   card: { backgroundColor: Colors.surface, borderRadius: Radius.md, padding: 16, marginBottom: 12, ...Shadow.sm },
+  offers: { marginTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border, paddingTop: 12, gap: 10 },
+  offersTitle: { fontSize: FontSize.sm, fontWeight: '800', color: Colors.textSecondary },
+  offer: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: Radius.sm, borderWidth: 1, borderStyle: 'dashed', borderColor: Colors.primary, backgroundColor: Colors.primaryLight },
+  offerCode: { backgroundColor: Colors.surface, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 },
+  offerCodeText: { fontSize: 12, fontWeight: '900', color: Colors.primaryDark, letterSpacing: 0.5 },
+  offerTitle: { fontSize: FontSize.sm, fontWeight: '800', color: Colors.textMain },
+  offerSub: { fontSize: 12, color: Colors.textMuted, marginTop: 2 },
   promoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   promoInput: { flex: 1, fontSize: FontSize.md, color: Colors.textMain, padding: 0, fontWeight: '700' },
   applyText: { fontSize: FontSize.sm, fontWeight: '900', color: Colors.primary },

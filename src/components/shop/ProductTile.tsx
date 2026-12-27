@@ -9,6 +9,7 @@ import { ShopProduct } from '../../services/shop/types';
 import { useCart } from '../../hooks/shop/useCart';
 import { sizedImage } from '../../utils/money';
 import { PriceTag, QtyStepper, Stars } from './ShopKit';
+import { WishHeart } from './WishHeart';
 
 type Props = {
   product: ShopProduct;
@@ -44,6 +45,7 @@ export const ProductTile: React.FC<Props> = ({ product, onPress, width, onAddErr
         {!product.in_stock && (
           <View style={styles.soldOut}><Text style={styles.soldOutText}>{t('shop.outOfStock')}</Text></View>
         )}
+        <WishHeart productId={product.id} size={16} quiet style={styles.heart} />
       </View>
       <View style={styles.body}>
         {!!product.farm && (
@@ -81,6 +83,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: Colors.surface, borderRadius: Radius.md, overflow: 'hidden', ...Shadow.sm },
   imageWrap: { aspectRatio: 1, backgroundColor: Colors.primaryLight },
   image: { width: '100%', height: '100%' },
+  heart: { position: 'absolute', top: 6, right: 6 },
   offBadge: { position: 'absolute', top: 8, left: 8, backgroundColor: Colors.success, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6 },
   offText: { color: '#fff', fontSize: 10, fontWeight: '900' },
   soldOut: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(255,255,255,0.65)', alignItems: 'center', justifyContent: 'center' },

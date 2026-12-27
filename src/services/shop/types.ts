@@ -181,6 +181,7 @@ export interface OrderItem {
   thumbnail: string | null;
   product_id: string;
   product_handle?: string | null;
+  variant_id?: string | null;
   variant_title: string | null;
   quantity: number;
   unit_price: number;
@@ -202,6 +203,8 @@ export interface Order {
   shipping_total: number;
   discount_total: number;
   total: number;
+  /** Money actually taken and given back; refunds show up here (they also lower `total`). */
+  summary?: { paid_total: number; refunded_total: number };
   shipping_address: Address | null;
 }
 
@@ -309,4 +312,34 @@ export interface SellerProductInput {
   status?: 'published' | 'draft';
   details?: Record<string, string> | null;
   variants: { title: string; price: number; mrp?: number | null; stock: number }[];
+}
+
+// ── After the order: problem reports, offers ────────────────────────────
+
+export type IssueReason = 'damaged' | 'missing' | 'wrong_item' | 'quality' | 'expired' | 'other';
+
+export interface OrderIssue {
+  id: string;
+  order_id: string;
+  seller_order_id: string;
+  farm_name: string | null;
+  reason: IssueReason;
+  description: string | null;
+  photos: string[] | null;
+  items: { line_item_id: string; title: string; variant_title: string | null; quantity: number; amount: number }[];
+  requested_amount: number;
+  status: 'open' | 'refunded' | 'rejected';
+  refund_amount: number | null;
+  resolution_note: string | null;
+  resolved_at: string | null;
+  created_at: string;
+}
+
+export interface Offer {
+  code: string;
+  type: 'percentage' | 'fixed';
+  value: number;
+  title: string;
+  description: string | null;
+  ends_at: string | null;
 }

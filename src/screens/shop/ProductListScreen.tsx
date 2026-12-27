@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -16,6 +16,9 @@ import { toast } from '../../components/shop/Toast';
 import { fetchCatalog } from '../../services/shop/api';
 import { SortKey } from '../../services/shop/types';
 import { useCart } from '../../hooks/shop/useCart';
+
+/** Two tiles per row; fixed width so a lone last tile doesn't stretch across the row. */
+const TILE_W = (Dimensions.get('window').width - Spacing.lg * 2 - 12) / 2;
 
 type Props = NativeStackScreenProps<MarketplaceTabParams, 'ProductList'>;
 const SORTS: SortKey[] = ['newest', 'discount', 'price_asc', 'price_desc', 'rating'];
@@ -67,7 +70,7 @@ export const ProductListScreen: React.FC<Props> = ({ navigation, route }) => {
         removeClippedSubviews
         columnWrapperStyle={styles.row}
         renderItem={({ item }) => (
-          <ProductTile product={item} onPress={() => navigation.navigate('ProductDetail', { handle: item.handle })} onAddError={m => toast.error(m)} />
+          <ProductTile product={item} width={TILE_W} onPress={() => navigation.navigate('ProductDetail', { handle: item.handle })} onAddError={m => toast.error(m)} />
         )}
         onEndReachedThreshold={0.4}
         onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}

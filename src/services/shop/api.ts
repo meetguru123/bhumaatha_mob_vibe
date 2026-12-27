@@ -1,6 +1,6 @@
 import { storeAuth, storeGet, StoreError } from '../../lib/medusa';
 import {
-  Address, Cart, EarningEntry, Order, PaymentSession, PincodeInfo, Review, ReviewSummary, SellerFarm, SellerOrder,
+  Address, Cart, EarningEntry, IssueReason, Offer, Order, OrderIssue, PaymentSession, PincodeInfo, Review, ReviewSummary, SellerFarm, SellerOrder,
   SellerProductInput, SellerSummary, Shipment, ShipmentStatus, ShippingOption, ShopCategory, ShopFarm,
   ShopProduct, SortKey,
 } from './types';
@@ -29,6 +29,14 @@ export const fetchCatalog = (p: CatalogParams = {}) =>
   storeGet<{ products: ShopProduct[]; count: number; offset: number; limit: number }>(
     `/store/catalog/products${qs({ ...p, ids: p.ids?.join(','), limit: p.limit ?? 20, offset: p.offset ?? 0 })}`,
   );
+
+/** Products in the given order (wishlist, recently viewed, buy again). Missing / unpublished ones are dropped. */
+export const fetchProductsByIds = async (ids: string[]) => {
+  if (!ids.length) return [];
+  const { products } = await fetchCatalog({ ids: ids.slice(0, 100), limit: Math.min(ids.length, 100) });
+  const byId = new Map(products.map(p => [p.id, p]));
+  return ids.map(id => byId.get(id)).filter((p): p is ShopProduct => !!p);
+};
 
 export const fetchShopProduct = (handle: string) =>
   storeGet<{ product: ShopProduct; related: ShopProduct[] }>(`/store/catalog/products/${encodeURIComponent(handle)}`);
@@ -139,7 +147,7 @@ export const saveAddress = async (address: Address) => {
 
 export const deleteAddress = (id: string) => storeAuth('DELETE', `/store/customers/me/addresses/${id}`);
 
-const ORDER_FIELDS = '*items,*shipping_address,+fulfillment_status,+payment_status,+item_total,+item_subtotal,+shipping_total,+discount_total,+total';
+const ORDER_FIELDS = '*items,*shipping_address,+fulfillment_status,+payment_status,+item_total,+item_subtotal,+shipping_total,+discount_total,+total,+summary';
 
 export const fetchOrders = async () =>
   (await storeAuth<{ orders: Order[] }>('GET', `/store/orders?limit=50&order=-created_at&fields=${encodeURIComponent(ORDER_FIELDS)}`)).orders;
@@ -152,6 +160,27 @@ export const fetchShipments = async (orderId: string) =>
 
 export const cancelOrder = (orderId: string, reason?: string) =>
   storeAuth<{ cancelled: boolean }>('POST', `/store/customers/me/orders/${orderId}/cancel`, { reason });
+
+export const fetchOrderIssues = async (orderId: string) =>
+  (await storeAuth<{ issues: OrderIssue[] }>('GET', `/store/customers/me/orders/${orderId}/issues`)).issues;
+
+export const reportOrderIssue = (
+  orderId: string,
+  input: { seller_order_id: string; reason: IssueReason; description?: string; photos?: string[]; items: { line_item_id: string; quantity: number }[] },
+) => storeAuth<{ issue: OrderIssue }>('POST', `/store/customers/me/orders/${orderId}/issues`, input);
+
+// ── Offers & wishlist ────────────────────────────────────────────────────
+
+export const fetchOffers = async () => (await storeGet<{ offers: Offer[] }>('/store/offers')).offers;
+
+/** The wishlist lives on the customer (metadata.wishlist = product ids), so it follows the user across devices. */
+export const fetchWishlistIds = async () => {
+  const { customer } = await storeAuth<{ customer: { metadata: Record<string, unknown> | null } }>('GET', '/store/customers/me?fields=metadata');
+  const ids = customer.metadata?.wishlist;
+  return Array.isArray(ids) ? (ids as string[]) : [];
+};
+
+export const saveWishlistIds = (ids: string[]) => storeAuth('POST', '/store/customers/me', { metadata: { wishlist: ids } });
 
 // ── Seller (a customer who owns a farm shop) ────────────────────────────
 

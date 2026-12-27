@@ -135,7 +135,7 @@ export default {
     trackShipment: 'Track shipment', via: 'via {{courier}}', tracking: 'Tracking no. {{no}}',
     cancel: 'Cancel order', cancelConfirm: 'Cancel this order?', cancelBody: 'You will get a full refund to your original payment method in 5–7 working days.',
     cancelKeep: 'Keep order', cancelYes: 'Yes, cancel', cancelled: 'Order cancelled. Your refund is on its way.',
-    cancelledBy: 'Cancelled: {{reason}}', rate: 'Rate', paid: 'Paid', refundNote: 'Refunded to your original payment method',
+    cancelledBy: 'Cancelled: {{reason}}', rate: 'Rate', paid: 'Paid', refunded: 'Refunded', refundNote: 'Refunded to your original payment method',
     help: 'Need help? Contact BHUMATA support',
   },
 
@@ -173,6 +173,24 @@ export default {
     },
     earningsTitle: 'Earnings', earningsSub: 'BHUMATA fee is {{rate}}% of the item price. Payouts are sent weekly after delivery.',
     payoutStatus: { unpaid: 'Due', processing: 'Processing', paid: 'Paid', void: 'Cancelled' }, ref: 'Ref {{ref}}', noEarnings: 'Your earnings will show here after your first sale.',
+  },
+
+  wishlist: {
+    title: 'My wishlist', empty: 'Nothing saved yet', emptySub: 'Tap ♡ on any product to keep it here for later.',
+    saved: 'Saved to your wishlist', removed: 'Removed from wishlist', signIn: 'Sign in to save products',
+  },
+  buyAgain: 'Buy again', buyAgainAll: 'Buy these again', reordered: '{{count}} items added to your cart', reordered_one: '1 item added to your cart',
+  reorderNone: "These items aren't available right now.",
+  recentlyViewed: 'Recently viewed',
+  offers: { title: 'Available offers', apply: 'Apply', ends: 'Till {{date}}', tapToApply: 'Tap an offer to apply it' },
+  issue: {
+    report: 'Report a problem', title: 'Report a problem', which: 'Which items had a problem?', what: 'What went wrong?',
+    reasons: { damaged: 'Damaged or leaking', missing: 'Item missing', wrong_item: 'Wrong item sent', quality: 'Poor quality / not fresh', expired: 'Expired', other: 'Something else' },
+    describe: 'Tell us more (optional)', describePh: 'e.g. The jar was cracked and oil had leaked', photos: 'Photos help us refund faster', addPhoto: 'Add photo',
+    refundUpTo: 'Refund up to {{amount}}', submit: 'Send report', sent: "Report sent. We'll get back to you within 24 hours.",
+    pickItems: 'Choose at least one item', pickReason: 'Choose what went wrong',
+    window: 'You can report problems up to 7 days after delivery.',
+    status: { open: "We're reviewing your report", refunded: 'Refunded {{amount}}', rejected: 'Report closed without refund' },
   },
 
   errors: {
