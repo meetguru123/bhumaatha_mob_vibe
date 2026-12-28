@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { Colors, FontSize, Radius, Spacing } from '../../constants/theme';
+import { Colors, FontSize, Radius } from '../../constants/theme';
 import { PressableScale } from '../common/PressableScale';
 import { PrimaryButton } from '../shop/ShopKit';
+import { BottomSheet } from '../common/BottomSheet';
 import { fmtDay, isoDay, nightsBetween } from '../../services/api/stays';
 
 const WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -68,7 +68,6 @@ export const DateRangeField: React.FC<{
   minNights?: number;
 }> = ({ checkIn, checkOut, onChange, minNights = 1 }) => {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [a, setA] = useState<string | null>(checkIn);
   const [b, setB] = useState<string | null>(checkOut);
@@ -106,9 +105,8 @@ export const DateRangeField: React.FC<{
         </View>
       </PressableScale>
 
-      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
-        <PressableScale style={styles.scrim} onPress={() => setOpen(false)} to={1} accessibilityLabel={t('st.close')} />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
+      <BottomSheet visible={open} onClose={() => setOpen(false)}>
+        <View>
           <Text style={styles.sheetTitle}>{a && b ? t('st.dates') : a ? t('st.pickCheckOut') : t('st.pickCheckIn')}</Text>
           <MonthGrid month={month} onMonth={setMonth} min={today} onPick={pick}
             tone={d => (d === a ? 'start' : d === b ? 'end' : a && b && d > a && d < b ? 'mid' : null)} />
@@ -119,7 +117,7 @@ export const DateRangeField: React.FC<{
           </Text>
           <PrimaryButton label={t('st.done')} icon="check" disabled={!a || !b || tooShort} onPress={() => { onChange(a!, b!); setOpen(false); }} />
         </View>
-      </Modal>
+      </BottomSheet>
     </View>
   );
 };
@@ -130,8 +128,6 @@ const styles = StyleSheet.create({
   small: { fontSize: FontSize.xs, fontWeight: '800', color: Colors.textMuted },
   value: { fontSize: FontSize.md, color: Colors.textMain, fontWeight: '800', marginTop: 2 },
   placeholder: { color: Colors.textMuted, fontWeight: '500' },
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
-  sheet: { backgroundColor: Colors.background, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: Spacing.lg, paddingTop: 16 },
   sheetTitle: { fontSize: FontSize.lg, fontWeight: '900', color: Colors.textMain, marginBottom: 8 },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   navBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primaryLight },

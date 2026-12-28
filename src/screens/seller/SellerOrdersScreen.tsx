@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Modal, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,6 +12,7 @@ import { PressableScale } from '../../components/common/PressableScale';
 import { SmartImage } from '../../components/common/SmartImage';
 import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { Notice, PrimaryButton } from '../../components/shop/ShopKit';
+import { BottomSheet } from '../../components/common/BottomSheet';
 import { toast } from '../../components/shop/Toast';
 import { fetchSellerOrders, updateSellerOrder } from '../../services/shop/api';
 import { SellerOrder, ShipmentStatus } from '../../services/shop/types';
@@ -127,10 +128,8 @@ export const SellerOrdersScreen: React.FC<Props> = ({ navigation, route }) => {
         )}
       />
 
-      <Modal visible={!!shipFor} transparent animationType="slide" onRequestClose={() => setShipFor(null)} statusBarTranslucent>
-        <KeyboardAvoidingView style={styles.sheetWrap} behavior="padding">
-          <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
-            <Text style={styles.sheetTitle}>{t('shop.seller.order.shipTitle')}</Text>
+      <BottomSheet visible={!!shipFor} onClose={() => setShipFor(null)} title={t('shop.seller.order.shipTitle')}>
+          <View>
             <Field label={t('shop.seller.order.courier')} placeholder={t('shop.seller.order.courierPh')} value={courier} onChangeText={setCourier} />
             <Field label={t('shop.seller.order.trackingNo')} value={trackingNo} onChangeText={setTrackingNo} autoCapitalize="characters" />
             <Field label={t('shop.seller.order.trackingUrl')} value={trackingUrl} onChangeText={setTrackingUrl} autoCapitalize="none" keyboardType="url" />
@@ -141,13 +140,10 @@ export const SellerOrdersScreen: React.FC<Props> = ({ navigation, route }) => {
                 onPress={() => shipFor && move(shipFor, { status: 'shipped', courier: courier.trim() || undefined, tracking_number: trackingNo.trim() || undefined, tracking_url: trackingUrl.trim() || undefined })} />
             </View>
           </View>
-        </KeyboardAvoidingView>
-      </Modal>
+      </BottomSheet>
 
-      <Modal visible={!!cancelFor} transparent animationType="slide" onRequestClose={() => setCancelFor(null)} statusBarTranslucent>
-        <KeyboardAvoidingView style={styles.sheetWrap} behavior="padding">
-          <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
-            <Text style={styles.sheetTitle}>{t('shop.seller.order.cancelTitle')}</Text>
+      <BottomSheet visible={!!cancelFor} onClose={() => setCancelFor(null)} title={t('shop.seller.order.cancelTitle')}>
+          <View>
             <Notice tone="warn" text={t('shop.seller.order.cancelNote')} />
             <Field label={t('shop.seller.order.cancelReason')} placeholder={t('shop.seller.order.cancelReasonPh')} value={reason} onChangeText={setReason} multiline />
             {!!modalError && <Notice tone="error" text={modalError} style={styles.mtSm} />}
@@ -157,8 +153,7 @@ export const SellerOrdersScreen: React.FC<Props> = ({ navigation, route }) => {
                 onPress={() => cancelFor && move(cancelFor, { status: 'cancelled', cancel_reason: reason.trim() })} />
             </View>
           </View>
-        </KeyboardAvoidingView>
-      </Modal>
+      </BottomSheet>
     </View>
   );
 };
@@ -195,8 +190,5 @@ const styles = StyleSheet.create({
   track: { fontSize: FontSize.sm, color: Colors.textSecondary, marginTop: 10, fontWeight: '700' },
   actions: { flexDirection: 'row', gap: 10, marginTop: 12 },
   cancelBtn: { width: 54, height: 54, borderRadius: Radius.md, borderWidth: 1.5, borderColor: '#F5C2C4', alignItems: 'center', justifyContent: 'center' },
-  sheetWrap: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(6,24,16,0.5)' },
-  sheet: { backgroundColor: Colors.background, borderTopLeftRadius: Radius.lg, borderTopRightRadius: Radius.lg, padding: Spacing.lg },
-  sheetTitle: { fontSize: FontSize.xl, fontWeight: '900', color: Colors.textMain, marginBottom: 6 },
   sheetActions: { flexDirection: 'row', gap: 10, marginTop: 18 },
 });

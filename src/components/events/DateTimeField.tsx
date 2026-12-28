@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { Colors, FontSize, Radius, Spacing } from '../../constants/theme';
+import { Colors, FontSize, Radius } from '../../constants/theme';
 import { PressableScale } from '../common/PressableScale';
 import { PrimaryButton } from '../shop/ShopKit';
+import { BottomSheet } from '../common/BottomSheet';
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 const MINUTES = [0, 15, 30, 45];
@@ -30,7 +30,6 @@ export const DateTimeField: React.FC<{
   defaultHour?: number;
 }> = ({ label, value, onChange, minDate, required, clearable, hint, defaultHour = 9 }) => {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Date | null>(value);
   const [month, setMonth] = useState(() => {
@@ -84,9 +83,8 @@ export const DateTimeField: React.FC<{
       </PressableScale>
       {!!hint && <Text style={styles.hint}>{hint}</Text>}
 
-      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
-        <PressableScale style={styles.scrim} onPress={() => setOpen(false)} to={1} accessibilityLabel={t('ev.close')} />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
+      <BottomSheet visible={open} onClose={() => setOpen(false)}>
+        <View>
           <View style={styles.monthRow}>
             <PressableScale style={styles.navBtn} onPress={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} accessibilityLabel="Previous month">
               <Icon name="chevron-left" size={24} color={Colors.primaryDark} />
@@ -142,7 +140,7 @@ export const DateTimeField: React.FC<{
           <PrimaryButton label={t('ev.form.done')} icon="check" disabled={!draft || tooEarly}
             onPress={() => { onChange(draft); setOpen(false); }} />
         </View>
-      </Modal>
+      </BottomSheet>
     </View>
   );
 };
@@ -157,8 +155,6 @@ const styles = StyleSheet.create({
   value: { flex: 1, fontSize: FontSize.md, color: Colors.textMain, fontWeight: '600' },
   placeholder: { color: Colors.textMuted, fontWeight: '400' },
   hint: { fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 6, lineHeight: 17 },
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
-  sheet: { backgroundColor: Colors.background, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: Spacing.lg, paddingTop: 16 },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   navBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primaryLight },
   monthText: { fontSize: FontSize.lg, fontWeight: '900', color: Colors.textMain },

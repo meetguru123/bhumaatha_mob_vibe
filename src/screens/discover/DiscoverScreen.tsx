@@ -21,6 +21,7 @@ import { ForestSpace } from '../../services/api/forestSpaces';
 import { StatusScrim } from '../../components/common/StatusScrim';
 import { VerifiedSheet } from '../../components/common/VerifiedSheet';
 import { formatKm, sortByDistance, useUserLocation } from '../../lib/geo';
+import { FadeIn } from '../../components/common/FadeIn';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'DiscoverScreen'>;
 type Tab = 'farms' | 'events' | 'seeds' | 'forest';
@@ -221,7 +222,7 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
         numColumns={tab === 'seeds' ? 2 : 1}
         columnWrapperStyle={tab === 'seeds' ? styles.gridRow : undefined}
         keyExtractor={i => i.id}
-        renderItem={renderItem}
+        renderItem={info => <FadeIn index={info.index}>{renderItem(info)}</FadeIn>}
         ListHeaderComponent={header}
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"

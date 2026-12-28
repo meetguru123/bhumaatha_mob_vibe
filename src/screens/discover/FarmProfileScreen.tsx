@@ -10,7 +10,7 @@ import { Colors, FontSize, Radius, Shadow, Spacing } from '../../constants/theme
 import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { DetailHero } from '../../components/common/DetailHero';
 import { PressableScale } from '../../components/common/PressableScale';
-import { StatusScrim } from '../../components/common/StatusScrim';
+import { CollapsingBar } from '../../components/common/CollapsingBar';
 import { VerifiedSheet } from '../../components/common/VerifiedSheet';
 import { NatureScene } from '../../components/nature/NatureScene';
 import { getCategoryByKey } from '../../constants/categories';
@@ -86,6 +86,7 @@ export const FarmProfileScreen: React.FC<Props> = ({ navigation, route }) => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}>
         <DetailHero
+          scrollY={scrollY}
           images={farm.images}
           onBack={() => navigation.goBack()}
           badge={farm.verified ? t('farmDetail.verifiedBadge') : undefined}
@@ -182,7 +183,7 @@ export const FarmProfileScreen: React.FC<Props> = ({ navigation, route }) => {
           <ReviewsSection type="farm" id={farmId} />
         </View>
       </Animated.ScrollView>
-      <StatusScrim scrollY={scrollY} until={380} />
+      <CollapsingBar scrollY={scrollY} title={farm.name} onBack={() => navigation.goBack()} />
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 14 }]}>
         <PressableScale style={styles.iconBtn} onPress={() => openMaps(farm.lat, farm.lng, farm.name)} accessibilityLabel={t('farmDetail.directions')}>

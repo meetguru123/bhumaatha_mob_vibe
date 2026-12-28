@@ -48,7 +48,50 @@ const isUsable = (token: string | undefined): token is string => {
 
 let inflight: Promise<string> | null = null;
 
+// ── Waking the store ─────────────────────────────────────────────────────
+// The store runs on a free server that sleeps after ~15 idle minutes and needs up to a
+// minute to start again. The app pings it early (launch, opening the Shop) and every
+// request waits for that ping, so a cold start is one longer load instead of an error.
+const AWAKE_FOR = 10 * 60_000;
+let awakeAt = 0;
+let waking: Promise<void> | null = null;
+let wakingNow = false;
+const wakeListeners = new Set<(w: boolean) => void>();
+const setWaking = (w: boolean) => { wakingNow = w; wakeListeners.forEach(l => l(w)); };
+
+/** True while the app is waiting for a sleeping store to start. */
+export const isStoreWaking = () => wakingNow;
+export const onStoreWaking = (l: (w: boolean) => void) => { wakeListeners.add(l); return () => { wakeListeners.delete(l); }; };
+
+/** Make sure the store is awake. Safe to call often: it pings at most once every few minutes. */
+export function wakeStore(): Promise<void> {
+  if (Date.now() - awakeAt < AWAKE_FOR) return Promise.resolve();
+  if (waking) return waking;
+  waking = (async () => {
+    // Show the "waking up" note only if the ping is slow, so a warm store shows nothing.
+    const slow = setTimeout(() => setWaking(true), 2500);
+    try {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 90_000);
+        try {
+          const res = await fetch(`${STORE_API_URL}/health`, { signal: controller.signal });
+          if (res.ok) { awakeAt = Date.now(); return; }
+        } catch { /* still starting, or offline: try once more */ } finally {
+          clearTimeout(timer);
+        }
+      }
+    } finally {
+      clearTimeout(slow);
+      setWaking(false);
+      waking = null;
+    }
+  })();
+  return waking;
+}
+
 async function raw<T>(method: string, path: string, body?: unknown, token?: string): Promise<T> {
+  await wakeStore();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 30_000);
   try {
@@ -62,6 +105,7 @@ async function raw<T>(method: string, path: string, body?: unknown, token?: stri
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: controller.signal,
     });
+    awakeAt = Date.now(); // any answer at all means the store is up
     const text = await res.text();
     const json = text ? JSON.parse(text) : {};
     if (!res.ok) {
@@ -70,6 +114,7 @@ async function raw<T>(method: string, path: string, body?: unknown, token?: stri
     return json as T;
   } catch (e) {
     if (e instanceof StoreError) throw e;
+    awakeAt = 0; // the store may have gone back to sleep: the next request wakes it first
     if ((e as Error).name === 'AbortError') throw new StoreError('The store is taking too long to respond. Check your internet and try again.', 0, 'timeout');
     throw new StoreError("Couldn't reach the store. Check your internet and try again.", 0, 'network');
   } finally {
@@ -116,8 +161,14 @@ export function clearStoreSession() {
 export const getCustomerId = (): string | undefined => decode(storage.getString(TOKEN_KEY) ?? '').actor_id;
 
 /** Public request (catalog, farms…). */
-export function storeGet<T>(path: string): Promise<T> {
-  return raw<T>('GET', path);
+export async function storeGet<T>(path: string): Promise<T> {
+  try {
+    return await raw<T>('GET', path);
+  } catch (e) {
+    // A dropped connection while the store was starting: wake it and ask once more.
+    if (e instanceof StoreError && e.status === 0) return raw<T>('GET', path);
+    throw e;
+  }
 }
 
 /** Request as the signed-in customer. Retries once with a fresh token if it was rejected. */

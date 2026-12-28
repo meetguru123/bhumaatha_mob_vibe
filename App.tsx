@@ -10,6 +10,7 @@ import { useAuthStore } from './src/store/useAuthStore';
 import { navigationRef } from './src/navigation/navigationRef';
 import { useNotificationStore } from './src/store/useNotificationStore';
 import { startPush } from './src/lib/push';
+import { wakeStore } from './src/lib/medusa';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,6 +28,9 @@ function App() {
   const isLoggedIn = useAuthStore(s => s.isLoggedIn);
   const userId = useAuthStore(s => s.user?.id);
   const startAlerts = useNotificationStore(s => s.start);
+
+  // Start waking the store now, so it is ready by the time someone opens the Shop.
+  useEffect(() => { wakeStore().catch(() => {}); }, []);
 
   useEffect(() => {
     const unsubscribe = initSupabaseAuth();

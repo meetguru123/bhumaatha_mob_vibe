@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { FlatList, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState, useRef } from 'react';
+import { Animated, FlatList, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import { Colors, FontSize, Radius, Shadow, Spacing } from '../../constants/theme
 import { fetchStay, fmtClock, quoteStay, Room, Stay } from '../../services/api/stays';
 import { useAuthStore } from '../../store/useAuthStore';
 import { DetailHero } from '../../components/common/DetailHero';
+import { CollapsingBar } from '../../components/common/CollapsingBar';
 import { PressableScale } from '../../components/common/PressableScale';
 import { SmartImage } from '../../components/common/SmartImage';
 import { BottomBar, Notice, PrimaryButton } from '../../components/shop/ShopKit';
@@ -138,6 +139,8 @@ export const StayDetailScreen: React.FC<Props> = ({ navigation, route }) => {
     enabled: !!roomId && !!checkIn && !!checkOut,
   });
 
+  const scrollY = useRef(new Animated.Value(0)).current;
+
   if (isLoading && !stay) return <DetailSkeleton />;
   if (!stay) return <NotFound label={t('st.title')} onBack={() => navigation.goBack()} />;
 
@@ -166,8 +169,9 @@ export const StayDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })} scrollEventThrottle={16} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <DetailHero
+          scrollY={scrollY}
           images={stay.farmPhotos.length ? stay.farmPhotos : stay.gallery}
           height={320}
           onBack={() => navigation.goBack()}
@@ -257,7 +261,8 @@ export const StayDetailScreen: React.FC<Props> = ({ navigation, route }) => {
 
           <ReviewsSection type="stay" id={stayId} />
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <CollapsingBar scrollY={scrollY} title={stay.name} heroHeight={320} onBack={() => navigation.goBack()} />
       {!hosting && rooms.length > 0 && (
         <BottomBar bottomInset={insets.bottom}>
           <View style={styles.flex}>

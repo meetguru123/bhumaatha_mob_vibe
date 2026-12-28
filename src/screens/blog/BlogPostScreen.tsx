@@ -1,5 +1,5 @@
-import React from 'react';
-import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import React, { useRef } from 'react';
+import { Animated, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import { AppStackParams } from '../../navigation/types';
 import { Colors, FontSize, Radius, Spacing } from '../../constants/theme';
 import { fetchBlogPost } from '../../services/api/blog';
 import { DetailHero } from '../../components/common/DetailHero';
+import { CollapsingBar } from '../../components/common/CollapsingBar';
 import { BlogBody } from '../../components/blog/BlogBody';
 import { DetailSkeleton, NotFound } from '../discover/FarmProfileScreen';
 import { shareText } from '../../lib/contact';
@@ -20,6 +21,8 @@ export const BlogPostScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t, i18n } = useTranslation();
   const { data: post, isLoading } = useQuery({ queryKey: ['blogPost', id, i18n.language], queryFn: () => fetchBlogPost(id, i18n.language) });
 
+  const scrollY = useRef(new Animated.Value(0)).current;
+
   if (isLoading) return <DetailSkeleton />;
   if (!post) return <NotFound label={t('eg.bl.notFound')} onBack={() => navigation.goBack()} />;
 
@@ -27,8 +30,9 @@ export const BlogPostScreen: React.FC<Props> = ({ navigation, route }) => {
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })} scrollEventThrottle={16} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <DetailHero
+          scrollY={scrollY}
           images={post.cover ? [post.cover] : []}
           fallback={FALLBACK}
           height={300}
@@ -48,7 +52,8 @@ export const BlogPostScreen: React.FC<Props> = ({ navigation, route }) => {
             </View>
           )}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <CollapsingBar scrollY={scrollY} title={post.title} heroHeight={300} onBack={() => navigation.goBack()} />
     </View>
   );
 };

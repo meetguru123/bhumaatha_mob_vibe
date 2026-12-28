@@ -14,6 +14,7 @@ import { fetchMuteUntil, fetchPosts } from '../../services/api/community';
 import { ReportSheet } from '../../components/community/ReportSheet';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { useAuthStore } from '../../store/useAuthStore';
+import { FadeIn } from '../../components/common/FadeIn';
 
 type Props = NativeStackScreenProps<CommunityTabParams, 'CommunityScreen'>;
 
@@ -76,10 +77,10 @@ export const CommunityScreen: React.FC<Props> = ({ navigation }) => {
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={Colors.primary} colors={[Colors.primary]} />}
-        renderItem={({ item }) => (
-          <View style={styles.pad}>
+        renderItem={({ item, index }) => (
+          <FadeIn index={index} style={styles.pad}>
             <PostCard post={item} onPress={() => navigation.navigate('PostDetail', { postId: item.id })} onReport={() => setReporting(item.id)} />
-          </View>
+          </FadeIn>
         )}
         ListEmptyComponent={isLoading
           ? <View style={styles.pad}>{[0, 1].map(i => <SkeletonBox key={i} height={140} borderRadius={Radius.lg} style={styles.skel} />)}</View>

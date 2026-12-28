@@ -5,6 +5,7 @@ import { Cart, ShopProduct, ShopVariant } from '../../services/shop/types';
 import { StoreError } from '../../lib/medusa';
 import { useShopStore } from '../../store/useShopStore';
 import { useAuthStore } from '../../store/useAuthStore';
+import { haptic } from '../../utils/haptics';
 
 export const cartKey = (id: string | null) => ['cart', id] as const;
 
@@ -49,6 +50,7 @@ export function useCart() {
 
   const add = useMutation({
     mutationFn: async ({ product, variant, quantity }: { product: ShopProduct; variant: ShopVariant; quantity: number }) => {
+      haptic.tap();
       const meta = {
         farm_id: product.farm?.id ?? null,
         farm_name: product.farm?.name ?? null,

@@ -21,6 +21,7 @@ import {
 import { openNotificationLink } from '../../lib/notificationLink';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useNotificationStore } from '../../store/useNotificationStore';
+import { FadeIn } from '../../components/common/FadeIn';
 
 type Props = NativeStackScreenProps<AppStackParams, 'Notifications'>;
 
@@ -155,7 +156,7 @@ export const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
         <SectionList
           sections={sections}
           keyExtractor={n => n.id}
-          renderItem={renderItem}
+          renderItem={info => <FadeIn index={info.index}>{renderItem(info)}</FadeIn>}
           renderSectionHeader={({ section }) => <Text style={styles.section}>{section.title}</Text>}
           ListHeaderComponent={header}
           ListEmptyComponent={

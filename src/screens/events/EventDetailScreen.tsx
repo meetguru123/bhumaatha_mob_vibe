@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { CouponBox } from '../../components/common/CouponBox';
 import type { AppliedCoupon } from '../../services/api/coupons';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Animated, ActivityIndicator, Alert, KeyboardAvoidingView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,7 @@ import { cancelReservation, EventFull, cachedEvent, fetchEventById, fetchMyReser
 import { fetchMySignups, fetchMyVolunteerProfile, signUpForEvent, withdrawFromEvent } from '../../services/api/volunteer';
 import { useAuthStore } from '../../store/useAuthStore';
 import { DetailHero } from '../../components/common/DetailHero';
+import { CollapsingBar } from '../../components/common/CollapsingBar';
 import { PressableScale } from '../../components/common/PressableScale';
 import { Field } from '../../components/common/ui';
 import { Notice, PrimaryButton } from '../../components/shop/ShopKit';
@@ -129,6 +130,8 @@ export const EventDetailScreen: React.FC<Props> = ({ navigation, route }) => {
     onError: (e: Error) => Alert.alert(t('common.error'), e.message),
   });
 
+  const scrollY = useRef(new Animated.Value(0)).current;
+
   if (isLoading) return <DetailSkeleton />;
   if (!event) return <NotFound label={t('actions.events')} onBack={() => navigation.goBack()} />;
 
@@ -168,8 +171,9 @@ export const EventDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   return (
     <KeyboardAvoidingView style={styles.root} behavior="padding">
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <Animated.ScrollView onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })} scrollEventThrottle={16} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <DetailHero
+          scrollY={scrollY}
           images={event.images}
           height={340}
           onBack={() => navigation.goBack()}
@@ -319,7 +323,8 @@ export const EventDetailScreen: React.FC<Props> = ({ navigation, route }) => {
 
           <ReviewsSection type="event" id={eventId} />
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <CollapsingBar scrollY={scrollY} title={event.title} heroHeight={340} onBack={() => navigation.goBack()} />
       <View style={{ height: insets.bottom }} />
     </KeyboardAvoidingView>
   );

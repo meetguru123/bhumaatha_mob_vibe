@@ -5,6 +5,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { create } from 'zustand';
 import { Colors, FontSize, Radius, Shadow } from '../../constants/theme';
 import { PressableScale } from '../common/PressableScale';
+import { haptic } from '../../utils/haptics';
 
 type ToastMsg = { id: number; text: string; tone: 'success' | 'error' | 'info'; action?: { label: string; onPress: () => void } };
 
@@ -15,8 +16,8 @@ const useToastStore = create<{ msg: ToastMsg | null; show: (m: Omit<ToastMsg, 'i
 }));
 
 export const toast = {
-  success: (text: string, action?: ToastMsg['action']) => useToastStore.getState().show({ text, tone: 'success', action }),
-  error: (text: string) => useToastStore.getState().show({ text, tone: 'error' }),
+  success: (text: string, action?: ToastMsg['action']) => { haptic.success(); useToastStore.getState().show({ text, tone: 'success', action }); },
+  error: (text: string) => { haptic.error(); useToastStore.getState().show({ text, tone: 'error' }); },
   info: (text: string) => useToastStore.getState().show({ text, tone: 'info' }),
 };
 

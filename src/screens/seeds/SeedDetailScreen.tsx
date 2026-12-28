@@ -1,5 +1,5 @@
-import React from 'react';
-import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import React, { useRef } from 'react';
+import { Animated, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ import { DiscoverTabParams } from '../../navigation/types';
 import { Colors, FontSize, Radius, Spacing } from '../../constants/theme';
 import { fetchSeedById } from '../../services/api/seeds';
 import { DetailHero } from '../../components/common/DetailHero';
+import { CollapsingBar } from '../../components/common/CollapsingBar';
 import { PressableScale } from '../../components/common/PressableScale';
 import { DetailSkeleton, NotFound } from '../discover/FarmProfileScreen';
 import { contactPerson, shareText } from '../../lib/contact';
@@ -23,6 +24,8 @@ export const SeedDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { data: seed, isLoading } = useQuery({ queryKey: ['seed', seedId], queryFn: () => fetchSeedById(seedId) });
+
+  const scrollY = useRef(new Animated.Value(0)).current;
 
   if (isLoading) return <DetailSkeleton />;
   if (!seed) return <NotFound label={t('actions.seeds')} onBack={() => navigation.goBack()} />;
@@ -40,8 +43,9 @@ export const SeedDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })} scrollEventThrottle={16} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <DetailHero
+          scrollY={scrollY}
           images={seed.image ? [seed.image] : []}
           fallback={SEED_FALLBACK}
           height={340}
@@ -74,7 +78,8 @@ export const SeedDetailScreen: React.FC<Props> = ({ navigation, route }) => {
 
           <ReviewsSection type="seed" id={seedId} />
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <CollapsingBar scrollY={scrollY} title={seed.name} heroHeight={340} onBack={() => navigation.goBack()} />
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 14 }]}>
         <PressableScale

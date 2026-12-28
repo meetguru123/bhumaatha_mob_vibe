@@ -10,6 +10,7 @@ import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { PressableScale } from '../../components/common/PressableScale';
 import { BlogCardView } from '../../components/blog/BlogCardView';
 import { BLOG_CATEGORIES, BlogCategory, fetchBlogPosts } from '../../services/api/blog';
+import { FadeIn } from '../../components/common/FadeIn';
 
 type Props = NativeStackScreenProps<AppStackParams, 'Blog'>;
 
@@ -50,7 +51,7 @@ export const BlogListScreen: React.FC<Props> = ({ navigation }) => {
             )}
           </View>
         }
-        renderItem={({ item }) => <BlogCardView post={item} onPress={() => open(item.id)} />}
+        renderItem={({ item, index }) => <FadeIn index={index}><BlogCardView post={item} onPress={() => open(item.id)} /></FadeIn>}
         ListEmptyComponent={
           isLoading ? (
             <View style={styles.gap}>{[0, 1, 2].map(i => <SkeletonBox key={i} height={116} borderRadius={Radius.lg} />)}</View>

@@ -10,8 +10,11 @@ import { useCart } from '../../hooks/shop/useCart';
 import { sizedImage } from '../../utils/money';
 import { PriceTag, QtyStepper, Stars } from './ShopKit';
 import { WishHeart } from './WishHeart';
+import { FadeIn } from '../common/FadeIn';
 
 type Props = {
+  /** position in a list: fades the tile in */
+  index?: number;
   product: ShopProduct;
   onPress: () => void;
   width?: number;
@@ -22,7 +25,7 @@ type Props = {
  * Grid / rail card. "Add" puts the cheapest in-stock size straight into the cart;
  * once added it becomes a quantity stepper, like every good grocery app.
  */
-export const ProductTile: React.FC<Props> = ({ product, onPress, width, onAddError }) => {
+export const ProductTile: React.FC<Props> = ({ product, onPress, width, onAddError, index }) => {
   const { t } = useTranslation();
   const { add, setQty, lineOf } = useCart();
   const [busy, setBusy] = useState(false);
@@ -36,6 +39,7 @@ export const ProductTile: React.FC<Props> = ({ product, onPress, width, onAddErr
   };
 
   return (
+    <FadeIn index={index ?? 99} style={width ? { width } : styles.flex}>
     <PressableScale onPress={onPress} style={[styles.card, width ? { width } : styles.flex]} to={0.97} accessibilityLabel={product.title}>
       <View style={styles.imageWrap}>
         <SmartImage uri={sizedImage(product.thumbnail, 360)} style={styles.image} />
@@ -75,6 +79,7 @@ export const ProductTile: React.FC<Props> = ({ product, onPress, width, onAddErr
         )}
       </View>
     </PressableScale>
+    </FadeIn>
   );
 };
 

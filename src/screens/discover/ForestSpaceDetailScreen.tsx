@@ -9,7 +9,7 @@ import { DiscoverTabParams } from '../../navigation/types';
 import { Colors, FontSize, Radius, Shadow, Spacing } from '../../constants/theme';
 import { DetailHero } from '../../components/common/DetailHero';
 import { PressableScale } from '../../components/common/PressableScale';
-import { StatusScrim } from '../../components/common/StatusScrim';
+import { CollapsingBar } from '../../components/common/CollapsingBar';
 import { fetchForestSpaceById } from '../../services/api/forestSpaces';
 import { openMaps, shareText } from '../../lib/contact';
 import { DetailSkeleton, NotFound } from './FarmProfileScreen';
@@ -48,6 +48,7 @@ export const ForestSpaceDetailScreen: React.FC<Props> = ({ navigation, route }) 
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}>
         <DetailHero
+          scrollY={scrollY}
           images={space.images}
           fallback={FALLBACK_IMAGE}
           onBack={() => navigation.goBack()}
@@ -83,7 +84,7 @@ export const ForestSpaceDetailScreen: React.FC<Props> = ({ navigation, route }) 
           <ReviewsSection type="forest_space" id={forestSpaceId} />
         </View>
       </Animated.ScrollView>
-      <StatusScrim scrollY={scrollY} until={380} />
+      <CollapsingBar scrollY={scrollY} title={space.name} onBack={() => navigation.goBack()} />
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 14 }]}>
         <PressableScale style={styles.primaryBtn} onPress={() => openMaps(space.lat, space.lng, space.name)}>

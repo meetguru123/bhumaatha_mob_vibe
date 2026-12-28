@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Dimensions, FlatList, ScrollView, Share, StatusBar, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Dimensions, FlatList, ScrollView, Share, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -9,6 +9,7 @@ import { MarketplaceTabParams } from '../../navigation/types';
 import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { Colors, FontSize, Radius, Shadow, Spacing } from '../../constants/theme';
 import { PressableScale } from '../../components/common/PressableScale';
+import { CollapsingBar } from '../../components/common/CollapsingBar';
 import { SmartImage } from '../../components/common/SmartImage';
 import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { BottomBar, CartButton, Notice, PriceTag, PrimaryButton, QtyStepper, Stars } from '../../components/shop/ShopKit';
@@ -41,6 +42,7 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   const [variantId, setVariantId] = useState<string | null>(null);
   const [qty, setQtyLocal] = useState(1);
   const [imageIndex, setImageIndex] = useState(0);
+  const scrollY = useRef(new Animated.Value(0)).current;
   const [busy, setBusy] = useState<'add' | 'buy' | 'qty' | null>(null);
 
   useEffect(() => { if (product?.id) addViewed(product.id); }, [product?.id, addViewed]);
@@ -105,7 +107,7 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   return (
     <View style={styles.root}>
       <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
-      <ScrollView contentContainerStyle={{ paddingBottom: 130 + insets.bottom }} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: 130 + insets.bottom }} showsVerticalScrollIndicator={false}>
         <View>
           <FlatList
             data={images}
@@ -256,7 +258,8 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
             </ScrollView>
           </>
         )}
-      </ScrollView>
+      </Animated.ScrollView>
+      <CollapsingBar scrollY={scrollY} title={product.title} heroHeight={SCREEN_W} photoStatus="dark" onBack={() => navigation.goBack()} />
 
       <BottomBar bottomInset={insets.bottom}>
         {!variant?.in_stock ? (

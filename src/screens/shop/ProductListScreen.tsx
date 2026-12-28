@@ -69,8 +69,8 @@ export const ProductListScreen: React.FC<Props> = ({ navigation, route }) => {
         windowSize={7}
         removeClippedSubviews
         columnWrapperStyle={styles.row}
-        renderItem={({ item }) => (
-          <ProductTile product={item} width={TILE_W} onPress={() => navigation.navigate('ProductDetail', { handle: item.handle })} onAddError={m => toast.error(m)} />
+        renderItem={({ item, index }) => (
+          <ProductTile index={index} product={item} width={TILE_W} onPress={() => navigation.navigate('ProductDetail', { handle: item.handle })} onAddError={m => toast.error(m)} />
         )}
         onEndReachedThreshold={0.4}
         onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}

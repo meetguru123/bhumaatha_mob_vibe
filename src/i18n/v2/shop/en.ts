@@ -38,6 +38,8 @@ export default {
   recentSearches: 'Recent searches',
   clear: 'Clear',
   popular: 'Popular',
+  waking: 'Waking up the store… the first visit after a quiet spell can take up to a minute.',
+  retry: 'Try again',
   loadMore: 'Loading more…',
 
   off: '{{n}}% off',

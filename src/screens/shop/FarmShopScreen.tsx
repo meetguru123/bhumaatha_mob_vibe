@@ -93,7 +93,7 @@ export const FarmShopScreen: React.FC<Props> = ({ navigation, route }) => {
         keyExtractor={p => p.id}
         columnWrapperStyle={styles.row}
         ListHeaderComponent={header}
-        renderItem={({ item }) => <ProductTile product={item} onPress={() => navigation.navigate('ProductDetail', { handle: item.handle })} onAddError={m => toast.error(m)} />}
+        renderItem={({ item, index }) => <ProductTile index={index} product={item} onPress={() => navigation.navigate('ProductDetail', { handle: item.handle })} onAddError={m => toast.error(m)} />}
         ListEmptyComponent={q.isLoading ? null : <Text style={styles.empty}>{q.isError ? (q.error as Error).message : t('shop.farmShop.noProducts')}</Text>}
         refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={q.refetch} tintColor={Colors.primary} colors={[Colors.primary]} />}
         contentContainerStyle={{ paddingBottom: 40 + insets.bottom }}

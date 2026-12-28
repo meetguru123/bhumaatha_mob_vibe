@@ -22,6 +22,7 @@ import { useCart } from '../../hooks/shop/useCart';
 import { useShopStore } from '../../store/useShopStore';
 import { FREE_DELIVERY_ABOVE } from '../../config/store';
 import { formatINR, sizedImage } from '../../utils/money';
+import { StoreWakingNote } from '../../components/shop/StoreWakingNote';
 
 type Props = NativeStackScreenProps<MarketplaceTabParams, 'MarketplaceScreen'>;
 
@@ -196,13 +197,22 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
         maxToRenderPerBatch={4}
         windowSize={5}
         removeClippedSubviews
-        renderItem={({ item }) => <ProductTile product={item} onPress={() => open(item)} onAddError={onAddError} />}
+        renderItem={({ item, index }) => <ProductTile index={index} product={item} onPress={() => open(item)} onAddError={onAddError} />}
         onEndReachedThreshold={0.4}
         onEndReached={() => allQ.hasNextPage && !allQ.isFetchingNextPage && allQ.fetchNextPage()}
         ListEmptyComponent={allQ.isLoading
-          ? <View style={styles.gridSkel}>{[0, 1, 2, 3].map(i => <SkeletonBox key={i} width="48%" height={280} borderRadius={Radius.md} />)}</View>
+          ? <View><StoreWakingNote /><View style={styles.gridSkel}>{[0, 1, 2, 3].map(i => <SkeletonBox key={i} width="48%" height={280} borderRadius={Radius.md} />)}</View></View>
           : allQ.isError
-            ? <View style={styles.empty}><Text style={styles.emptyEmoji}>📡</Text><Text style={styles.emptyText}>{(allQ.error as Error).message}</Text></View>
+            ? (
+              <View style={styles.empty}>
+                <Text style={styles.emptyEmoji}>📡</Text>
+                <Text style={styles.emptyText}>{(allQ.error as Error).message}</Text>
+                <PressableScale style={styles.retry} onPress={refresh} accessibilityLabel={t('shop.retry')}>
+                  <Icon name="refresh" size={18} color={Colors.primaryDark} />
+                  <Text style={styles.retryText}>{t('shop.retry')}</Text>
+                </PressableScale>
+              </View>
+            )
             : <View style={styles.empty}><Text style={styles.emptyEmoji}>🌱</Text><Text style={styles.emptyText}>{t('shop.emptyCategory')}</Text></View>}
         ListFooterComponent={allQ.isFetchingNextPage ? <Text style={styles.loadMore}>{t('shop.loadMore')}</Text> : null}
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + 12 }}
@@ -215,6 +225,8 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.background },
+  retry: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14, paddingHorizontal: 18, paddingVertical: 10, borderRadius: Radius.full, backgroundColor: Colors.lime },
+  retryText: { fontSize: FontSize.sm, fontWeight: '800', color: Colors.primaryDark },
   flex: { flex: 1 },
   padH: { paddingHorizontal: Spacing.lg },
   headerRight: { flexDirection: 'row', gap: 10 },

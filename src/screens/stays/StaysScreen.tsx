@@ -13,6 +13,7 @@ import { SmartImage } from '../../components/common/SmartImage';
 import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { fetchStays, Stay } from '../../services/api/stays';
 import { amenityIcon, amenityLabel, inr } from '../../components/stays/stayKit';
+import { FadeIn } from '../../components/common/FadeIn';
 
 type Props = NativeStackScreenProps<AppStackParams, 'Stays'>;
 
@@ -91,7 +92,7 @@ export const StaysScreen: React.FC<Props> = ({ navigation }) => {
       <FlatList
         data={list}
         keyExtractor={s => s.id}
-        renderItem={render}
+        renderItem={info => <FadeIn index={info.index}>{render(info)}</FadeIn>}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 32 }]}
         refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={q.refetch} tintColor={Colors.primary} />}
         keyboardShouldPersistTaps="handled"

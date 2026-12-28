@@ -1,8 +1,24 @@
-import React, { useEffect, useState } from 'react';
-import { Keyboard, LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Keyboard, LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Colors, FontSize, Radius, Shadow } from '../constants/theme';
+import { haptic } from '../utils/haptics';
+import { useReduceMotion } from '../hooks/useReduceMotion';
+
+/** Icon that pops when its tab becomes active. */
+const TabIcon: React.FC<{ name: string; focused: boolean; color: string }> = ({ name, focused, color }) => {
+  const reduce = useReduceMotion();
+  const scale = useRef(new Animated.Value(1)).current;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (!focused || reduce) return;
+    scale.setValue(0.6);
+    Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 14, bounciness: 14 }).start();
+  }, [focused, reduce, scale]);
+  return <Animated.View style={{ transform: [{ scale }] }}><Icon name={name} size={22} color={color} /></Animated.View>;
+};
 
 const ICONS: Record<string, [string, string]> = {
   Home: ['home-variant', 'home-variant-outline'],
@@ -49,6 +65,7 @@ export const FloatingTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors
           const onPress = () => {
             const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
             if (!isFocused && !event.defaultPrevented) {
+              haptic.select();
               LayoutAnimation.configureNext(LayoutAnimation.create(220, 'easeInEaseOut', 'scaleXY'));
               navigation.navigate(route.name, route.params);
             }
@@ -62,7 +79,7 @@ export const FloatingTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors
               accessibilityState={{ selected: isFocused }}
               accessibilityLabel={label}
               style={[styles.item, isFocused && styles.itemActive]}>
-              <Icon name={isFocused ? on : off} size={22} color={isFocused ? Colors.primaryDark : 'rgba(255,255,255,0.62)'} />
+              <TabIcon name={isFocused ? on : off} focused={isFocused} color={isFocused ? Colors.primaryDark : 'rgba(255,255,255,0.62)'} />
               {isFocused && <Text style={styles.label} numberOfLines={1}>{label}</Text>}
             </Pressable>
           );

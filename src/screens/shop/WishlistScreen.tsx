@@ -35,7 +35,7 @@ export const WishlistScreen: React.FC<NativeStackScreenProps<AppStackParams, 'Wi
         numColumns={2}
         keyExtractor={x => x.id}
         columnWrapperStyle={styles.row}
-        renderItem={({ item }) => <ProductTile product={item} width={TILE_W} onPress={() => openProduct(item.handle)} onAddError={m => toast.error(m)} />}
+        renderItem={({ item, index }) => <ProductTile index={index} product={item} width={TILE_W} onPress={() => openProduct(item.handle)} onAddError={m => toast.error(m)} />}
         refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={q.refetch} tintColor={Colors.primary} colors={[Colors.primary]} />}
         contentContainerStyle={styles.content}
         ListEmptyComponent={loading
