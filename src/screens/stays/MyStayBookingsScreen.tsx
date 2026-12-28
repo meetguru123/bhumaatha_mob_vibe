@@ -16,6 +16,7 @@ import { toast } from '../../components/shop/Toast';
 import { cancelStayBooking, fetchMyStayBookings, fmtClock, fmtDay, isoDay, MyStayBooking, payForBooking, refundPreview } from '../../services/api/stays';
 import { inr, moneyLine, STATUS_PILL } from '../../components/stays/stayKit';
 import { callNumber } from '../../lib/contact';
+import { Glyph, GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'MyStayBookings'>;
 type Tab = 'upcoming' | 'past' | 'cancelled';
@@ -93,7 +94,7 @@ export const MyStayBookingsScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.body}>
             <Text style={styles.title} numberOfLines={2}>{b.stayName}</Text>
             <Text style={styles.meta} numberOfLines={1}>{b.roomName}{b.rooms > 1 ? ` × ${b.rooms}` : ''} · {t('st.guestCount', { count: b.guests })}</Text>
-            <Text style={styles.meta}>📅 {fmtDay(b.checkIn)} → {fmtDay(b.checkOut)} · {t('st.nights', { count: b.nights })}</Text>
+            <GlyphText name="calendar" style={styles.meta}>{fmtDay(b.checkIn)} → {fmtDay(b.checkOut)} · {t('st.nights', { count: b.nights })}</GlyphText>
             <View style={styles.footer}>
               <View style={[styles.pill, { backgroundColor: st.bg }]}>
                 <Icon name={st.icon} size={13} color={st.fg} />
@@ -142,7 +143,7 @@ export const MyStayBookingsScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.gap}>{[0, 1].map(i => <SkeletonBox key={i} height={150} borderRadius={Radius.lg} />)}</View>
         ) : (
           <View style={styles.empty}>
-            <Text style={styles.emptyEmoji}>🏡</Text>
+            <Glyph name="home" size={53} />
             <Text style={styles.emptyTitle}>{t(`st.empty.${tab}`)}</Text>
             {tab === 'upcoming' && <PrimaryButton label={t('st.browse')} icon="home-search-outline" style={styles.mt} onPress={() => navigation.navigate('Stays')} />}
           </View>

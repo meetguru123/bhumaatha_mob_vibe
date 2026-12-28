@@ -13,6 +13,7 @@ import { Button } from '../../components/common/Button';
 import { PressableScale } from '../../components/common/PressableScale';
 import { SmartImage } from '../../components/common/SmartImage';
 import { SkeletonBox } from '../../components/common/SkeletonCard';
+import { GlyphText } from '../../components/art/Glyph';
 
 type Avail = 'weekends' | 'weekdays' | 'occasional' | 'fullTime';
 
@@ -70,7 +71,7 @@ export const VolunteerScreen: React.FC = () => {
         {profile && (
           <View style={styles.hours}>
             <Text style={styles.hoursNum}>{profile.hours}</Text>
-            <Text style={styles.hoursLabel}>🤝  {t('volunteerScreen.hours')}</Text>
+            <GlyphText name="care" style={styles.hoursLabel}>{t('volunteerScreen.hours')}</GlyphText>
           </View>
         )}
 
@@ -95,7 +96,7 @@ export const VolunteerScreen: React.FC = () => {
         <SectionTitle>{t('volunteerScreen.opportunities')}</SectionTitle>
         {!profile && <Text style={styles.hint}>{t('volunteerScreen.profileFirst')}</Text>}
         {eventsQ.isLoading ? <SkeletonBox height={110} borderRadius={Radius.lg} /> : !eventsQ.data?.length ? (
-          <View style={styles.empty}><Text style={styles.emptyText}>🌱  {t('volunteerScreen.noOpportunities')}</Text></View>
+          <View style={styles.empty}><GlyphText name="sprout" style={styles.emptyText}>{t('volunteerScreen.noOpportunities')}</GlyphText></View>
         ) : eventsQ.data.map(e => {
           const on = signedUp.has(e.id);
           return (
@@ -103,7 +104,8 @@ export const VolunteerScreen: React.FC = () => {
               <SmartImage uri={e.image} style={styles.eventImg} />
               <View style={styles.flex}>
                 <Text style={styles.eventTitle} numberOfLines={2}>{e.title}</Text>
-                <Text style={styles.eventMeta} numberOfLines={1}>📅 {e.date} · 📍 {e.location}</Text>
+                <GlyphText name="calendar" style={styles.eventMeta} numberOfLines={1}>{e.date}</GlyphText>
+              {!!e.location && <GlyphText name="pin" style={styles.eventMeta} numberOfLines={1}>{e.location}</GlyphText>}
                 <PressableScale
                   disabled={!profile || toggleSignup.isPending}
                   onPress={() => toggleSignup.mutate({ eventId: e.id, on: !on })}

@@ -17,6 +17,7 @@ import { toast } from '../../components/shop/Toast';
 import { fetchSellerOrders, updateSellerOrder } from '../../services/shop/api';
 import { SellerOrder, ShipmentStatus } from '../../services/shop/types';
 import { formatINR } from '../../utils/money';
+import { GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'SellerOrders'>;
 type Tab = 'new' | 'active' | 'shipped' | 'done';
@@ -113,7 +114,7 @@ export const SellerOrdersScreen: React.FC<Props> = ({ navigation, route }) => {
               <Text style={styles.fee}>{t('shop.seller.order.commission', { amount: formatINR(o.commission_amount), rate: o.commission_rate })}</Text>
             </View>
             {(o.courier || o.tracking_number) && (
-              <Text style={styles.track}>🚚 {[o.courier, o.tracking_number].filter(Boolean).join(' · ')}</Text>
+              <GlyphText name="truck" style={styles.track}>{[o.courier, o.tracking_number].filter(Boolean).join(' · ')}</GlyphText>
             )}
             {o.status === 'cancelled' && !!o.cancel_reason && <Notice tone="error" text={o.cancel_reason} style={styles.mtSm} />}
             {!['shipped', 'delivered', 'cancelled'].includes(o.status) ? (

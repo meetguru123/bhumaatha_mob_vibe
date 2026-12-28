@@ -16,6 +16,7 @@ import { CartButton } from '../../components/shop/ShopKit';
 import { toast } from '../../components/shop/Toast';
 import { fetchFarmShop } from '../../services/shop/api';
 import { useCart } from '../../hooks/shop/useCart';
+import { GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<MarketplaceTabParams, 'FarmShop'>;
 
@@ -67,7 +68,7 @@ export const FarmShopScreen: React.FC<Props> = ({ navigation, route }) => {
             <>
               <Text style={styles.section}>{t('shop.farmShop.practices')}</Text>
               <View style={styles.badges}>
-                {farm.practices.map(p => <View key={p} style={styles.practice}><Text style={styles.practiceText}>🌱 {p}</Text></View>)}
+                {farm.practices.map(p => <View key={p} style={styles.practice}><GlyphText name="sprout" style={styles.practiceText}>{p}</GlyphText></View>)}
               </View>
             </>
           )}

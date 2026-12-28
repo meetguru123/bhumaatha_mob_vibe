@@ -5,6 +5,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { Colors, FontSize, Radius, Shadow, Spacing } from '../../constants/theme';
 import { PressableScale } from './PressableScale';
+import { Glyph, GlyphName, GlyphText } from '../art/Glyph';
 
 /** Simple header for pushed screens: back arrow, title, optional subtitle. */
 export const TopBar: React.FC<{ title: string; subtitle?: string; onBack: () => void; right?: React.ReactNode }> = ({ title, subtitle, onBack, right }) => {
@@ -64,11 +65,12 @@ export function ChoiceChips<T extends string>({ options, value, onChange, multi 
   );
 }
 
-export const CheckRow: React.FC<{ label: string; checked: boolean; onToggle: () => void }> = ({ label, checked, onToggle }) => (
+export const CheckRow: React.FC<{ label: string; checked: boolean; onToggle: () => void; glyph?: GlyphName }> = ({ label, checked, onToggle, glyph }) => (
   <PressableScale onPress={onToggle} style={styles.checkRow} to={0.98} accessibilityRole="checkbox" accessibilityState={{ checked }}>
     <View style={[styles.box, checked && styles.boxOn]}>
       {checked && <Icon name="check" size={16} color="#fff" />}
     </View>
+    {glyph && <Glyph name={glyph} size={22} />}
     <Text style={styles.checkLabel}>{label}</Text>
   </PressableScale>
 );
@@ -77,7 +79,8 @@ export const Card: React.FC<{ style?: StyleProp<ViewStyle>; children: React.Reac
   <View style={[styles.card, style]}>{children}</View>
 );
 
-export const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => <Text style={styles.sectionTitle}>{children}</Text>;
+export const SectionTitle: React.FC<{ children: React.ReactNode; glyph?: GlyphName }> = ({ children, glyph }) =>
+  glyph ? <GlyphText name={glyph} style={[styles.sectionTitle, styles.noMargin]} containerStyle={styles.sectionTitleRow}>{children}</GlyphText> : <Text style={styles.sectionTitle}>{children}</Text>;
 
 export const StatusPill: React.FC<{ status: 'pending' | 'approved' | 'rejected' }> = ({ status }) => {
   const { t } = useTranslation();
@@ -115,6 +118,8 @@ const styles = StyleSheet.create({
   boxOn: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   checkLabel: { flex: 1, fontSize: FontSize.md, color: Colors.textMain, lineHeight: 21 },
   card: { backgroundColor: Colors.surface, borderRadius: Radius.lg, padding: 20, ...Shadow.sm },
+  noMargin: { marginTop: 0, marginBottom: 0 },
+  sectionTitleRow: { marginTop: 28, marginBottom: 12 },
   sectionTitle: { fontSize: FontSize.xl, fontWeight: '900', color: Colors.textMain, letterSpacing: -0.5, marginTop: 28, marginBottom: 12 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: Radius.full },
   pillText: { fontSize: 11, fontWeight: '800' },

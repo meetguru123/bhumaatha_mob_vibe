@@ -23,6 +23,7 @@ import { useShopStore } from '../../store/useShopStore';
 import { FREE_DELIVERY_ABOVE } from '../../config/store';
 import { formatINR, sizedImage } from '../../utils/money';
 import { StoreWakingNote } from '../../components/shop/StoreWakingNote';
+import { Glyph, GlyphName } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<MarketplaceTabParams, 'MarketplaceScreen'>;
 
@@ -70,9 +71,9 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
   const onAddError = (m: string) => toast.error(m);
 
   const slides: Slide[] = [
-    { id: 'oils', tag: '🫙', title: t('shop.banner.oils'), subtitle: t('shop.banner.oilsSub'), image: categoriesQ.data?.find(c => c.handle === 'cold-pressed-oils')?.image ?? undefined, onPress: () => navigation.navigate('ProductList', { category: 'cold-pressed-oils', title: t('shop.banner.oils') }) },
-    { id: 'millets', tag: '🌾', title: t('shop.banner.millets'), subtitle: t('shop.banner.millets2'), image: categoriesQ.data?.find(c => c.handle === 'millets')?.image ?? undefined, onPress: () => navigation.navigate('ProductList', { category: 'millets', title: t('shop.banner.millets') }) },
-    { id: 'honey', tag: '🍯', title: t('shop.banner.honey'), subtitle: t('shop.banner.honeySub'), image: categoriesQ.data?.find(c => c.handle === 'honey-sweeteners')?.image ?? undefined, onPress: () => navigation.navigate('ProductList', { category: 'honey-sweeteners', title: t('shop.banner.honey') }) },
+    { id: 'oils', tag: '', glyph: 'jar' as GlyphName, title: t('shop.banner.oils'), subtitle: t('shop.banner.oilsSub'), image: categoriesQ.data?.find(c => c.handle === 'cold-pressed-oils')?.image ?? undefined, onPress: () => navigation.navigate('ProductList', { category: 'cold-pressed-oils', title: t('shop.banner.oils') }) },
+    { id: 'millets', tag: '', glyph: 'wheat' as GlyphName, title: t('shop.banner.millets'), subtitle: t('shop.banner.millets2'), image: categoriesQ.data?.find(c => c.handle === 'millets')?.image ?? undefined, onPress: () => navigation.navigate('ProductList', { category: 'millets', title: t('shop.banner.millets') }) },
+    { id: 'honey', tag: '', glyph: 'honey' as GlyphName, title: t('shop.banner.honey'), subtitle: t('shop.banner.honeySub'), image: categoriesQ.data?.find(c => c.handle === 'honey-sweeteners')?.image ?? undefined, onPress: () => navigation.navigate('ProductList', { category: 'honey-sweeteners', title: t('shop.banner.honey') }) },
   ];
 
   const rail = (title: string, products: ShopProduct[] | undefined, loading: boolean, onSeeAll?: () => void) => (
@@ -172,7 +173,7 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
       {rail(t('shop.newArrivals'), newQ.data?.products, newQ.isLoading, () => navigation.navigate('ProductList', { sort: 'newest', title: t('shop.newArrivals') }))}
 
       <PressableScale style={styles.sellCta} onPress={() => appNav.navigate('SellerHome')}>
-        <Text style={styles.sellEmoji}>🧑‍🌾</Text>
+        <Glyph name="farmer" size={36} />
         <View style={styles.flex}>
           <Text style={styles.sellTitle}>{t('shop.sellOnBhumata')}</Text>
           <Text style={styles.sellSub}>{t('shop.sellOnBhumataSub')}</Text>
@@ -205,7 +206,7 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
           : allQ.isError
             ? (
               <View style={styles.empty}>
-                <Text style={styles.emptyEmoji}>📡</Text>
+                <Glyph name="offline" size={53} />
                 <Text style={styles.emptyText}>{(allQ.error as Error).message}</Text>
                 <PressableScale style={styles.retry} onPress={refresh} accessibilityLabel={t('shop.retry')}>
                   <Icon name="refresh" size={18} color={Colors.primaryDark} />
@@ -213,7 +214,7 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
                 </PressableScale>
               </View>
             )
-            : <View style={styles.empty}><Text style={styles.emptyEmoji}>🌱</Text><Text style={styles.emptyText}>{t('shop.emptyCategory')}</Text></View>}
+            : <View style={styles.empty}><Glyph name="sprout" size={53} /><Text style={styles.emptyText}>{t('shop.emptyCategory')}</Text></View>}
         ListFooterComponent={allQ.isFetchingNextPage ? <Text style={styles.loadMore}>{t('shop.loadMore')}</Text> : null}
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + 12 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={Colors.primary} colors={[Colors.primary]} />}

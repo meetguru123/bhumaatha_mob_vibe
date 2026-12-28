@@ -14,6 +14,7 @@ import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { Language } from '../../types';
 import { supabase } from '../../lib/supabase';
 import { DEV_LOGIN } from '../../config/devLogin';
+import { Glyph, GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'Login'>;
 type Mode = 'phone' | 'email';
@@ -70,7 +71,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
       <ScrollView style={styles.flex} contentContainerStyle={styles.grow} keyboardShouldPersistTaps="handled" bounces={false}>
         <NatureScene height={height * 0.3} variant="dawn" fadeTo={Colors.background}>
           <View style={[styles.brand, { paddingTop: insets.top + 18 }]}>
-            <View style={styles.logo}><Text style={styles.logoEmoji}>🌿</Text></View>
+            <View style={styles.logo}><Glyph name="leaf" size={36} /></View>
             <View>
               <Text style={styles.appName}>BHUMATA</Text>
               <Text style={styles.tagline}>{t('common.tagline')}</Text>
@@ -105,7 +106,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
           {mode === 'phone' ? (
             <>
               <View style={styles.field}>
-                <Text style={styles.code}>🇮🇳 +91</Text>
+                <GlyphText name="india" style={styles.code}>+91</GlyphText>
                 <TextInput
                   style={styles.input}
                   placeholder={t('auth.phonePlaceholder')}
@@ -161,7 +162,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
 
           {__DEV__ && (
             <PressableScale onPress={fillDev} style={styles.devBtn}>
-              <Text style={styles.devText}>🛠 Dev: use test account · OTP 000000</Text>
+              <GlyphText name="tools" style={styles.devText}>Dev: use test account · OTP 000000</GlyphText>
             </PressableScale>
           )}
         </View>

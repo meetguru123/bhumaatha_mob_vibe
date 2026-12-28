@@ -14,6 +14,7 @@ import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { BottomBar, PrimaryButton } from '../../components/shop/ShopKit';
 import { fetchMyStays, Stay } from '../../services/api/stays';
 import { inr } from '../../components/stays/stayKit';
+import { Glyph } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'MyStays'>;
 type HostState = 'pending' | 'rejected' | 'live' | 'paused';
@@ -70,7 +71,7 @@ export const MyStaysScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.list}>{[0, 1].map(i => <SkeletonBox key={i} height={150} borderRadius={Radius.lg} />)}</View>
         ) : (
           <View style={styles.empty}>
-            <Text style={styles.emptyEmoji}>🏡</Text>
+            <Glyph name="home" size={53} />
             <Text style={styles.emptyTitle}>{t('st.host.noneTitle')}</Text>
             <Text style={styles.emptyBody}>{t('st.host.noneBody')}</Text>
           </View>

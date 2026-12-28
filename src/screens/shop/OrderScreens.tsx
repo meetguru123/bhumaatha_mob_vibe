@@ -17,6 +17,7 @@ import { cancelOrder, fetchOrder, fetchOrderIssues, fetchOrders, fetchProductsBy
 import { Order, OrderIssue, Shipment, ShipmentStatus } from '../../services/shop/types';
 import { useCart } from '../../hooks/shop/useCart';
 import { formatINR, nCount } from '../../utils/money';
+import { GlyphText, Glyph } from '../../components/art/Glyph';
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -65,7 +66,7 @@ export const OrdersScreen: React.FC<NativeStackScreenProps<AppStackParams, 'Orde
           ? <View>{[0, 1, 2].map(i => <SkeletonBox key={i} width="100%" height={120} borderRadius={Radius.md} style={styles.mb} />)}</View>
           : (
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>{q.isError ? '📡' : '📦'}</Text>
+              <Glyph name={q.isError ? 'offline' : 'box'} size={64} />
               <Text style={styles.emptyTitle}>{q.isError ? (q.error as Error).message : t('shop.orders.empty')}</Text>
               {!q.isError && <Text style={styles.emptySub}>{t('shop.orders.emptySub')}</Text>}
             </View>
@@ -280,7 +281,7 @@ export const OrderDetailScreen: React.FC<NativeStackScreenProps<AppStackParams, 
                     <Text style={styles.itemPrice}>{formatINR(si.unit_price * si.quantity)}</Text>
                     {s.status === 'delivered' && (
                       <PressableScale onPress={() => navigation.navigate('WriteReview', { productId: si.product_id, title: si.title, thumbnail: si.thumbnail })} hitSlop={6}>
-                        <Text style={styles.link}>★ {t('shop.orders.rate')}</Text>
+                        <GlyphText name="star" style={styles.link}>{t('shop.orders.rate')}</GlyphText>
                       </PressableScale>
                     )}
                   </View>
@@ -309,7 +310,7 @@ export const OrderDetailScreen: React.FC<NativeStackScreenProps<AppStackParams, 
             <Text style={styles.cardTitle}>{t('shop.checkout.address')}</Text>
             <Text style={styles.addr}>{order.shipping_address.first_name} {order.shipping_address.last_name}</Text>
             <Text style={styles.muted}>{[order.shipping_address.address_1, order.shipping_address.address_2, order.shipping_address.city, order.shipping_address.province, order.shipping_address.postal_code].filter(Boolean).join(', ')}</Text>
-            {!!order.shipping_address.phone && <Text style={styles.muted}>📞 {order.shipping_address.phone}</Text>}
+            {!!order.shipping_address.phone && <GlyphText name="phone" style={styles.muted}>{order.shipping_address.phone}</GlyphText>}
           </View>
         )}
 

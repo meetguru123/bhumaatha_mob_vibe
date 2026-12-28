@@ -22,16 +22,17 @@ import { StatusScrim } from '../../components/common/StatusScrim';
 import { VerifiedSheet } from '../../components/common/VerifiedSheet';
 import { formatKm, sortByDistance, useUserLocation } from '../../lib/geo';
 import { FadeIn } from '../../components/common/FadeIn';
+import { Glyph, GlyphText, GlyphName } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'DiscoverScreen'>;
 type Tab = 'farms' | 'events' | 'seeds' | 'forest';
 
 const FOREST_FALLBACK = 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=800';
-const TABS: { key: Tab; emoji: string }[] = [
-  { key: 'farms', emoji: '🌾' },
-  { key: 'events', emoji: '🗓️' },
-  { key: 'seeds', emoji: '🌱' },
-  { key: 'forest', emoji: '🌳' },
+const TABS: { key: Tab; glyph: GlyphName }[] = [
+  { key: 'farms', glyph: 'wheat' },
+  { key: 'events', glyph: 'calendar' },
+  { key: 'seeds', glyph: 'sprout' },
+  { key: 'forest', glyph: 'tree' },
 ];
 
 const AVAIL: Record<Seed['availability'], { bg: string; fg: string }> = {
@@ -92,11 +93,11 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
         )}
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
-        {TABS.map(({ key, emoji }) => {
+        {TABS.map(({ key, glyph }) => {
           const active = tab === key;
           return (
             <PressableScale key={key} onPress={() => setTab(key)} style={[styles.tab, active && styles.tabActive]}>
-              <Text style={styles.tabEmoji}>{emoji}</Text>
+              <Glyph name={glyph} size={18} />
               <Text style={[styles.tabText, active && styles.tabTextActive]}>{labels[key]}</Text>
               {counts[key] != null && (
                 <View style={[styles.count, active && styles.countActive]}>
@@ -107,7 +108,7 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
           );
         })}
         <PressableScale onPress={() => appNav.navigate('Stays')} style={styles.tab} accessibilityRole="link">
-          <Text style={styles.tabEmoji}>🏡</Text>
+          <Glyph name="home" size={18} />
           <Text style={styles.tabText}>{t('actions.stays')}</Text>
           <Icon name="chevron-right" size={16} color={Colors.textMuted} />
         </PressableScale>
@@ -156,7 +157,7 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
     }
     if (tab === 'forest') {
       const f = item as ForestSpace;
-      return renderPhotoCard(f.name, f.description || t('forestDetail.defaultAbout'), f.images[0] ?? FOREST_FALLBACK, null, () => navigation.navigate('ForestSpaceDetail', { forestSpaceId: f.id }), `🌳 ${t('farmDetail.acres', { n: f.areaInAcres })}`);
+      return renderPhotoCard(f.name, f.description || t('forestDetail.defaultAbout'), f.images[0] ?? FOREST_FALLBACK, null, () => navigation.navigate('ForestSpaceDetail', { forestSpaceId: f.id }), t('farmDetail.acres', { n: f.areaInAcres }));
     }
     if (tab === 'events') {
       const e = item as EventFull;
@@ -182,8 +183,8 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
             </View>
             <View style={styles.flex}>
               <Text style={styles.eventTitle} numberOfLines={2}>{e.title}</Text>
-              <Text style={styles.eventMeta} numberOfLines={1}>🕒 {e.multiDay ? e.dateLabel : e.timeLabel}</Text>
-              {!!e.location && <Text style={styles.eventMeta} numberOfLines={1}>📍 {e.location}</Text>}
+              <GlyphText name="clock" style={styles.eventMeta} numberOfLines={1}>{e.multiDay ? e.dateLabel : e.timeLabel}</GlyphText>
+              {!!e.location && <GlyphText name="pin" style={styles.eventMeta} numberOfLines={1}>{e.location}</GlyphText>}
               <Text style={styles.eventOrg} numberOfLines={1}>{t('eventDetail.host', { name: e.organizer })}</Text>
             </View>
           </View>
@@ -195,7 +196,7 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
     return (
       <PressableScale style={styles.seedCard} onPress={() => navigation.navigate('SeedDetail', { seedId: s.id })}>
         {s.image ? <SmartImage uri={s.image} style={styles.seedImage} /> : (
-          <View style={[styles.seedImage, styles.seedPlaceholder]}><Text style={styles.seedEmoji}>🌱</Text></View>
+          <View style={[styles.seedImage, styles.seedPlaceholder]}><Glyph name="sprout" size={53} /></View>
         )}
         <View style={styles.seedBody}>
           <Text style={styles.seedName} numberOfLines={1}>{s.name}</Text>
@@ -239,7 +240,7 @@ export const DiscoverScreen: React.FC<Props> = ({ navigation, route }) => {
           <View style={styles.pad}>{[0, 1, 2].map(i => <SkeletonBox key={i} height={220} borderRadius={Radius.lg} style={styles.skeleton} />)}</View>
         ) : (
           <View style={styles.empty}>
-            <Text style={styles.emptyEmoji}>🔍</Text>
+            <Glyph name="search" size={53} />
             <Text style={styles.emptyTitle}>{t('discover.emptyTitle')}</Text>
             <Text style={styles.emptySub}>{q ? t('discover.emptySearch') : t('discover.emptySub')}</Text>
           </View>

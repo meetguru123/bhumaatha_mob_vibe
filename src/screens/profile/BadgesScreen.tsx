@@ -11,6 +11,7 @@ import { useBadges } from '../../badges/useBadges';
 import { navigateToAction } from '../../badges/navigateToAction';
 import { starName } from '../../services/api/natureStars';
 import { StarIcon } from '../../components/badges/StarIcon';
+import { GlyphText } from '../../components/art/Glyph';
 
 export const BadgesScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -32,7 +33,7 @@ export const BadgesScreen: React.FC = () => {
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={Colors.primary} colors={[Colors.primary]} />}>
         <LevelCard />
 
-        <Text style={styles.section}>⭐  {t('badges.natureStars')}</Text>
+        <GlyphText name="star" style={styles.section}>{t('badges.natureStars')}</GlyphText>
         <Text style={styles.sectionSub}>{t('badges.natureStarsSub')}</Text>
         {isLoading ? <SkeletonBox height={90} borderRadius={Radius.lg} /> : stars.length ? (
           <View style={styles.stars}>
@@ -48,7 +49,7 @@ export const BadgesScreen: React.FC = () => {
           </View>
         ) : <Text style={styles.empty}>{t('badges.noStars')}</Text>}
 
-        <Text style={styles.section}>🏅  {t('badges.title')}</Text>
+        <GlyphText name="medal" style={styles.section}>{t('badges.title')}</GlyphText>
         {isLoading ? (
           [0, 1, 2].map(i => (
             <View key={i} style={styles.row}>

@@ -7,6 +7,7 @@ import { Card, SectionTitle, TopBar } from '../../components/common/ui';
 import { VerifiedRules } from '../../components/common/VerifiedSheet';
 import { NatureScene } from '../../components/nature/NatureScene';
 import appJson from '../../../package.json';
+import { GlyphText } from '../../components/art/Glyph';
 
 export const AboutScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -20,7 +21,7 @@ export const AboutScreen: React.FC = () => {
           <NatureScene height={150} density="light" fadeTo={Colors.background} />
         </View>
         <Card>
-          <Text style={styles.cardTitle}>🌿  {t('about.missionTitle')}</Text>
+          <GlyphText name="leaf" style={styles.cardTitle}>{t('about.missionTitle')}</GlyphText>
           <Text style={styles.body}>{t('about.missionBody')}</Text>
         </Card>
 

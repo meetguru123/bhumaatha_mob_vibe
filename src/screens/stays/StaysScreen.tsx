@@ -14,6 +14,7 @@ import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { fetchStays, Stay } from '../../services/api/stays';
 import { amenityIcon, amenityLabel, inr } from '../../components/stays/stayKit';
 import { FadeIn } from '../../components/common/FadeIn';
+import { Glyph, GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'Stays'>;
 
@@ -45,7 +46,7 @@ export const StaysScreen: React.FC<Props> = ({ navigation }) => {
               </View>
             )}
             <Text style={styles.name} numberOfLines={1}>{s.name}</Text>
-            {!!s.address && <Text style={styles.meta} numberOfLines={1}>📍 {s.address}</Text>}
+            {!!s.address && <GlyphText name="pin" style={styles.meta} numberOfLines={1}>{s.address}</GlyphText>}
             {s.amenities.length > 0 && (
               <View style={styles.ams}>
                 {s.amenities.slice(0, 4).map(a => (
@@ -118,7 +119,7 @@ export const StaysScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.gap}>{[0, 1].map(i => <SkeletonBox key={i} height={260} borderRadius={Radius.lg} />)}</View>
         ) : (
           <View style={styles.empty}>
-            <Text style={styles.emptyEmoji}>🏡</Text>
+            <Glyph name="home" size={53} />
             <Text style={styles.emptyTitle}>{q.isError ? t('st.loadError') : search ? t('st.noMatch') : t('st.none')}</Text>
           </View>
         )}

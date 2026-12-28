@@ -2,10 +2,10 @@
 export default {
   badges: {
     title: 'Badges', subtitle: 'Every badge is a small act for nature', seeAll: 'See all badges',
-    points: '{{n}} eco points', earnedCount: '{{n}} earned', nextLevel: '{{n}} points to {{level}}', maxLevel: 'Highest level reached 🌏',
+    points: '{{n}} eco points', earnedCount: '{{n}} earned', nextLevel: '{{n}} points to {{level}}', maxLevel: 'Highest level reached',
     progress: '{{cur}} / {{goal}}', toGo: '{{n}} more to unlock', tier: 'Level {{n}}', done: 'All levels earned', comingSoon: 'Coming soon', go: 'Start',
     natureStars: 'Nature Stars', natureStarsSub: 'Special recognition from the BHUMATA team', noStars: 'Volunteer, share seeds or protect a forest — our team notices.',
-    newTitle: 'New badge! 🎉', newBody: 'You earned {{badge}}', newTier: '{{badge}} — level {{n}}', more: '+{{n}} more', awesome: 'Wonderful',
+    newTitle: 'New badge!', newBody: 'You earned {{badge}}', newTier: '{{badge}} — level {{n}}', more: '+{{n}} more', awesome: 'Wonderful',
     recognitions: 'Recognitions',
     levels: { seed: 'Seed', sprout: 'Sprout', sapling: 'Sapling', tree: 'Tree', forest: 'Forest' },
     stars: { green_champion: 'Green Champion', water_guardian: 'Water Guardian', seed_saver_hero: 'Seed Saver Hero', forest_keeper: 'Forest Keeper', solar_farmer: 'Solar Farmer', community_star: 'Community Star' },
@@ -33,8 +33,8 @@ export default {
     impactTitle: 'Together we are growing', impactFarms: 'verified natural farms', impactForest: 'acres of forest protected',
     impactSeeds: 'native seeds shared', impactCows: 'desi-cow farms',
     sowTitle: 'Sow this month', learnTitle: 'Why it matters',
-    noEvents: 'No events planned right now — check back soon 🌱', noFarms: 'No farms yet', noForest: 'No forest spaces yet',
-    noProducts: 'Fresh produce is on its way 🥭',
+    noEvents: 'No events planned right now — check back soon', noFarms: 'No farms yet', noForest: 'No forest spaces yet',
+    noProducts: 'Fresh produce is on its way',
     communityCtaTitle: 'Share what you grow', communityCtaSub: 'Tips, harvests and questions from growers like you.',
   },
   actions: {
@@ -89,8 +89,8 @@ export default {
     practices: 'Practices declared by the farmer', noPractices: 'The farmer has not listed practices yet.',
     desiCows: 'Desi cows', farmStay: 'Farm stay', acres: '{{n}} acres', directions: 'Directions', contact: 'Contact farmer',
     contactMsg: 'Namaste {{name}}, I found {{farm}} on BHUMATA and would like to know more.',
-    shareMsg: '{{farm}} — a natural farm in {{place}}, on BHUMATA 🌿', about: 'About this farm', noStory: 'This farm has not shared its story yet.',
-    visitTitle: 'Plan a visit 🌾', visitSub: 'Call ahead, meet the animals and learn how food grows naturally.', farmer: 'Farmer',
+    shareMsg: '{{farm}} — a natural farm in {{place}}, on BHUMATA', about: 'About this farm', noStory: 'This farm has not shared its story yet.',
+    visitTitle: 'Plan a visit', visitSub: 'Call ahead, meet the animals and learn how food grows naturally.', farmer: 'Farmer',
     verifiedBadge: '✓ BHUMATA verified', status: 'Status', pendingStatus: 'Under review',
   },
   forestDetail: {
@@ -105,7 +105,7 @@ export default {
     noRegistration: 'Registration for this event has not opened yet.',
     volunteerHere: 'Volunteer at this event', volunteering: 'You are volunteering ✓', becomeVolunteerFirst: 'Create your volunteer profile first',
     parking: 'Parking', petFriendly: 'Pet friendly', capacity: '{{n}} spots', about: 'About this event', host: 'Hosted by {{name}}',
-    shareMsg: '{{event}} on {{date}} at {{place}} — join me on BHUMATA 🌿',
+    shareMsg: '{{event}} on {{date}} at {{place}} — join me on BHUMATA',
   },
   seedDetail: {
     ask: 'Ask for these seeds', askMsg: 'Namaste {{name}}, I saw your {{seed}} on BHUMATA. Are they still available?',
@@ -124,7 +124,7 @@ export default {
     practices: 'Practices you follow', describe: 'Tell people about your farm', describePh: 'What you grow, since when, what makes it special…',
     pledgeTitle: 'Our natural farming promise', pledgeHint: 'Tick all to continue — this is what “verified” means to buyers.',
     useLocation: 'Use my current location for directions', locationSet: 'Location added ✓',
-    submit: 'Submit for review', successTitle: 'Farm submitted 🌱', successBody: 'Thank you! Our team will review your farm and contact you on {{phone}}.',
+    submit: 'Submit for review', successTitle: 'Farm submitted', successBody: 'Thank you! Our team will review your farm and contact you on {{phone}}.',
     photosNote: 'You can add photos after verification.',
   },
   shareSeed: {
@@ -133,7 +133,7 @@ export default {
     qty: 'Quantity', unit: 'Unit', packets: 'packets', grams: 'grams', pieces: 'pieces', saplings: 'saplings',
     how: 'How do you want to share?', free: 'Free', exchange: 'Exchange', sale: 'Sell', price: 'Price (₹)',
     describe: 'About these seeds', describePh: 'Where they came from, how they grow, season…',
-    submit: 'Share seeds', successTitle: 'Seeds shared 🌱', successBody: 'Your seeds are now visible in Discover → Seeds.',
+    submit: 'Share seeds', successTitle: 'Seeds shared', successBody: 'Your seeds are now visible in Discover → Seeds.',
   },
   volunteerScreen: {
     title: 'Volunteer', subtitle: 'Give a few hours, plant a forest.',
@@ -147,7 +147,7 @@ export default {
     title: 'My farm & listings', farms: 'My farms', seeds: 'My seeds', noFarms: 'You have not registered a farm yet.', noSeeds: 'You have not shared seeds yet.',
     pending: 'Under review', approved: 'Verified', rejected: 'Needs changes', addFarm: 'Register a farm', addSeed: 'Share seeds',
   },
-  saved: { title: 'Saved', empty: 'Nothing saved yet', emptySub: 'Tap the ♡ on any farm or forest to keep it here.' },
+  saved: { title: 'Saved', empty: 'Nothing saved yet', emptySub: 'Tap the on any farm or forest to keep it here.' },
   about: {
     title: 'About BHUMATA', missionTitle: 'Our mission',
     missionBody: 'BHUMATA connects natural farmers, seed savers, volunteers and nature lovers so that food is grown in harmony with the earth — and the people who grow it are valued.',
@@ -168,14 +168,14 @@ export default {
     sellerSoon: 'Talking to sellers directly is coming soon. For now, this product is sold by the BHUMATA store.',
   },
   community: {
-    subtitle: 'Stories from growers like you', soonTitle: 'Community is almost here 🌻',
+    subtitle: 'Stories from growers like you', soonTitle: 'Community is almost here',
     soonBody: 'Soon you will be able to share harvests, ask questions and learn from natural farmers across India.',
     soon1: 'Post photos and tips', soon2: 'Ask experienced farmers', soon3: 'Celebrate seed festivals and plantings',
     write: 'Share a tip, a harvest or a question…', post: 'Post', empty: 'No posts yet', beFirst: 'Be the first to share something.',
     comments: 'Comments', writeComment: 'Write a comment…', newPost: 'New post', topic: 'Topic (optional)',
   },
   auth: {
-    welcome: 'Welcome 👋', welcomeSub: 'Log in to explore farms, forests and seeds near you.',
+    welcome: 'Welcome', welcomeSub: 'Log in to explore farms, forests and seeds near you.',
     phoneTab: 'Mobile number', emailTab: 'Email', sendCode: 'Send code', phoneHint: 'We will send a 6-digit code by SMS.',
     invalidPhone: 'Enter a valid 10-digit mobile number', emailPh: 'Email address', passwordPh: 'Password', joinSub: 'Join the BHUMATA community',
   },

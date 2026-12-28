@@ -15,6 +15,7 @@ import { openMaps, shareText } from '../../lib/contact';
 import { DetailSkeleton, NotFound } from './FarmProfileScreen';
 import { useActivityStore } from '../../store/useActivityStore';
 import { ReviewsSection } from '../../components/reviews/ReviewsSection';
+import { GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'ForestSpaceDetail'>;
 
@@ -52,8 +53,9 @@ export const ForestSpaceDetailScreen: React.FC<Props> = ({ navigation, route }) 
           images={space.images}
           fallback={FALLBACK_IMAGE}
           onBack={() => navigation.goBack()}
-          badge={`🌳 ${t('farmDetail.acres', { n: space.areaInAcres })}`}
-          onShare={() => shareText(`${space.name} 🌳 — BHUMATA`)}
+          badge={t('farmDetail.acres', { n: space.areaInAcres })}
+          badgeGlyph="tree"
+          onShare={() => shareText(`${space.name} — BHUMATA`)}
           saveItem={{ id: space.id, kind: 'forest', title: space.name, subtitle: t('farmDetail.acres', { n: space.areaInAcres }), image: space.images[0] ?? FALLBACK_IMAGE }}
         />
         <View style={styles.sheet}>
@@ -73,7 +75,7 @@ export const ForestSpaceDetailScreen: React.FC<Props> = ({ navigation, route }) 
           <Text style={styles.sectionTitle}>{t('forestDetail.about')}</Text>
           <Text style={styles.description}>{space.description || t('forestDetail.defaultAbout')}</Text>
 
-          <Text style={styles.sectionTitle}>🦜  {t('forestDetail.etiquetteTitle')}</Text>
+          <GlyphText name="parrot" style={styles.sectionTitle}>{t('forestDetail.etiquetteTitle')}</GlyphText>
           {ETIQUETTE.map(e => (
             <View key={e.key} style={styles.rule}>
               <View style={styles.ruleIcon}><Icon name={e.icon} size={18} color={Colors.primary} /></View>

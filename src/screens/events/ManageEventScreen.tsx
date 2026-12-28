@@ -17,6 +17,7 @@ import { Attendee, cancelEvent, checkInByCode, fetchAttendees, cachedEvent, fetc
 import { callNumber } from '../../lib/contact';
 import { HOST_PILL, hostState } from './HostedEventsScreen';
 import { peopleLabel } from '../../components/events/people';
+import { GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'ManageEvent'>;
 type Filter = 'all' | 'toCheckIn' | 'checkedIn' | 'cancelled';
@@ -99,8 +100,8 @@ export const ManageEventScreen: React.FC<Props> = ({ navigation, route }) => {
             <Text style={[styles.pillText, { color: HOST_PILL[st!].fg }]}>{t(`ev.host.state.${st}`)}</Text>
           </View>
           <Text style={styles.title}>{e.title}</Text>
-          <Text style={styles.meta}>📅 {e.dateLabel} · {e.timeLabel}</Text>
-          {!!e.location && <Text style={styles.meta}>📍 {e.location}</Text>}
+          <GlyphText name="calendar" style={styles.meta}>{e.dateLabel} · {e.timeLabel}</GlyphText>
+          {!!e.location && <GlyphText name="pin" style={styles.meta}>{e.location}</GlyphText>}
           {e.status === 'cancelled' && <Notice tone="error" icon="calendar-remove" text={t('ev.eventCancelled', { reason: e.cancelReason ?? '' })} style={styles.mt} />}
           {inReview && (
             <>

@@ -20,6 +20,7 @@ import { payWithRazorpay } from '../../lib/razorpay';
 import { useShopStore } from '../../store/useShopStore';
 import { RAZORPAY_PROVIDER_ID, TEST_PAYMENT_PROVIDER_ID } from '../../config/store';
 import { formatINR, nCount } from '../../utils/money';
+import { GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'Checkout'>;
 
@@ -160,7 +161,7 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
               </PressableScale>
             </View>
             <Text style={styles.addrText}>{[selected.address_1, selected.address_2, selected.city, selected.province, selected.postal_code].filter(Boolean).join(', ')}</Text>
-            {!!selected.phone && <Text style={styles.addrText}>📞 {selected.phone}</Text>}
+            {!!selected.phone && <GlyphText name="phone" style={styles.addrText}>{selected.phone}</GlyphText>}
           </View>
         ) : (
           <PressableScale style={[styles.card, styles.addCard]} onPress={() => navigation.navigate('AddressForm', { useForCart: true })}>
@@ -219,7 +220,7 @@ export const CheckoutScreen: React.FC<Props> = ({ navigation }) => {
           )}
         </View>
         {!!error && <Notice tone="error" text={error} style={styles.mt} />}
-        <Text style={styles.fine}>🔒 {t('shop.checkout.secure')}</Text>
+        <GlyphText name="lock" style={styles.fine}>{t('shop.checkout.secure')}</GlyphText>
         <Text style={styles.fine}>{t('shop.checkout.agree')}</Text>
       </ScrollView>
 

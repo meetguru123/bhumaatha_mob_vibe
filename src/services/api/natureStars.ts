@@ -21,15 +21,6 @@ export interface NatureStar {
   symbol: string | null;
 }
 
-export const BADGE_EMOJI: Record<string, string> = {
-  green_champion: '🌿',
-  water_guardian: '💧',
-  seed_saver_hero: '🌱',
-  forest_keeper: '🌳',
-  solar_farmer: '☀️',
-  community_star: '⭐',
-};
-
 export const STAR_SELECT = 'id, badge_type, reason, awarded_at, badge:badge_types(name, emoji, image_url, shape, finish, color, symbol)';
 
 type BadgeRow = { name: string; emoji: string | null; image_url: string | null; shape?: string | null; finish?: string | null; color?: string | null; symbol?: string | null };
@@ -65,7 +56,6 @@ export const starName = (s: Pick<NatureStar, 'badge' | 'name'>, t: TFunction): s
     ? t(`badges.stars.${s.badge}`)
     : s.name ?? s.badge.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
-export const starEmoji = (s: Pick<NatureStar, 'badge' | 'emoji'>): string => s.emoji ?? BADGE_EMOJI[s.badge] ?? '⭐';
 
 export const fetchMyNatureStars = async (userId: string): Promise<NatureStar[]> => {
   const { data, error } = await supabase

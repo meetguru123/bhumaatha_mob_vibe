@@ -8,8 +8,9 @@ import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { TopBar } from '../../components/common/ui';
 import { PressableScale } from '../../components/common/PressableScale';
 import { SmartImage } from '../../components/common/SmartImage';
+import { Glyph, GlyphName, GlyphText } from '../../components/art/Glyph';
 
-const KIND_EMOJI: Record<SavedItem['kind'], string> = { farm: '🌾', forest: '🌳', event: '🗓️', seed: '🌱', product: '🧺', stay: '🏡' };
+const KIND_GLYPH: Record<SavedItem['kind'], GlyphName> = { farm: 'wheat', forest: 'tree', event: 'calendar', seed: 'sprout', product: 'basket', stay: 'home' };
 
 export const SavedScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -46,7 +47,7 @@ export const SavedScreen: React.FC = () => {
         }
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Text style={styles.emptyEmoji}>💚</Text>
+            <Glyph name="heart" size={58} />
             <Text style={styles.emptyTitle}>{t('saved.empty')}</Text>
             <Text style={styles.emptySub}>{t('saved.emptySub')}</Text>
           </View>
@@ -55,7 +56,7 @@ export const SavedScreen: React.FC = () => {
           <PressableScale style={styles.item} onPress={() => open(item)} to={0.98}>
             <SmartImage uri={item.image} style={styles.img} />
             <View style={styles.flex}>
-              <Text style={styles.title} numberOfLines={2}>{KIND_EMOJI[item.kind]}  {item.title}</Text>
+              <GlyphText name={KIND_GLYPH[item.kind]} style={styles.title} numberOfLines={2}>{item.title}</GlyphText>
               {!!item.subtitle && <Text style={styles.sub} numberOfLines={1}>{item.subtitle}</Text>}
             </View>
             <PressableScale onPress={() => toggle(item)} style={styles.heart} accessibilityLabel={t('common.delete')}>

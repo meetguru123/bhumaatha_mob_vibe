@@ -18,14 +18,15 @@ import { Button } from '../../components/common/Button';
 import { UserRole } from '../../types';
 import { supabase } from '../../lib/supabase';
 import { useAuthStore } from '../../store/useAuthStore';
+import { GlyphText, Glyph, GlyphName } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'Signup'>;
 
-const ROLES: { key: UserRole; icon: string }[] = [
-  { key: 'farmer', icon: '🌾' },
-  { key: 'consumer', icon: '🛒' },
-  { key: 'volunteer', icon: '🤝' },
-  { key: 'explorer', icon: '📸' },
+const ROLES: { key: UserRole; glyph: GlyphName }[] = [
+  { key: 'farmer', glyph: 'wheat' },
+  { key: 'consumer', glyph: 'basket' },
+  { key: 'volunteer', glyph: 'care' },
+  { key: 'explorer', glyph: 'compass' },
 ];
 
 export const SignupScreen: React.FC<Props> = ({ navigation }) => {
@@ -81,7 +82,7 @@ export const SignupScreen: React.FC<Props> = ({ navigation }) => {
 
           <Text style={styles.label}>{t('auth.phone')}</Text>
           <View style={styles.inputRow}>
-            <Text style={styles.countryCode}>🇮🇳 +91</Text>
+            <GlyphText name="india" style={styles.countryCode}>+91</GlyphText>
             <TextInput
               style={styles.inputFlex}
               placeholder={t('auth.phonePlaceholder')}
@@ -103,7 +104,7 @@ export const SignupScreen: React.FC<Props> = ({ navigation }) => {
                 onPress={() => toggleRole(r.key)}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: roles.includes(r.key) }}>
-                <Text style={styles.roleIcon}>{r.icon}</Text>
+                <Glyph name={r.glyph} size={34} style={styles.roleIcon} />
                 <Text style={[styles.roleText, roles.includes(r.key) && styles.roleTextActive]}>
                   {t(`auth.roles.${r.key}`)}
                 </Text>
@@ -147,7 +148,7 @@ const styles = StyleSheet.create({
   roleRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
   roleBtn: { flex: 1, minWidth: '45%', alignItems: 'center', padding: Spacing.sm, borderRadius: Radius.md, borderWidth: 1.5, borderColor: Colors.border },
   roleBtnActive: { borderColor: Colors.primary, backgroundColor: `${Colors.primary}15` },
-  roleIcon: { fontSize: 24, marginBottom: 4 },
+  roleIcon: { marginBottom: 4 },
   roleText: { fontSize: FontSize.xs, color: Colors.textMuted, fontWeight: '500' },
   roleTextActive: { color: Colors.primary, fontWeight: '700' },
   loginRow: { flexDirection: 'row', justifyContent: 'center', marginTop: Spacing.lg },

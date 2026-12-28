@@ -12,6 +12,7 @@ import { StarIcon } from './StarIcon';
 import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { Button } from '../common/Button';
 import { PressableScale } from '../common/PressableScale';
+import { Glyph } from '../art/Glyph';
 
 /**
  * Watches the user's badges and celebrates newly earned ones once.
@@ -74,7 +75,7 @@ export const BadgeCelebration: React.FC = () => {
     <Modal visible transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
       <View style={styles.backdrop}>
         <Animated.View style={[styles.card, { transform: [{ scale }] }]}>
-          <Text style={styles.confetti}>🎉 🌿 ✨</Text>
+          <View style={styles.confettiRow}><Glyph name="celebrate" size={40} /><Glyph name="leaf" size={34} /><Glyph name="sparkle" size={40} /></View>
           <View style={styles.medal}>{star ? <StarIcon star={star} size={92} /> : <BadgeMedal badge={medal} size={124} />}</View>
           <Text style={styles.title}>{t('badges.newTitle')}</Text>
           <Text style={styles.body}>{t('badges.newBody', { badge: name })}</Text>
@@ -92,6 +93,7 @@ export const BadgeCelebration: React.FC = () => {
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(6,24,16,0.55)', alignItems: 'center', justifyContent: 'center', padding: Spacing.lg },
   card: { width: '100%', maxWidth: 360, alignItems: 'center', padding: 26, borderRadius: Radius.xl, backgroundColor: Colors.background, ...Shadow.lg },
+  confettiRow: { flexDirection: 'row', gap: 10, justifyContent: 'center' },
   confetti: { fontSize: 26, letterSpacing: 6 },
   medal: { marginTop: 14, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: FontSize.xxl, fontWeight: '900', color: Colors.textMain, marginTop: 18 },

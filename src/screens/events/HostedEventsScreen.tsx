@@ -13,6 +13,7 @@ import { SmartImage } from '../../components/common/SmartImage';
 import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { PrimaryButton } from '../../components/shop/ShopKit';
 import { EventFull, fetchMyHostedEvents } from '../../services/api/events';
+import { Glyph, GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'HostedEvents'>;
 
@@ -47,12 +48,12 @@ export const HostedEventsScreen: React.FC<Props> = ({ navigation }) => {
             <Text style={[styles.pillText, { color: pill.fg }]}>{t(`ev.host.state.${st}`)}</Text>
           </View>
           <Text style={styles.title} numberOfLines={2}>{e.title}</Text>
-          <Text style={styles.meta} numberOfLines={1}>📅 {e.dateLabel} · {e.timeLabel}</Text>
+          <GlyphText name="calendar" style={styles.meta} numberOfLines={1}>{e.dateLabel} · {e.timeLabel}</GlyphText>
           {st === 'rejected' && !!e.rejectionReason && <Text style={styles.why} numberOfLines={2}>{e.rejectionReason}</Text>}
           {(st === 'live' || st === 'ended') && (
-            <Text style={styles.seats}>
-              👥 {e.capacity ? t('ev.host.seats', { taken: e.taken, total: e.capacity }) : t('ev.host.seatsNoCap', { taken: e.taken })}
-            </Text>
+            <GlyphText name="people" style={styles.seats}>
+              {e.capacity ? t('ev.host.seats', { taken: e.taken, total: e.capacity }) : t('ev.host.seatsNoCap', { taken: e.taken })}
+            </GlyphText>
           )}
           <Text style={styles.action}>{editable ? t('ev.host.editResubmit') : t('ev.host.manage')} ›</Text>
         </View>
@@ -78,7 +79,7 @@ export const HostedEventsScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.gap}>{[0, 1].map(i => <SkeletonBox key={i} height={130} borderRadius={Radius.lg} />)}</View>
         ) : (
           <View style={styles.empty}>
-            <Text style={styles.emptyEmoji}>🌾</Text>
+            <Glyph name="wheat" size={53} />
             <Text style={styles.emptyTitle}>{t('ev.host.emptyTitle')}</Text>
             <Text style={styles.emptyBody}>{t('ev.host.emptyBody')}</Text>
             <PrimaryButton label={t('ev.host.new')} icon="calendar-plus" onPress={() => navigation.navigate('HostEvent')} style={styles.mt} />

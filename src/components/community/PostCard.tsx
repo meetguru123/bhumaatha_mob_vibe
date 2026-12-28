@@ -11,6 +11,7 @@ import { deletePost, setLike } from '../../services/api/community';
 import { useAuthStore } from '../../store/useAuthStore';
 import { shareText } from '../../lib/contact';
 import { PressableScale } from '../common/PressableScale';
+import { Glyph } from '../art/Glyph';
 
 interface Props {
   post: Post;
@@ -96,10 +97,13 @@ export const PostCard: React.FC<Props> = ({ post, onPress, expanded, onReport, o
             <Text style={styles.authorName} numberOfLines={1}>{post.announcement ? t('eg.cm.team') : post.author.name}</Text>
             {post.announcement && <Icon name="check-decagram" size={15} color={Colors.primary} />}
           </View>
+          <View style={styles.dateRow}>
+          {post.pinned && <Glyph name="pushpin" size={14} />}
           <Text style={styles.date}>
-            {post.pinned ? `📌 ${t('eg.cm.pinned')} · ` : ''}
+            {post.pinned ? `${t('eg.cm.pinned')} · ` : ''}
             {new Date(post.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
           </Text>
+          </View>
         </View>
         {category && !post.announcement && (
           <View style={[styles.catPill, { backgroundColor: `${category.color}18` }]}>
@@ -132,7 +136,7 @@ export const PostCard: React.FC<Props> = ({ post, onPress, expanded, onReport, o
           <Icon name="comment-outline" size={20} color={Colors.textMuted} />
           <Text style={styles.actionText}>{post.comments.length}</Text>
         </PressableScale>
-        <PressableScale style={styles.action} onPress={() => shareText(`${post.author.name}: ${post.content.slice(0, 200)} — BHUMATA 🌿`)} accessibilityLabel={t('common.share')}>
+        <PressableScale style={styles.action} onPress={() => shareText(`${post.author.name}: ${post.content.slice(0, 200)} — BHUMATA`)} accessibilityLabel={t('common.share')}>
           <Icon name="share-variant-outline" size={20} color={Colors.textMuted} />
         </PressableScale>
       </View>
@@ -141,6 +145,7 @@ export const PostCard: React.FC<Props> = ({ post, onPress, expanded, onReport, o
 };
 
 const styles = StyleSheet.create({
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   card: { backgroundColor: Colors.surface, borderRadius: Radius.lg, padding: 16, ...Shadow.sm },
   teamAvatar: { backgroundColor: Colors.primaryDark },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },

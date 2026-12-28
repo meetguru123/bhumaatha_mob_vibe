@@ -50,7 +50,7 @@ export default {
     hostName: 'Hosted by (shown on the event)', phone: 'Contact phone', phoneHint: 'Shown on the event page so people can ask questions.',
     reviewNote: 'Our team checks every event within a day or two. You can edit it until it is approved.',
     submit: 'Submit for review', resubmit: 'Save & resubmit',
-    submittedTitle: 'Event submitted 🌱', submittedBody: 'Thank you! The BHUMATA team will review it. You can follow its status in Events I host.',
+    submittedTitle: 'Event submitted', submittedBody: 'Thank you! The BHUMATA team will review it. You can follow its status in Events I host.',
     errName: 'Please give your event a name (at least 4 letters).', errStart: 'Please choose when the event starts.',
     errStartSoon: 'The event should start at least an hour from now.', errEnd: 'The end time must be after the start time.',
     errCloses: 'Registration must close before the event starts.', errAddress: 'Please tell people where the event is.',

@@ -37,7 +37,7 @@ export const BlogPostScreen: React.FC<Props> = ({ navigation, route }) => {
           fallback={FALLBACK}
           height={300}
           onBack={() => navigation.goBack()}
-          onShare={() => shareText(`${post.title}\n\n${post.excerpt ?? ''}\n\n— BHUMATA 🌿`)}
+          onShare={() => shareText(`${post.title}\n\n${post.excerpt ?? ''}\n\n— BHUMATA`)}
         />
         <View style={styles.sheet}>
           <Text style={styles.meta}>{t(`eg.bl.cats.${post.category}`)} · {t('eg.bl.minRead', { n: post.minutes })}</Text>

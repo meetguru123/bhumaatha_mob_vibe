@@ -24,6 +24,7 @@ import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { callNumber, openMaps, shareText } from '../../lib/contact';
 import { peopleLabel } from '../../components/events/people';
 import { ReviewsSection } from '../../components/reviews/ReviewsSection';
+import { GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'EventDetail'>;
 
@@ -65,8 +66,8 @@ export const TicketCard: React.FC<{ reg: MyRegistration; event: Pick<EventFull, 
         <Text style={styles.ticketCode} selectable>{reg.ticketCode}</Text>
         <Text style={styles.ticketHint}>{t('ev.ticket.showAtGate')}</Text>
         <View style={styles.ticketRows}>
-          <Text style={styles.ticketRow}>👤 {reg.attendeeName ?? '—'}</Text>
-          <Text style={styles.ticketRow}>👥 {peopleLabel(t, reg.adults, reg.kids)}{reg.ticketName ? ` · ${reg.ticketName}` : ''}</Text>
+          <GlyphText name="person" style={styles.ticketRow}>{reg.attendeeName ?? '—'}</GlyphText>
+          <GlyphText name="people" style={styles.ticketRow}>{peopleLabel(t, reg.adults, reg.kids)}{reg.ticketName ? ` · ${reg.ticketName}` : ''}</GlyphText>
           <Text style={[styles.ticketRow, styles.bold]}>
             {reg.total > 0 ? `${inr(reg.total)} · ${reg.paid ? t('ev.paid') : t('ev.payAtVenue')}` : t('ev.free')}
           </Text>
@@ -249,9 +250,9 @@ export const EventDetailScreen: React.FC<Props> = ({ navigation, route }) => {
                 )}
                 {myRes?.status === 'no_show' && <Notice tone="warn" icon="account-off-outline" text={t('ev.noShow')} style={styles.mb} />}
                 {!event.open ? (
-                  closedReason ? <Text style={styles.cardSub}>🗓️  {closedReason}</Text> : null
+                  closedReason ? <GlyphText name="calendar" style={styles.cardSub}>{closedReason}</GlyphText> : null
                 ) : full ? (
-                  <Text style={styles.cardSub}>😔  {t('ev.fullBody')}</Text>
+                  <GlyphText name="weather" style={styles.cardSub}>{t('ev.fullBody')}</GlyphText>
                 ) : !userId ? (
                   <Text style={styles.cardSub}>{t('ev.signInToRegister')}</Text>
                 ) : (

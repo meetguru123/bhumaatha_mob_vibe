@@ -22,7 +22,7 @@ export default {
   checkIn: 'चेक-इन', checkOut: 'चेक-आउट', addDate: 'तारीख चुनें', pickCheckIn: 'चेक-इन का दिन चुनें', pickCheckOut: 'अब चेक-आउट का दिन चुनें',
   close: 'बंद करें', done: 'हो गया', checking: 'जाँच रहे हैं…', pickDatesHint: 'कीमत देखने के लिए तारीखें चुनें', reserve: 'बुक करें',
   houseRules: 'घर के नियम', cancellation: 'रद्द करने की नीति', paused: 'यह स्टे अभी बुकिंग नहीं ले रहा है।',
-  shareMsg: '🏡 {{name}} — {{place}} में फार्म स्टे, {{price}}/रात से। BHUMATA पर मिला।',
+  shareMsg: '{{name}} — {{place}} में फार्म स्टे, {{price}}/रात से। BHUMATA पर मिला।',
   preset: { flexible: 'लचीली', moderate: 'मध्यम', strict: 'सख़्त' },
   policy: {
     flexible1: 'चेक-इन से कम से कम 1 दिन पहले रद्द करने पर पूरा रिफंड।',

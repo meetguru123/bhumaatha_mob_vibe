@@ -12,6 +12,7 @@ import { SectionTitle, StatusPill, TopBar } from '../../components/common/ui';
 import { PressableScale } from '../../components/common/PressableScale';
 import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { SmartImage } from '../../components/common/SmartImage';
+import { GlyphText } from '../../components/art/Glyph';
 
 export const MyListingsScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -53,7 +54,7 @@ export const MyListingsScreen: React.FC = () => {
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={farmsQ.isRefetching || seedsQ.isRefetching} onRefresh={() => { farmsQ.refetch(); seedsQ.refetch(); }} tintColor={Colors.primary} colors={[Colors.primary]} />}>
-        <SectionTitle>🌾  {t('listings.farms')}</SectionTitle>
+        <SectionTitle glyph="wheat">{t('listings.farms')}</SectionTitle>
         {farmsQ.isLoading ? <SkeletonBox height={90} borderRadius={Radius.lg} /> : !farmsQ.data?.length ? (
           <Text style={styles.empty}>{t('listings.noFarms')}</Text>
         ) : farmsQ.data.map(f => (
@@ -62,7 +63,7 @@ export const MyListingsScreen: React.FC = () => {
               {f.images[0] ? <SmartImage uri={f.images[0]} style={styles.thumb} /> : <View style={[styles.thumb, styles.thumbEmpty]}><Icon name="barn" size={22} color={Colors.primary} /></View>}
               <View style={styles.flex}>
                 <Text style={styles.itemTitle}>{f.name}</Text>
-                <Text style={styles.itemSub} numberOfLines={1}>📍 {f.location}</Text>
+                <GlyphText name="pin" style={styles.itemSub} numberOfLines={1}>{f.location}</GlyphText>
               </View>
               <StatusPill status={f.status ?? 'pending'} />
             </View>
@@ -76,7 +77,7 @@ export const MyListingsScreen: React.FC = () => {
         ))}
         <AddButton label={t('listings.addFarm')} icon="barn" onPress={() => navigation.navigate('RegisterFarm')} />
 
-        <SectionTitle>🌱  {t('listings.seeds')}</SectionTitle>
+        <SectionTitle glyph="sprout">{t('listings.seeds')}</SectionTitle>
         {seedsQ.isLoading ? <SkeletonBox height={90} borderRadius={Radius.lg} /> : !seedsQ.data?.length ? (
           <Text style={styles.empty}>{t('listings.noSeeds')}</Text>
         ) : seedsQ.data.map(s => (

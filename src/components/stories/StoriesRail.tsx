@@ -3,6 +3,7 @@ import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { Colors, FontSize, Gradients, Spacing } from '../../constants/theme';
 import { PressableScale } from '../common/PressableScale';
+import { Glyph, GlyphName } from '../art/Glyph';
 
 export interface StoryItem {
   id: string;
@@ -12,7 +13,7 @@ export interface StoryItem {
   kind: 'farm' | 'forest' | 'event';
 }
 
-const KIND_EMOJI: Record<StoryItem['kind'], string> = { farm: '🌾', forest: '🌳', event: '🗓️' };
+const KIND_GLYPH: Record<StoryItem['kind'], GlyphName> = { farm: 'wheat', forest: 'tree', event: 'calendar' };
 const RING = 78;
 const AVATAR = 66;
 
@@ -58,11 +59,11 @@ export const StoriesRail: React.FC<Props> = ({ items, seen, onOpen }) => (
             <Image source={{ uri: item.image }} style={styles.avatar} />
           ) : (
             <View style={[styles.avatar, styles.placeholder]}>
-              <Text style={styles.placeholderEmoji}>{KIND_EMOJI[item.kind]}</Text>
+              <Glyph name={KIND_GLYPH[item.kind]} size={34} />
             </View>
           )}
           <View style={styles.kindBadge}>
-            <Text style={styles.kindEmoji}>{KIND_EMOJI[item.kind]}</Text>
+            <Glyph name={KIND_GLYPH[item.kind]} size={15} />
           </View>
         </View>
         <Text style={styles.label} numberOfLines={1}>{item.title.split(' ')[0]}</Text>

@@ -14,6 +14,7 @@ import { BottomBar, Notice, PrimaryButton } from '../../components/shop/ShopKit'
 import { toast } from '../../components/shop/Toast';
 import { createSellerProduct, fetchCategories, fetchSellerProducts, updateSellerProduct } from '../../services/shop/api';
 import { pickAndUploadPhotos } from '../../lib/upload';
+import { Glyph } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'SellerProductForm'>;
 type SizeRow = { id?: string; title: string; price: string; mrp: string; stock: string };
@@ -123,7 +124,7 @@ export const SellerProductFormScreen: React.FC<Props> = ({ navigation, route }) 
           {images.map((u, i) => (
             <View key={u} style={styles.photo}>
               <SmartImage uri={u} style={StyleSheet.absoluteFill} />
-              {i === 0 && <Text style={styles.cover}>★</Text>}
+              {i === 0 && <Glyph name="star" size={18} style={styles.cover} />}
               <PressableScale style={styles.removePhoto} onPress={() => setImages(s => s.filter(x => x !== u))} hitSlop={6} accessibilityLabel="remove photo">
                 <Icon name="close" size={14} color="#fff" />
               </PressableScale>

@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Glyph } from '../art/Glyph';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Colors } from '../../constants/theme';
 import { useAppStore } from '../../store/useAppStore';
@@ -87,24 +88,24 @@ export const NatureScene: React.FC<Props> = ({
         <>
           {/* kept clear of the greeting (left) and the avatar (top-right) */}
           <Cloud top={h * 0.1} left={w * 0.48} scale={0.8} />
-          <Text style={[styles.deco, { left: w * 0.42, top: h * 0.05, fontSize: Math.round(15 * k) }]}>🐦</Text>
+          <Glyph name="bird" size={Math.round((Math.round(15 * k)) * 1.3)} style={[styles.deco, { left: w * 0.42, top: h * 0.05 }]} />
 
-          <Text style={[styles.deco, { left: w * 0.06, bottom: h * 0.35, fontSize: Math.round(34 * k) }]}>🌳</Text>
-          <Text style={[styles.deco, { left: w * 0.16, bottom: h * 0.37, fontSize: Math.round(24 * k) }]}>🌲</Text>
-          <Text style={[styles.deco, { right: w * 0.1, bottom: h * 0.33, fontSize: Math.round(38 * k) }]}>🌳</Text>
-          {full && <Text style={[styles.deco, { left: w * 0.5, bottom: h * 0.42, fontSize: Math.round(20 * k) }]}>🌴</Text>}
-          {full && <Text style={[styles.deco, { right: w * 0.26, bottom: h * 0.36, fontSize: Math.round(22 * k) }]}>🌲</Text>}
+          <Glyph name="tree" size={Math.round((Math.round(34 * k)) * 1.3)} style={[styles.deco, { left: w * 0.06, bottom: h * 0.35 }]} />
+          <Glyph name="pine" size={Math.round((Math.round(24 * k)) * 1.3)} style={[styles.deco, { left: w * 0.16, bottom: h * 0.37 }]} />
+          <Glyph name="tree" size={Math.round((Math.round(38 * k)) * 1.3)} style={[styles.deco, { right: w * 0.1, bottom: h * 0.33 }]} />
+          {full && <Glyph name="palm" size={Math.round((Math.round(20 * k)) * 1.3)} style={[styles.deco, { left: w * 0.5, bottom: h * 0.42 }]} />}
+          {full && <Glyph name="pine" size={Math.round((Math.round(22 * k)) * 1.3)} style={[styles.deco, { right: w * 0.26, bottom: h * 0.36 }]} />}
 
-          <Animal emoji="🐄" size={Math.round(34 * k)} bottom={h * 0.23} left={w * 0.12} faceRight />
-          <Animal emoji="🐐" size={Math.round(24 * k)} bottom={h * 0.27} left={w * 0.72} />
-          <Animal emoji="🐓" size={Math.round(20 * k)} bottom={h * 0.2} left={w * 0.42} />
-          {full && <Animal emoji="🦚" size={Math.round(28 * k)} bottom={h * 0.19} left={w * 0.58} />}
-          {full && <Animal emoji="🐇" size={Math.round(18 * k)} bottom={h * 0.29} left={w * 0.3} faceRight />}
-          {full && <Text style={[styles.deco, { left: w * 0.82, top: h * 0.6, fontSize: Math.round(15 * k) }]}>🦋</Text>}
+          <Animal glyph="cow" size={Math.round(34 * k)} bottom={h * 0.23} left={w * 0.12} faceRight />
+          <Animal glyph="goat" size={Math.round(24 * k)} bottom={h * 0.27} left={w * 0.72} />
+          <Animal glyph="hen" size={Math.round(20 * k)} bottom={h * 0.2} left={w * 0.42} />
+          {full && <Animal glyph="peacock" size={Math.round(28 * k)} bottom={h * 0.19} left={w * 0.58} />}
+          {full && <Animal glyph="rabbit" size={Math.round(18 * k)} bottom={h * 0.29} left={w * 0.3} faceRight />}
+          {full && <Glyph name="butterfly" size={Math.round((Math.round(15 * k)) * 1.3)} style={[styles.deco, { left: w * 0.82, top: h * 0.6 }]} />}
 
-          <Text style={[styles.flower, { left: w * 0.06, bottom: h * 0.18 }]}>🌼</Text>
-          <Text style={[styles.flower, { left: w * 0.5, bottom: h * 0.17 }]}>🌸</Text>
-          <Text style={[styles.flower, { right: w * 0.07, bottom: h * 0.2 }]}>🌼</Text>
+          <Glyph name="daisy" size={18} style={[styles.flower, { left: w * 0.06, bottom: h * 0.18 }]} />
+          <Glyph name="blossom" size={18} style={[styles.flower, { left: w * 0.5, bottom: h * 0.17 }]} />
+          <Glyph name="daisy" size={18} style={[styles.flower, { right: w * 0.07, bottom: h * 0.2 }]} />
         </>
       )}
 
@@ -115,5 +116,5 @@ export const NatureScene: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   deco: { position: 'absolute' },
-  flower: { position: 'absolute', fontSize: 13 },
+  flower: { position: 'absolute' },
 });

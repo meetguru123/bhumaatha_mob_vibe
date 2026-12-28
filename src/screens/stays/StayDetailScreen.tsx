@@ -19,6 +19,7 @@ import { DateRangeField } from '../../components/stays/DateRangeField';
 import { amenityIcon, amenityLabel, inr, policyLines } from '../../components/stays/stayKit';
 import { callNumber, openMaps, shareText } from '../../lib/contact';
 import { ReviewsSection } from '../../components/reviews/ReviewsSection';
+import { GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'StayDetail'>;
 
@@ -180,7 +181,7 @@ export const StayDetailScreen: React.FC<Props> = ({ navigation, route }) => {
         />
         <View style={styles.sheet}>
           <View style={styles.handle} />
-          <Text style={styles.kicker}>{stay.farmName ? `🌾 ${stay.farmName}` : t('st.kicker')}</Text>
+          {stay.farmName ? <GlyphText name="wheat" style={styles.kicker}>{stay.farmName}</GlyphText> : <Text style={styles.kicker}>{t('st.kicker')}</Text>}
           <Text style={styles.title}>{stay.name}</Text>
           <Text style={styles.fromPrice}>{t('st.fromNight', { price: inr(stay.priceFrom) })}</Text>
 

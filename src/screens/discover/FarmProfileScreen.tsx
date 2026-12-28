@@ -23,6 +23,7 @@ import { useActivityStore } from '../../store/useActivityStore';
 import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { fetchStays } from '../../services/api/stays';
 import { ReviewsSection } from '../../components/reviews/ReviewsSection';
+import { Glyph, GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<DiscoverTabParams, 'FarmProfile'>;
 
@@ -41,7 +42,7 @@ export const NotFound: React.FC<{ label: string; onBack: () => void }> = ({ labe
   const { t } = useTranslation();
   return (
     <View style={[styles.root, styles.center]}>
-      <Text style={styles.nfEmoji}>🍃</Text>
+      <Glyph name="leaf" size={58} />
       <Text style={styles.nfTitle}>{label}</Text>
       <Text style={styles.nfSub}>{t('discover.emptyTitle')}</Text>
       <PressableScale style={styles.nfBtn} onPress={onBack}><Text style={styles.nfBtnText}>{t('common.back')}</Text></PressableScale>
@@ -135,11 +136,11 @@ export const FarmProfileScreen: React.FC<Props> = ({ navigation, route }) => {
 
           {(farm.verified || !!starsQ.data?.length) && (
             <>
-              <Text style={styles.sectionTitle}>🏅  {t('badges.recognitions')}</Text>
+              <GlyphText name="medal" style={styles.sectionTitle}>{t('badges.recognitions')}</GlyphText>
               <View style={styles.chips}>
                 {farm.verified && (
                   <PressableScale style={styles.recog} onPress={() => setVerifiedOpen(true)}>
-                    <Text style={styles.recogEmoji}>✅</Text>
+                    <Glyph name="check" size={19} />
                     <Text style={styles.recogText}>{t('verified.badge')}</Text>
                   </PressableScale>
                 )}

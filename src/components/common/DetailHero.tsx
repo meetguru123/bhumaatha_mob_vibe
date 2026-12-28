@@ -9,6 +9,7 @@ import { PressableScale } from './PressableScale';
 import { SavedItem, useSavedStore } from '../../store/useSavedStore';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { haptic } from '../../utils/haptics';
+import { GlyphName, GlyphText } from '../art/Glyph';
 
 interface Props {
   images: string[];
@@ -17,6 +18,8 @@ interface Props {
   onBack: () => void;
   /** small pill shown bottom-left over the photo */
   badge?: string;
+  /** small glyph shown in front of the badge text */
+  badgeGlyph?: GlyphName;
   onBadgePress?: () => void;
   onShare?: () => void;
   /** when given, the heart saves this item to the user's Saved list */
@@ -26,7 +29,7 @@ interface Props {
 }
 
 /** Full-bleed photo hero for detail pages: swipeable, slow-zooming, with glass controls. */
-export const DetailHero: React.FC<Props> = ({ images, fallback, height = 420, onBack, badge, onBadgePress, onShare, saveItem, scrollY }) => {
+export const DetailHero: React.FC<Props> = ({ images, fallback, height = 420, onBack, badge, badgeGlyph, onBadgePress, onShare, saveItem, scrollY }) => {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
@@ -83,7 +86,8 @@ export const DetailHero: React.FC<Props> = ({ images, fallback, height = 420, on
       <View style={styles.bottomRow}>
         {badge ? (
           <PressableScale style={styles.badge} onPress={onBadgePress} disabled={!onBadgePress}>
-            <Text style={styles.badgeText}>{badge}{onBadgePress ? '  ⓘ' : ''}</Text>
+            {badgeGlyph ? <GlyphText name={badgeGlyph} style={styles.badgeText} gap={4}>{badge}{onBadgePress ? '  ⓘ' : ''}</GlyphText>
+              : <Text style={styles.badgeText}>{badge}{onBadgePress ? '  ⓘ' : ''}</Text>}
           </PressableScale>
         ) : <View />}
         {photos.length > 1 && (

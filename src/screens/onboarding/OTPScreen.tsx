@@ -17,6 +17,7 @@ import { Button } from '../../components/common/Button';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { supabase } from '../../lib/supabase';
 import { DEV_LOGIN } from '../../config/devLogin';
+import { GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'OTP'>;
 
@@ -122,7 +123,7 @@ export const OTPScreen: React.FC<Props> = ({ navigation, route }) => {
           </TouchableOpacity>
 
           {__DEV__ && (
-            <Text style={styles.devHint}>🛠 Dev: use 000000 to bypass OTP</Text>
+            <GlyphText name="tools" style={styles.devHint}>Dev: use 000000 to bypass OTP</GlyphText>
           )}
         </View>
       </View>

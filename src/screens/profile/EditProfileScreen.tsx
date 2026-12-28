@@ -55,7 +55,7 @@ export const EditProfileScreen: React.FC = () => {
       updateUser({ name: [firstName.trim(), lastName.trim()].filter(Boolean).join(' '), avatar: avatarUrl ?? undefined, email: email.trim() || undefined });
       queryClient.invalidateQueries({ queryKey: ['myProfile', userId] });
       queryClient.invalidateQueries({ queryKey: ['badgeStats'] });
-      Alert.alert('🌿', t('eg.pf.saved'), [{ text: t('common.ok'), onPress: () => navigation.goBack() }]);
+      Alert.alert(t('eg.pf.saved'), undefined, [{ text: t('common.ok'), onPress: () => navigation.goBack() }]);
     },
     onError: (e: Error) => Alert.alert(t('common.error'), e.message),
   });
@@ -75,7 +75,7 @@ export const EditProfileScreen: React.FC = () => {
     mutationFn: cancelAccountDeletion,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['myProfile', userId] });
-      Alert.alert('🌿', t('eg.pf.kept'));
+      Alert.alert(t('eg.pf.kept'));
     },
     onError: (e: Error) => Alert.alert(t('common.error'), e.message),
   });

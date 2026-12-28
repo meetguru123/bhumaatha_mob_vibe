@@ -15,6 +15,7 @@ import { ReportSheet } from '../../components/community/ReportSheet';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { FadeIn } from '../../components/common/FadeIn';
+import { Glyph } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<CommunityTabParams, 'CommunityScreen'>;
 
@@ -39,7 +40,7 @@ export const CommunityScreen: React.FC<Props> = ({ navigation }) => {
           <Text style={styles.soonBody}>{t('community.soonBody')}</Text>
           {(['soon1', 'soon2', 'soon3'] as const).map((k, i) => (
             <View key={k} style={styles.soonRow}>
-              <Text style={styles.soonEmoji}>{['📸', '🙋', '🎉'][i]}</Text>
+              <Glyph name={(['camera', 'raiseHand', 'celebrate'] as const)[i]} size={30} />
               <Text style={styles.soonText}>{t(`community.${k}`)}</Text>
             </View>
           ))}
@@ -86,7 +87,7 @@ export const CommunityScreen: React.FC<Props> = ({ navigation }) => {
           ? <View style={styles.pad}>{[0, 1].map(i => <SkeletonBox key={i} height={140} borderRadius={Radius.lg} style={styles.skel} />)}</View>
           : (
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>🌻</Text>
+              <Glyph name="sunflower" size={53} />
               <Text style={styles.emptyTitle}>{t('community.empty')}</Text>
               <Text style={styles.emptySub}>{t('community.beFirst')}</Text>
             </View>

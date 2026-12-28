@@ -9,13 +9,14 @@ import { Colors, FontSize, Radius, Spacing } from '../../constants/theme';
 import { useAppStore } from '../../store/useAppStore';
 import { NatureScene } from '../../components/nature/NatureScene';
 import { PressableScale } from '../../components/common/PressableScale';
+import { Glyph, GlyphName } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'Intro'>;
 
 const slides = [
-  { key: 's1', emoji: '🌱', titleKey: 'onboarding.slide1Title', descKey: 'onboarding.slide1Desc' },
-  { key: 's2', emoji: '🤝', titleKey: 'onboarding.slide2Title', descKey: 'onboarding.slide2Desc' },
-  { key: 's3', emoji: '🏡', titleKey: 'onboarding.slide3Title', descKey: 'onboarding.slide3Desc' },
+  { key: 's1', glyph: 'sprout' as GlyphName, titleKey: 'onboarding.slide1Title', descKey: 'onboarding.slide1Desc' },
+  { key: 's2', glyph: 'care' as GlyphName, titleKey: 'onboarding.slide2Title', descKey: 'onboarding.slide2Desc' },
+  { key: 's3', glyph: 'home' as GlyphName, titleKey: 'onboarding.slide3Title', descKey: 'onboarding.slide3Desc' },
 ];
 
 export const IntroScreen: React.FC<Props> = ({ navigation }) => {
@@ -43,7 +44,7 @@ export const IntroScreen: React.FC<Props> = ({ navigation }) => {
           <Text style={styles.skipText}>{t('common.skip')}</Text>
         </PressableScale>
         <View style={styles.emojiBubble}>
-          <Text style={styles.emoji}>{slides[index].emoji}</Text>
+          <Glyph name={slides[index].glyph} size={56} />
         </View>
       </NatureScene>
 

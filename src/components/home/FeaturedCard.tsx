@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { Colors, Radius, FontSize, Spacing, Shadow } from '../../constants/theme';
 import { Badge } from '../common/Badge';
+import { Glyph, GlyphText } from '../art/Glyph';
 
 interface Props {
   title: string;
@@ -27,14 +28,14 @@ export const FeaturedCard: React.FC<Props> = ({
       <Image source={{ uri: image }} style={styles.image} resizeMode="cover" />
     ) : (
       <View style={[styles.image, styles.imagePlaceholder]}>
-        <Text style={styles.placeholderText}>🌿</Text>
+        <Glyph name="leaf" size={43} />
       </View>
     )}
     <View style={styles.content}>
       {badge && <Badge label={badge} color={badgeColor || Colors.accent} size="sm" />}
       <Text style={styles.title} numberOfLines={2}>{title}</Text>
       {subtitle && <Text style={styles.subtitle} numberOfLines={1}>{subtitle}</Text>}
-      {distance && <Text style={styles.distance}>📍 {distance} km</Text>}
+      {distance && <GlyphText name="pin" style={styles.distance}>{distance} km</GlyphText>}
     </View>
   </TouchableOpacity>
 );

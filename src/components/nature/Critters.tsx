@@ -1,17 +1,18 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Glyph, GlyphName } from '../art/Glyph';
 
 /**
  * Static meadow decorations. These used to loop forever (walking, flapping, drifting),
  * which kept the GPU busy and drained battery — the scene now stays still.
- * Most emoji animals face left; `faceRight` mirrors them.
+ * The animals are BHUMATA glyphs and face left; `faceRight` mirrors them.
  */
-export const Animal: React.FC<{ emoji: string; size: number; bottom: number; left: number; faceRight?: boolean }> = ({
-  emoji, size, bottom, left, faceRight,
+export const Animal: React.FC<{ glyph: GlyphName; size: number; bottom: number; left: number; faceRight?: boolean }> = ({
+  glyph, size, bottom, left, faceRight,
 }) => (
   <View pointerEvents="none" style={[styles.abs, { bottom, left }, faceRight && styles.flip]}>
-    <Text style={{ fontSize: size }}>{emoji}</Text>
-    <View style={[styles.shadow, { width: size * 0.7, marginLeft: size * 0.15 }]} />
+    <Glyph name={glyph} size={Math.round(size * 1.3)} />
+    <View style={[styles.shadow, { width: size * 0.9, marginLeft: size * 0.2 }]} />
   </View>
 );
 

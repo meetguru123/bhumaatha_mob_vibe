@@ -17,6 +17,7 @@ import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { Card, CheckRow, ChoiceChips, Field, SectionTitle, TopBar } from '../../components/common/ui';
 import { Button } from '../../components/common/Button';
 import { PressableScale } from '../../components/common/PressableScale';
+import { GlyphText } from '../../components/art/Glyph';
 
 const PRACTICE_KEYS: CategoryKey[] = ['PALEKAR_NF', 'PERMACULTURE', 'FOREST_FARMING', 'REGENERATIVE', 'SEED_SAVING', 'DESI_COW_REARING'];
 const PLEDGES = ['rule1', 'rule2', 'rule3', 'rule4'] as const;
@@ -137,18 +138,18 @@ export const RegisterFarmScreen: React.FC = () => {
           onChange={k => setPractices(p => toggle(p, k))}
         />
         <View style={styles.toggles}>
-          <CheckRow label={`🐄  ${t('registerFarm.cattle')}`} checked={isCattle} onToggle={() => setCattle(v => !v)} />
-          <CheckRow label={`🏡  ${t('registerFarm.stay')}`} checked={isStay} onToggle={() => setStay(v => !v)} />
+          <CheckRow glyph="cow" label={t('registerFarm.cattle')} checked={isCattle} onToggle={() => setCattle(v => !v)} />
+          <CheckRow glyph="home" label={t('registerFarm.stay')} checked={isStay} onToggle={() => setStay(v => !v)} />
         </View>
 
         <Field label={t('registerFarm.describe')} placeholder={t('registerFarm.describePh')} value={description} onChangeText={setDescription} multiline />
 
-        <SectionTitle>📷  {t('eg.ls.photos')}</SectionTitle>
+        <SectionTitle glyph="camera">{t('eg.ls.photos')}</SectionTitle>
         <Text style={styles.hint}>{t('eg.ls.photosHint')}</Text>
         <PhotoPicker photos={photos} onChange={setPhotos} folder="farms" max={8} />
 
         {!editing && <Card style={styles.pledge}>
-          <Text style={styles.pledgeTitle}>🤝  {t('registerFarm.pledgeTitle')}</Text>
+          <GlyphText name="care" style={styles.pledgeTitle}>{t('registerFarm.pledgeTitle')}</GlyphText>
           <Text style={styles.pledgeHint}>{t('registerFarm.pledgeHint')}</Text>
           {PLEDGES.map(p => (
             <CheckRow key={p} label={t(`verified.${p}`)} checked={pledged.includes(p)} onToggle={() => setPledged(list => toggle(list, p))} />

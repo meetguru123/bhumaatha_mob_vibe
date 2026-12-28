@@ -22,7 +22,7 @@ export default {
   checkIn: 'చెక్-ఇన్', checkOut: 'చెక్-ఔట్', addDate: 'తేదీ ఎంచుకోండి', pickCheckIn: 'చెక్-ఇన్ రోజు ఎంచుకోండి', pickCheckOut: 'ఇప్పుడు చెక్-ఔట్ రోజు ఎంచుకోండి',
   close: 'మూసివేయండి', done: 'అయింది', checking: 'తనిఖీ చేస్తోంది…', pickDatesHint: 'ధర చూడటానికి తేదీలు ఎంచుకోండి', reserve: 'రిజర్వ్ చేయండి',
   houseRules: 'ఇంటి నియమాలు', cancellation: 'రద్దు విధానం', paused: 'ఈ స్టే ప్రస్తుతం బుకింగ్‌లు తీసుకోవడం లేదు.',
-  shareMsg: '🏡 {{name}} — {{place}} లో ఫార్మ్ స్టే, {{price}}/రాత్రి నుండి. BHUMATA లో దొరికింది.',
+  shareMsg: '{{name}} — {{place}} లో ఫార్మ్ స్టే, {{price}}/రాత్రి నుండి. BHUMATA లో దొరికింది.',
   preset: { flexible: 'సడలింపు', moderate: 'మధ్యస్థం', strict: 'కఠినం' },
   policy: {
     flexible1: 'చెక్-ఇన్‌కు కనీసం 1 రోజు ముందు రద్దు చేస్తే పూర్తి రీఫండ్.',

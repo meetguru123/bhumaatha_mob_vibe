@@ -18,6 +18,7 @@ import { applyPromo, fetchOffers, removePromo } from '../../services/shop/api';
 import { CartLineItem } from '../../services/shop/types';
 import { FREE_DELIVERY_ABOVE, STANDARD_DELIVERY_FEE } from '../../config/store';
 import { formatINR, sizedImage, nCount } from '../../utils/money';
+import { Glyph } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'Cart'>;
 
@@ -99,7 +100,7 @@ export const CartScreen: React.FC<Props> = ({ navigation }) => {
       <View style={styles.root}>
         <TopBar title={t('shop.cart.title')} onBack={() => navigation.goBack()} />
         <View style={styles.empty}>
-          <Text style={styles.emptyEmoji}>🧺</Text>
+          <Glyph name="basket" size={77} />
           <Text style={styles.emptyTitle}>{t('shop.cart.empty')}</Text>
           <Text style={styles.emptySub}>{t('shop.cart.emptySub')}</Text>
           <PrimaryButton label={t('shop.cart.startShopping')} icon="storefront-outline" style={styles.emptyBtn}

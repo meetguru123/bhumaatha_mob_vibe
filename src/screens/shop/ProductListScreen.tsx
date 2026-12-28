@@ -16,6 +16,7 @@ import { toast } from '../../components/shop/Toast';
 import { fetchCatalog } from '../../services/shop/api';
 import { SortKey } from '../../services/shop/types';
 import { useCart } from '../../hooks/shop/useCart';
+import { Glyph } from '../../components/art/Glyph';
 
 /** Two tiles per row; fixed width so a lone last tile doesn't stretch across the row. */
 const TILE_W = (Dimensions.get('window').width - Spacing.lg * 2 - 12) / 2;
@@ -80,7 +81,7 @@ export const ProductListScreen: React.FC<Props> = ({ navigation, route }) => {
           ? <View style={styles.skel}>{[0, 1, 2, 3].map(i => <SkeletonBox key={i} width="48%" height={280} borderRadius={Radius.md} />)}</View>
           : (
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>{q.isError ? '📡' : p.q ? '🔍' : '🌱'}</Text>
+              <Glyph name={q.isError ? 'offline' : p.q ? 'search' : 'sprout'} size={64} />
               <Text style={styles.emptyTitle}>{q.isError ? (q.error as Error).message : p.q ? t('shop.noResults', { q: p.q }) : t('shop.emptyCategory')}</Text>
               {!!p.q && !q.isError && <Text style={styles.emptySub}>{t('shop.noResultsSub')}</Text>}
             </View>

@@ -14,6 +14,7 @@ import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { Notice, PrimaryButton } from '../../components/shop/ShopKit';
 import { fetchMySeller, fetchSellerOrders, fetchSellerProducts } from '../../services/shop/api';
 import { formatINR, nCount } from '../../utils/money';
+import { Glyph } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'SellerHome'>;
 
@@ -46,7 +47,7 @@ export const SellerHomeScreen: React.FC<Props> = ({ navigation }) => {
         <ScrollView contentContainerStyle={[styles.pad, { paddingBottom: 40 + insets.bottom }]}>
           {meQ.isError && <Notice tone="error" text={(meQ.error as Error).message} style={styles.mb} />}
           <View style={styles.hero}>
-            <Text style={styles.heroEmoji}>🧑‍🌾</Text>
+            <Glyph name="farmer" size={67} />
             <Text style={styles.heroTitle}>{t('shop.seller.apply')}</Text>
             <Text style={styles.heroSub}>{t('shop.seller.applySub')}</Text>
           </View>

@@ -11,6 +11,7 @@ import { PressableScale } from '../../components/common/PressableScale';
 import { BlogCardView } from '../../components/blog/BlogCardView';
 import { BLOG_CATEGORIES, BlogCategory, fetchBlogPosts } from '../../services/api/blog';
 import { FadeIn } from '../../components/common/FadeIn';
+import { Glyph } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'Blog'>;
 
@@ -57,7 +58,7 @@ export const BlogListScreen: React.FC<Props> = ({ navigation }) => {
             <View style={styles.gap}>{[0, 1, 2].map(i => <SkeletonBox key={i} height={116} borderRadius={Radius.lg} />)}</View>
           ) : !featured ? (
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>📖</Text>
+              <Glyph name="book" size={53} />
               <Text style={styles.emptyTitle}>{t('eg.bl.empty')}</Text>
               <Text style={styles.emptySub}>{t('eg.bl.emptySub')}</Text>
             </View>

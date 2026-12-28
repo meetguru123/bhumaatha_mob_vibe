@@ -12,6 +12,7 @@ import { PrimaryButton } from '../../components/shop/ShopKit';
 import { toast } from '../../components/shop/Toast';
 import { fetchProductsByIds } from '../../services/shop/api';
 import { useWishlist } from '../../hooks/shop/useWishlist';
+import { Glyph } from '../../components/art/Glyph';
 
 /** Two tiles per row; fixed width so a lone last tile doesn't stretch across the row. */
 const TILE_W = (Dimensions.get('window').width - Spacing.lg * 2 - 12) / 2;
@@ -42,7 +43,7 @@ export const WishlistScreen: React.FC<NativeStackScreenProps<AppStackParams, 'Wi
           ? <View style={styles.skel}>{[0, 1, 2, 3].map(i => <SkeletonBox key={i} width="48%" height={280} borderRadius={Radius.md} />)}</View>
           : (
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>♡</Text>
+              <Glyph name="heart" size={64} />
               <Text style={styles.emptyTitle}>{signedIn ? t('shop.wishlist.empty') : t('shop.wishlist.signIn')}</Text>
               <Text style={styles.emptySub}>{t('shop.wishlist.emptySub')}</Text>
               <PrimaryButton label={t('shop.cart.startShopping')} onPress={() => navigation.navigate('Tabs', { screen: 'Marketplace', params: { screen: 'MarketplaceScreen' } })} style={styles.cta} />

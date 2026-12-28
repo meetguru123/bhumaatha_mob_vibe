@@ -12,6 +12,7 @@ import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { ChoiceChips, Field, SectionTitle, TopBar } from '../../components/common/ui';
 import { Button } from '../../components/common/Button';
+import { GlyphText } from '../../components/art/Glyph';
 
 type How = 'free' | 'exchange' | 'sale';
 const UNITS = ['packets', 'grams', 'pieces', 'saplings'] as const;
@@ -60,7 +61,7 @@ export const ShareSeedScreen: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['mySeeds'] });
       queryClient.invalidateQueries({ queryKey: ['seed', seedId] });
       if (editing) {
-        Alert.alert('🌱', t('eg.ls.seedSaved'), [{ text: t('common.ok'), onPress: () => navigation.goBack() }]);
+        Alert.alert('BHUMATA', t('eg.ls.seedSaved'), [{ text: t('common.ok'), onPress: () => navigation.goBack() }]);
         return;
       }
       Alert.alert(t('shareSeed.successTitle'), t('shareSeed.successBody'), [{ text: t('common.ok'), onPress: () => navigation.goBack() }]);
@@ -76,7 +77,7 @@ export const ShareSeedScreen: React.FC = () => {
         <View style={styles.content}><SkeletonBox height={320} borderRadius={Radius.lg} /></View>
       ) : (
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {!editing && <Text style={styles.subtitle}>🌱  {t('shareSeed.subtitle')}</Text>}
+        {!editing && <GlyphText name="sprout" style={styles.subtitle}>{t('shareSeed.subtitle')}</GlyphText>}
         <Field label={t('shareSeed.name')} required placeholder={t('shareSeed.namePh')} value={name} onChangeText={setName} icon="seed-outline" />
         <Field label={t('shareSeed.local')} placeholder={t('shareSeed.localPh')} value={localName} onChangeText={setLocalName} icon="translate" />
         <Field label={t('shareSeed.qty')} placeholder="20" keyboardType="decimal-pad" value={qty} onChangeText={setQty} icon="counter" />
@@ -99,7 +100,7 @@ export const ShareSeedScreen: React.FC = () => {
         )}
         <Field label={t('shareSeed.describe')} placeholder={t('shareSeed.describePh')} value={description} onChangeText={setDescription} multiline />
 
-        <SectionTitle>📷  {t('eg.ls.photos')}</SectionTitle>
+        <SectionTitle glyph="camera">{t('eg.ls.photos')}</SectionTitle>
         <Text style={styles.hint}>{t('eg.ls.seedPhotosHint')}</Text>
         <PhotoPicker photos={photos} onChange={setPhotos} folder="seeds" max={4} />
 

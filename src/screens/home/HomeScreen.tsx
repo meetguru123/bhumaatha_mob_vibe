@@ -36,6 +36,7 @@ import { StoryViewer } from '../../components/stories/StoryViewer';
 import { UserRole } from '../../types';
 import { fetchBlogPosts } from '../../services/api/blog';
 import { BlogCardView } from '../../components/blog/BlogCardView';
+import { Glyph, GlyphName, GlyphText } from '../../components/art/Glyph';
 
 type Props = CompositeScreenProps<NativeStackScreenProps<HomeTabParams, 'HomeScreen'>, BottomTabScreenProps<MainTabParams>>;
 type SectionKey = 'farms' | 'events' | 'forests' | 'products' | 'community';
@@ -59,10 +60,10 @@ const SECTION_ORDER: Record<UserRole, SectionKey[]> = {
  * feature and a few smaller ones. The colours make it obvious which option belongs where.
  */
 type Feature = { id: string; action: string; icon: string };
-type World = { emoji: string; bg: string; deep: string; accent: string; soft: string; lead: Feature; more: Feature[] };
+type World = { glyph: GlyphName; bg: string; deep: string; accent: string; soft: string; lead: Feature; more: Feature[] };
 const WORLDS: Record<UserRole, World> = {
   farmer: {
-    emoji: '🌾', bg: '#E4F3E8', deep: '#14532D', accent: '#1F7A4D', soft: '#D3ECDB',
+    glyph: 'wheat', bg: '#E4F3E8', deep: '#14532D', accent: '#1F7A4D', soft: '#D3ECDB',
     lead: { id: 'myFarm', action: 'myFarm', icon: 'barn' }, // copy depends on the farm's review status
     more: [
       { id: 'farmShop', action: 'farmShop', icon: 'storefront-outline' },
@@ -72,7 +73,7 @@ const WORLDS: Record<UserRole, World> = {
     ],
   },
   consumer: {
-    emoji: '🧺', bg: '#FFEEDC', deep: '#7C2D12', accent: '#E0600F', soft: '#FFE0C2',
+    glyph: 'basket', bg: '#FFEEDC', deep: '#7C2D12', accent: '#E0600F', soft: '#FFE0C2',
     lead: { id: 'buyProduce', action: 'buyProduce', icon: 'basket-outline' },
     more: [
       { id: 'findFarms', action: 'findFarms', icon: 'map-search-outline' },
@@ -81,7 +82,7 @@ const WORLDS: Record<UserRole, World> = {
     ],
   },
   volunteer: {
-    emoji: '🤝', bg: '#FCE7EE', deep: '#831843', accent: '#C2185B', soft: '#F8D3E0',
+    glyph: 'care', bg: '#FCE7EE', deep: '#831843', accent: '#C2185B', soft: '#F8D3E0',
     lead: { id: 'volunteer', action: 'volunteer', icon: 'hand-heart-outline' },
     more: [
       { id: 'events', action: 'events', icon: 'calendar-star' },
@@ -90,7 +91,7 @@ const WORLDS: Record<UserRole, World> = {
     ],
   },
   explorer: {
-    emoji: '🏞️', bg: '#DFF3F1', deep: '#134E4A', accent: '#0F8A7E', soft: '#C8EAE6',
+    glyph: 'landscape', bg: '#DFF3F1', deep: '#134E4A', accent: '#0F8A7E', soft: '#C8EAE6',
     lead: { id: 'staysLead', action: 'stays', icon: 'home-heart' },
     more: [
       { id: 'forestWalk', action: 'forests', icon: 'pine-tree' },
@@ -106,18 +107,21 @@ const mergeSections = (roles: UserRole[]): SectionKey[] =>
     Math.min(...roles.map(r => SECTION_ORDER[r].indexOf(a))) - Math.min(...roles.map(r => SECTION_ORDER[r].indexOf(b))));
 
 const LEARN = [
-  { key: 'l1', emoji: '🌱', bg: '#EAF6DF' },
-  { key: 'l2', emoji: '🪱', bg: '#F6EFE2' },
-  { key: 'l3', emoji: '🐄', bg: '#FFF4DC' },
-  { key: 'l4', emoji: '🌳', bg: '#E2F2EA' },
+  { key: 'l1', glyph: 'sprout' as GlyphName, bg: '#EAF6DF' },
+  { key: 'l2', glyph: 'worm' as GlyphName, bg: '#F6EFE2' },
+  { key: 'l3', glyph: 'cow' as GlyphName, bg: '#FFF4DC' },
+  { key: 'l4', glyph: 'tree' as GlyphName, bg: '#E2F2EA' },
 ];
 
-const Section: React.FC<{ title: string; emoji?: string; onSeeAll?: () => void; children: React.ReactNode }> = ({ title, emoji, onSeeAll, children }) => {
+const Section: React.FC<{ title: string; glyph?: GlyphName; onSeeAll?: () => void; children: React.ReactNode }> = ({ title, glyph, onSeeAll, children }) => {
   const { t } = useTranslation();
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle} numberOfLines={1}>{emoji ? `${emoji}  ` : ''}{title}</Text>
+        <View style={styles.sectionTitleRow}>
+          {glyph && <Glyph name={glyph} size={26} />}
+          <Text style={styles.sectionTitle} numberOfLines={1}>{title}</Text>
+        </View>
         {onSeeAll && (
           <PressableScale onPress={onSeeAll} style={styles.seeAll} accessibilityLabel={`${t('common.seeAll')} ${title}`}>
             <Text style={styles.seeAllText}>{t('common.seeAll')}</Text>
@@ -196,21 +200,21 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
   const slides: Slide[] = useMemo(() => [
     ...farms.slice(0, 4).map(f => ({
-      id: `s-farm-${f.id}`, title: f.name, subtitle: f.location, image: f.images[0], tag: `✓ ${t('verified.badge')}`,
+      id: `s-farm-${f.id}`, title: f.name, subtitle: f.location, image: f.images[0], tag: t('verified.badge'), glyph: 'check' as GlyphName,
       onPress: () => navigation.navigate('FarmProfile', { farmId: f.id }),
     })),
     ...forests.slice(0, 2).map(f => ({
-      id: `s-forest-${f.id}`, title: f.name, subtitle: t('farmDetail.acres', { n: f.areaInAcres }), image: f.images[0] ?? FOREST_FALLBACK, tag: `🌳 ${t('home.forestSpaces')}`,
+      id: `s-forest-${f.id}`, title: f.name, subtitle: t('farmDetail.acres', { n: f.areaInAcres }), image: f.images[0] ?? FOREST_FALLBACK, tag: t('home.forestSpaces'), glyph: 'tree' as GlyphName,
       onPress: () => navigation.navigate('ForestSpaceDetail', { forestSpaceId: f.id }),
     })),
   ], [farms, forests, navigation, t]);
 
   // Real numbers from the community — shows what people are protecting together.
   const impact = [
-    { n: farms.length, label: t('home.impactFarms'), emoji: '🌾' },
-    { n: Math.round(forests.reduce((a, f) => a + (Number(f.areaInAcres) || 0), 0)), label: t('home.impactForest'), emoji: '🌳' },
-    { n: seedsQ.data?.length ?? 0, label: t('home.impactSeeds'), emoji: '🌱' },
-    { n: farms.filter(f => f.isCattle).length, label: t('home.impactCows'), emoji: '🐄' },
+    { n: farms.length, label: t('home.impactFarms'), glyph: 'wheat' as GlyphName },
+    { n: Math.round(forests.reduce((a, f) => a + (Number(f.areaInAcres) || 0), 0)), label: t('home.impactForest'), glyph: 'tree' as GlyphName },
+    { n: seedsQ.data?.length ?? 0, label: t('home.impactSeeds'), glyph: 'sprout' as GlyphName },
+    { n: farms.filter(f => f.isCattle).length, label: t('home.impactCows'), glyph: 'cow' as GlyphName },
   ];
 
   const runAction = (key: string) => {
@@ -263,7 +267,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
     return (
       <View key={role} style={[styles.world, { backgroundColor: w.bg }]}>
         <View style={styles.worldHead}>
-          <Text style={styles.worldEmoji}>{w.emoji}</Text>
+          <Glyph name={w.glyph} size={40} />
           <View style={styles.flex}>
             <Text style={[styles.worldTitle, { color: w.deep }]}>{t(`wd.${role}.title`)}</Text>
             <Text style={[styles.worldSub, { color: w.deep }]}>{t(`wd.${role}.sub`)}</Text>
@@ -301,7 +305,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
   const sections: Record<SectionKey, () => React.ReactNode> = {
     farms: () => (
-      <Section key="farms" title={(farms[0]?.km ?? Infinity) <= NEAR_YOU_KM ? t('home.farmsNearYou') : t('home.naturalFarms')} emoji="🌾" onSeeAll={() => toDiscover('farms')}>
+      <Section key="farms" title={(farms[0]?.km ?? Infinity) <= NEAR_YOU_KM ? t('home.farmsNearYou') : t('home.naturalFarms')} glyph="wheat" onSeeAll={() => toDiscover('farms')}>
         {farmsQ.isLoading ? <RailSkeleton w={200} h={270} /> : !farms.length ? <Empty text={t('home.noFarms')} /> : (
           <FlatList horizontal data={farms.slice(0, 8)} keyExtractor={f => f.id} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
             renderItem={({ item }) => (
@@ -327,7 +331,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
       </Section>
     ),
     events: () => (
-      <Section key="events" title={t('home.upcomingEvents')} emoji="🗓️" onSeeAll={eventsQ.data?.length ? () => toDiscover('events') : undefined}>
+      <Section key="events" title={t('home.upcomingEvents')} glyph="calendar" onSeeAll={eventsQ.data?.length ? () => toDiscover('events') : undefined}>
         {eventsQ.isLoading ? <RailSkeleton w={260} h={230} /> : !eventsQ.data?.length ? <Empty text={t('home.noEvents')} /> : (
           <FlatList horizontal data={eventsQ.data.slice(0, 6)} keyExtractor={i => i.id} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
             renderItem={({ item }) => {
@@ -338,7 +342,8 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
                   <View style={styles.dateBlock}><Text style={styles.dateDay}>{day}</Text><Text style={styles.dateMon}>{mon}</Text></View>
                   <View style={styles.eventBody}>
                     <Text style={styles.cardTitle} numberOfLines={1}>{item.title}</Text>
-                    <Text style={styles.meta} numberOfLines={1}>🕒 {item.time} · 📍 {item.location}</Text>
+                    <GlyphText name="clock" style={styles.meta} numberOfLines={1}>{item.time}</GlyphText>
+                    {!!item.location && <GlyphText name="pin" style={styles.meta} numberOfLines={1}>{item.location}</GlyphText>}
                   </View>
                 </PressableScale>
               );
@@ -347,7 +352,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
       </Section>
     ),
     forests: () => (
-      <Section key="forests" title={t('home.forestSpaces')} emoji="🌳" onSeeAll={() => toDiscover('forest')}>
+      <Section key="forests" title={t('home.forestSpaces')} glyph="tree" onSeeAll={() => toDiscover('forest')}>
         {forestQ.isLoading ? <RailSkeleton w={280} h={180} /> : !forests.length ? <Empty text={t('home.noForest')} /> : (
           <FlatList horizontal data={forests.slice(0, 6)} keyExtractor={f => f.id} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
             renderItem={({ item }) => (
@@ -365,7 +370,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
       </Section>
     ),
     products: () => (!productsQ.isLoading && !productsQ.data?.length && !has('consumer')) ? null : (
-      <Section key="products" title={t('home.freshProduce')} emoji="🧺" onSeeAll={() => tabNav?.navigate('Marketplace')}>
+      <Section key="products" title={t('home.freshProduce')} glyph="basket" onSeeAll={() => tabNav?.navigate('Marketplace')}>
         {productsQ.isLoading ? <RailSkeleton w={160} h={220} /> : !productsQ.data?.length ? <Empty text={t('home.noProducts')} /> : (
           <FlatList horizontal data={productsQ.data.slice(0, 6)} keyExtractor={p => p.id} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}
             renderItem={({ item }) => (
@@ -375,7 +380,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
       </Section>
     ),
     community: () => (
-      <Section key="community" title={t('home.community')} emoji="💬" onSeeAll={() => tabNav?.navigate('Community')}>
+      <Section key="community" title={t('home.community')} glyph="chat" onSeeAll={() => tabNav?.navigate('Community')}>
         <View style={styles.padded}>
           {postsQ.isLoading ? <SkeletonBox height={120} borderRadius={Radius.lg} /> : postsQ.data?.posts.length ? (
             postsQ.data.posts.slice(0, 2).map(post => (
@@ -383,7 +388,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
             ))
           ) : (
             <PressableScale style={styles.communityCta} onPress={() => tabNav?.navigate('Community')}>
-              <Text style={styles.communityEmoji}>🌻</Text>
+              <Glyph name="sunflower" size={40} />
               <View style={styles.flex}>
                 <Text style={styles.communityTitle}>{t('home.communityCtaTitle')}</Text>
                 <Text style={styles.communitySub}>{t('home.communityCtaSub')}</Text>
@@ -410,7 +415,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         <NatureScene height={SCENE_H}>
           <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
             <View style={styles.flex}>
-              <Text style={styles.greetingSmall}>{greeting} ☀️</Text>
+              <GlyphText name="sun" style={styles.greetingSmall}>{greeting}</GlyphText>
               <Text style={styles.greetingName} numberOfLines={1}>{firstName}</Text>
             </View>
             <NotificationBell style={styles.bellGap} />
@@ -435,7 +440,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
               <PressableScale key={l} onPress={() => setLens(l)}
                 style={[styles.lens, w && { backgroundColor: w.bg, borderColor: w.soft }, on && { backgroundColor: tint, borderColor: tint }]}
                 accessibilityRole="tab" accessibilityState={{ selected: on }}>
-                <Text style={styles.lensEmoji}>{w ? w.emoji : '✨'}</Text>
+                <Glyph name={w ? w.glyph : 'sparkle'} size={18} />
                 <Text style={[styles.lensText, w && { color: w.deep }, on && styles.lensTextOn]}>{l === 'forYou' ? t('wd.forYou') : t(`wd.${l}.chip`)}</Text>
               </PressableScale>
             );
@@ -453,14 +458,14 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
 
         {lens === 'forYou' && otherRoles.length > 0 && (
           <View style={styles.moreWrap}>
-            <Text style={styles.moreTitle}>{t('wd.more')} 👀</Text>
+            <Text style={styles.moreTitle}>{t('wd.more')}</Text>
             <Text style={styles.moreSub}>{t('wd.moreSub')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.moreRail}>
               {otherRoles.map(r => {
                 const w = WORLDS[r];
                 return (
                   <PressableScale key={r} style={[styles.teaser, { backgroundColor: w.bg }]} onPress={() => setLens(r)} to={0.97} accessibilityRole="button">
-                    <Text style={styles.teaserEmoji}>{w.emoji}</Text>
+                    <Glyph name={w.glyph} size={36} />
                     <Text style={[styles.teaserTitle, { color: w.deep }]} numberOfLines={2}>{t(`wd.${r}.title`)}</Text>
                     <Text style={[styles.teaserSub, { color: w.deep }]} numberOfLines={2}>{t(`wd.${r}.sub`)}</Text>
                     <View style={[styles.teaserGo, { backgroundColor: w.accent }]}><Icon name="arrow-right" size={16} color="#fff" /></View>
@@ -478,24 +483,24 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         </View>
 
         <View style={styles.impact}>
-          <Text style={styles.impactTitle}>{t('home.impactTitle')} 💚</Text>
+          <GlyphText name="heart" style={styles.impactTitle}>{t('home.impactTitle')}</GlyphText>
           <View style={styles.impactGrid}>
             {impact.map(s => (
               <View key={s.label} style={styles.impactItem}>
-                <Text style={styles.impactNum}>{s.emoji} {s.n.toLocaleString('en-IN')}</Text>
+                <GlyphText name={s.glyph} style={styles.impactNum}>{s.n.toLocaleString('en-IN')}</GlyphText>
                 <Text style={styles.impactLabel}>{s.label}</Text>
               </View>
             ))}
           </View>
         </View>
 
-        <Section title={t('home.spotlight')} emoji="✨">
+        <Section title={t('home.spotlight')} glyph="sparkle">
           {farmsQ.isLoading ? <RailSkeleton w={320} h={230} /> : <AutoCarousel slides={slides} />}
         </Section>
 
         <View style={[styles.padded, styles.section]}>
           <View style={styles.sow}>
-            <Text style={styles.sowEmoji}>🌦️</Text>
+            <Glyph name="weather" size={40} />
             <View style={styles.flex}>
               <Text style={styles.sowTitle}>{t('home.sowTitle')}</Text>
               <Text style={styles.sowBody}>{t(`sow.m${month}`)}</Text>
@@ -506,7 +511,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         {sectionOrder.map(key => sections[key]())}
 
         {!!blogQ.data?.length && (
-          <Section title={t('eg.bl.fromBlog')} emoji="📰" onSeeAll={() => appNav.navigate('Blog')}>
+          <Section title={t('eg.bl.fromBlog')} glyph="news" onSeeAll={() => appNav.navigate('Blog')}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hList}>
               {[...blogQ.data].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 6).map(p => (
                 <BlogCardView key={p.id} post={p} wide width={280} onPress={() => appNav.navigate('BlogPost', { id: p.id })} />
@@ -515,13 +520,13 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           </Section>
         )}
 
-        <Section title={t('home.learnTitle')} emoji="📖">
+        <Section title={t('home.learnTitle')} glyph="book">
           <View style={styles.padded}>
             {LEARN.map(l => {
               const open = openLearn === l.key;
               return (
                 <PressableScale key={l.key} style={[styles.learn, { backgroundColor: l.bg }]} onPress={() => setOpenLearn(open ? null : l.key)} to={0.98}>
-                  <Text style={styles.learnEmoji}>{l.emoji}</Text>
+                  <Glyph name={l.glyph} size={36} />
                   <View style={styles.flex}>
                     <Text style={styles.learnTitle}>{t(`learn.${l.key}Title`)}</Text>
                     <Text style={styles.learnBody} numberOfLines={open ? undefined : 2}>{t(`learn.${l.key}Body`)}</Text>
@@ -596,6 +601,7 @@ const styles = StyleSheet.create({
   impactLabel: { fontSize: FontSize.xs, color: 'rgba(255,255,255,0.8)', marginTop: 2 },
   section: { marginTop: 30 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, marginBottom: 14, gap: 10 },
+  sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
   sectionTitle: { flex: 1, fontSize: FontSize.xl, fontWeight: '900', color: Colors.textMain, letterSpacing: -0.6 },
   seeAll: { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.primaryLight, paddingLeft: 12, paddingRight: 6, paddingVertical: 6, borderRadius: Radius.full },
   seeAllText: { fontSize: FontSize.sm, color: Colors.primary, fontWeight: '700' },

@@ -21,6 +21,7 @@ import {
 import { inr, moneyLine, STATUS_PILL } from '../../components/stays/stayKit';
 import { callNumber } from '../../lib/contact';
 import { STATE_PILL, stayState } from './MyStaysScreen';
+import { GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'ManageStay'>;
 type Filter = 'upcoming' | 'inHouse' | 'past' | 'cancelled';
@@ -178,9 +179,9 @@ export const ManageStayScreen: React.FC<Props> = ({ navigation, route }) => {
             </View>
           </View>
           <Text style={styles.sub}>#{b.code} · {b.roomName}{b.rooms > 1 ? ` × ${b.rooms}` : ''} · {t('st.guestCount', { count: b.guests })}</Text>
-          <Text style={styles.sub}>📅 {fmtDay(b.checkIn)} → {fmtDay(b.checkOut)} · {t('st.nights', { count: b.nights })}</Text>
+          <GlyphText name="calendar" style={styles.sub}>{fmtDay(b.checkIn)} → {fmtDay(b.checkOut)} · {t('st.nights', { count: b.nights })}</GlyphText>
           <Text style={styles.money}>{moneyLine(t, b)}</Text>
-          {!!b.notes && <Text style={styles.note} numberOfLines={3}>💬 {b.notes}</Text>}
+          {!!b.notes && <GlyphText name="chat" style={styles.note} numberOfLines={3}>{b.notes}</GlyphText>}
           {!!b.cancelReason && b.status === 'cancelled' && <Text style={styles.why}>{b.cancelReason}</Text>}
         </View>
         {!!b.guestPhone && b.status !== 'cancelled' && (

@@ -34,7 +34,7 @@ export default {
   inStockOnly: 'In stock',
   noResults: 'Nothing found for "{{q}}"',
   noResultsSub: 'Try another word, or browse the categories.',
-  emptyCategory: 'Our farmers are harvesting — check back soon 🌱',
+  emptyCategory: 'Our farmers are harvesting — check back soon',
   recentSearches: 'Recent searches',
   clear: 'Clear',
   popular: 'Popular',
@@ -85,14 +85,14 @@ export default {
   pickRating: 'Tap the stars to rate',
 
   farmShop: {
-    products: 'Products', about: 'About the farm', practices: 'How they farm', rating: '{{avg}} ★ from {{n}} reviews',
+    products: 'Products', about: 'About the farm', practices: 'How they farm', rating: '{{avg}} from {{n}} reviews',
     verified: 'Verified by BHUMATA', natural: 'Natural farming', organic: 'Organic', certified_organic: 'Certified organic', transitional: 'Turning natural',
     viewFarm: 'View farm profile', noProducts: 'This farm has no products listed right now.',
   },
 
   cart: {
     title: 'Your cart', empty: 'Your cart is empty', emptySub: 'Fill it with good food grown the right way.', startShopping: 'Start shopping',
-    shipsFrom: 'Ships from {{farm}}', remove: 'Remove', freeUnlocked: 'You unlocked free delivery 🎉', addMore: 'Add {{amount}} more for free delivery',
+    shipsFrom: 'Ships from {{farm}}', remove: 'Remove', freeUnlocked: 'You unlocked free delivery', addMore: 'Add {{amount}} more for free delivery',
     coupon: 'Apply coupon', couponPh: 'Enter coupon code', apply: 'Apply', applied: '{{code}} applied', removeCoupon: 'Remove',
     bill: 'Bill details', itemTotal: 'Item total', mrpTotal: 'MRP total', savings: 'Savings on MRP', discount: 'Coupon discount',
     delivery: 'Delivery', free: 'FREE', toPay: 'To pay', youSave: 'You save {{amount}} on this order',
@@ -122,7 +122,7 @@ export default {
   },
 
   success: {
-    title: 'Order placed! 🌾', sub: 'Order #{{id}} · {{amount}}', body: 'The farmers have been notified and will pack your items fresh. We will keep you posted at every step.',
+    title: 'Order placed!', sub: 'Order #{{id}} · {{amount}}', body: 'The farmers have been notified and will pack your items fresh. We will keep you posted at every step.',
     track: 'Track order', continue: 'Continue shopping', farms: 'Packed by {{n}} farms', farms_one: 'Packed by 1 farm',
   },
 
@@ -163,7 +163,7 @@ export default {
       description: 'Description', descriptionPh: 'How it is grown and made, taste, uses', category: 'Category',
       sizes: 'Sizes & prices', sizesHint: 'Add each pack size you sell.', size: 'Size', sizePh: '500 g', price: 'Selling price (₹)', mrp: 'MRP (₹, optional)', stock: 'Stock',
       addSize: 'Add another size', removeSize: 'Remove size', shelfLife: 'Shelf life', shelfLifePh: 'e.g. 6 months', storage: 'Storage', storagePh: 'e.g. Cool, dry place',
-      visible: 'Show in store', publish: 'Publish product', saveChanges: 'Save changes', published: 'Your product is live 🎉', uploading: 'Uploading photos…',
+      visible: 'Show in store', publish: 'Publish product', saveChanges: 'Save changes', published: 'Your product is live', uploading: 'Uploading photos…',
       errors: { name: 'Add a product name', size: 'Every size needs a name, price and stock', photo: 'Add at least one photo', dupSize: 'Two sizes have the same name' },
     },
     order: {
@@ -178,7 +178,7 @@ export default {
   },
 
   wishlist: {
-    title: 'My wishlist', empty: 'Nothing saved yet', emptySub: 'Tap ♡ on any product to keep it here for later.',
+    title: 'My wishlist', empty: 'Nothing saved yet', emptySub: 'Tap on any product to keep it here for later.',
     saved: 'Saved to your wishlist', removed: 'Removed from wishlist', signIn: 'Sign in to save products',
   },
   buyAgain: 'Buy again', buyAgainAll: 'Buy these again', reordered: '{{count}} items added to your cart', reordered_one: '1 item added to your cart',

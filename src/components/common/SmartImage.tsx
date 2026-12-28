@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Animated, ImageStyle, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, Animated, ImageStyle, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Colors } from '../../constants/theme';
 import { useAppStore } from '../../store/useAppStore';
+import { Glyph } from '../art/Glyph';
 
 interface Props {
   uri?: string;
@@ -36,7 +37,7 @@ export const SmartImage: React.FC<Props> = ({ uri, style, onReady }) => {
     <View style={[styles.wrap, style]}>
       {state !== 'loaded' && (
         <View style={styles.center}>
-          {state === 'loading' ? <ActivityIndicator color={Colors.primary} /> : <Text style={styles.leaf}>🌿</Text>}
+          {state === 'loading' ? <ActivityIndicator color={Colors.primary} /> : <Glyph name="leaf" size={34} style={styles.leaf} />}
         </View>
       )}
       {uri ? (
@@ -55,5 +56,5 @@ export const SmartImage: React.FC<Props> = ({ uri, style, onReady }) => {
 const styles = StyleSheet.create({
   wrap: { overflow: 'hidden', backgroundColor: Colors.primaryLight },
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  leaf: { fontSize: 28, opacity: 0.35 },
+  leaf: { opacity: 0.35 },
 });

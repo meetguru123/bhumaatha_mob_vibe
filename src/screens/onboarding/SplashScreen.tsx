@@ -5,6 +5,7 @@ import { OnboardingStackParams } from '../../navigation/types';
 import { Colors, FontSize, Shadow } from '../../constants/theme';
 import { useAppStore } from '../../store/useAppStore';
 import { NatureScene } from '../../components/nature/NatureScene';
+import { Glyph } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<OnboardingStackParams, 'Splash'>;
 
@@ -27,7 +28,7 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
       <NatureScene height={height} variant="dawn" fadeTo={Colors.primaryDark}>
         <Animated.View style={[styles.center, { opacity: rise, transform: [{ translateY }] }]}>
           <View style={styles.logo}>
-            <Text style={styles.logoEmoji}>🌿</Text>
+            <Glyph name="leaf" size={67} />
           </View>
           <Text style={styles.appName}>BHUMATA</Text>
           <Text style={styles.tagline}>Where technology meets nature</Text>

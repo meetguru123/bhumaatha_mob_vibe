@@ -14,6 +14,7 @@ import { useCart } from '../../hooks/shop/useCart';
 import { checkPincode, deleteAddress, fetchAddresses, saveAddress, updateCart } from '../../services/shop/api';
 import { Address } from '../../services/shop/types';
 import { useAuthStore } from '../../store/useAuthStore';
+import { GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'AddressForm'>;
 
@@ -111,7 +112,7 @@ export const AddressFormScreen: React.FC<Props> = ({ navigation, route }) => {
                   {a.is_default_shipping && <Text style={styles.default}>{t('shop.address.default')}</Text>}
                 </View>
                 <Text style={styles.text}>{[a.address_1, a.address_2, a.city, a.province, a.postal_code].filter(Boolean).join(', ')}</Text>
-                {!!a.phone && <Text style={styles.text}>📞 {a.phone}</Text>}
+                {!!a.phone && <GlyphText name="phone" style={styles.text}>{a.phone}</GlyphText>}
                 <View style={styles.actions}>
                   <PrimaryButton label={t('shop.address.deliverHere')} onPress={() => chooseAddress(a)} busy={saving} style={styles.flex} />
                   <PressableScale onPress={() => remove(a.id!)} style={styles.iconBtn} accessibilityLabel={t('shop.address.delete')}>

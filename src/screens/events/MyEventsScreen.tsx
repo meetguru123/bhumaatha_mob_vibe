@@ -14,6 +14,7 @@ import { SkeletonBox } from '../../components/common/SkeletonCard';
 import { PrimaryButton } from '../../components/shop/ShopKit';
 import { fetchMyTickets, Ticket } from '../../services/api/events';
 import { peopleLabel } from '../../components/events/people';
+import { Glyph, GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<AppStackParams, 'MyEvents'>;
 type Tab = 'upcoming' | 'past' | 'cancelled';
@@ -50,8 +51,8 @@ export const MyEventsScreen: React.FC<Props> = ({ navigation }) => {
         <SmartImage uri={x.event?.image} style={styles.thumb} />
         <View style={styles.body}>
           <Text style={styles.title} numberOfLines={2}>{x.event?.title ?? t('ev.unavailable')}</Text>
-          {x.event && <Text style={styles.meta} numberOfLines={1}>📅 {x.event.dateLabel} · {x.event.timeLabel}</Text>}
-          {!!x.event?.location && <Text style={styles.meta} numberOfLines={1}>📍 {x.event.location}</Text>}
+          {x.event && <GlyphText name="calendar" style={styles.meta} numberOfLines={1}>{x.event.dateLabel} · {x.event.timeLabel}</GlyphText>}
+          {!!x.event?.location && <GlyphText name="pin" style={styles.meta} numberOfLines={1}>{x.event.location}</GlyphText>}
           <View style={styles.footer}>
             <View style={[styles.pill, { backgroundColor: st.bg }]}>
               <Icon name={st.icon} size={13} color={st.fg} />
@@ -89,7 +90,7 @@ export const MyEventsScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.gap}>{[0, 1, 2].map(i => <SkeletonBox key={i} height={130} borderRadius={Radius.lg} />)}</View>
         ) : (
           <View style={styles.empty}>
-            <Text style={styles.emptyEmoji}>🎟️</Text>
+            <Glyph name="ticket" size={53} />
             <Text style={styles.emptyTitle}>{t(`ev.empty.${tab}`)}</Text>
             {tab === 'upcoming' && (
               <PrimaryButton label={t('ev.browse')} icon="calendar-search" style={styles.mt}

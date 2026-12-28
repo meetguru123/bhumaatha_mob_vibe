@@ -21,6 +21,7 @@ import { useCart } from '../../hooks/shop/useCart';
 import { useShopStore } from '../../store/useShopStore';
 import { WishHeart } from '../../components/shop/WishHeart';
 import { formatINR, sizedImage, nCount } from '../../utils/money';
+import { Glyph, GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<MarketplaceTabParams, 'ProductDetail'>;
 const { width: SCREEN_W } = Dimensions.get('window');
@@ -86,7 +87,7 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
       <View style={[styles.root, { paddingTop: insets.top }]}>
         {q.isError ? (
           <View style={styles.center}>
-            <Text style={styles.errEmoji}>🌾</Text>
+            <Glyph name="wheat" size={58} />
             <Text style={styles.errText}>{(q.error as Error).message}</Text>
             <PrimaryButton label={t('common.back')} onPress={() => navigation.goBack()} variant="outline" style={styles.errBtn} />
           </View>
@@ -117,7 +118,7 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
             keyExtractor={(u, i) => `${i}-${u}`}
             onMomentumScrollEnd={e => setImageIndex(Math.round(e.nativeEvent.contentOffset.x / SCREEN_W))}
             renderItem={({ item }) => <SmartImage uri={sizedImage(item, 800)} style={styles.hero} />}
-            ListEmptyComponent={<View style={[styles.hero, styles.heroEmpty]}><Text style={styles.errEmoji}>🌿</Text></View>}
+            ListEmptyComponent={<View style={[styles.hero, styles.heroEmpty]}><Glyph name="leaf" size={58} /></View>}
           />
           {images.length > 1 && (
             <View style={styles.dots}>{images.map((_, i) => <View key={i} style={[styles.dot, i === imageIndex && styles.dotOn]} />)}</View>
@@ -148,7 +149,7 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           {!!product.subtitle && <Text style={styles.subtitle}>{product.subtitle}</Text>}
           {product.rating.count > 0 && (
             <View style={styles.ratingRow}>
-              <View style={styles.ratingPill}><Text style={styles.ratingPillText}>{product.rating.average} ★</Text></View>
+              <View style={styles.ratingPill}><GlyphText name="star" style={styles.ratingPillText} gap={3}>{product.rating.average}</GlyphText></View>
               <Text style={styles.ratingCount}>{t('shop.reviewsCount', nCount(product.rating.count))}</Text>
             </View>
           )}
@@ -177,7 +178,7 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           {!!product.farm && (
             <PressableScale style={styles.farmCard} onPress={() => product.farm?.handle && navigation.navigate('FarmShop', { handle: product.farm.handle })}>
               <View style={styles.farmAvatar}>
-                {product.farm.logo_url ? <SmartImage uri={product.farm.logo_url} style={styles.farmAvatarImg} /> : <Text style={styles.farmAvatarText}>🧑‍🌾</Text>}
+                {product.farm.logo_url ? <SmartImage uri={product.farm.logo_url} style={styles.farmAvatarImg} /> : <Glyph name="farmer" size={29} />}
               </View>
               <View style={styles.flex}>
                 <Text style={styles.soldBy}>{t('shop.soldBy')}</Text>

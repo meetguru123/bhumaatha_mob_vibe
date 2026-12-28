@@ -17,14 +17,15 @@ import { LANGUAGES } from '../../constants/languages';
 import { getCategoryByKey } from '../../constants/categories';
 import { Language, UserRole } from '../../types';
 import { LevelCard } from '../../components/badges/LevelCard';
+import { Glyph, GlyphName, GlyphText } from '../../components/art/Glyph';
 
 type Props = NativeStackScreenProps<ProfileTabParams, 'ProfileScreen'>;
 
-const ROLES: { key: UserRole; emoji: string }[] = [
-  { key: 'farmer', emoji: '🌾' },
-  { key: 'consumer', emoji: '🛒' },
-  { key: 'volunteer', emoji: '🤝' },
-  { key: 'explorer', emoji: '📸' },
+const ROLES: { key: UserRole; glyph: GlyphName }[] = [
+  { key: 'farmer', glyph: 'wheat' },
+  { key: 'consumer', glyph: 'basket' },
+  { key: 'volunteer', glyph: 'care' },
+  { key: 'explorer', glyph: 'compass' },
 ];
 
 export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
@@ -50,7 +51,7 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   const toggleRole = (role: UserRole) => {
     if (savingRole) return;
     const next = myRoles.includes(role) ? myRoles.filter(r => r !== role) : [...myRoles, role];
-    if (!next.length) { Alert.alert('🌿', t('roles.atLeastOne')); return; }
+    if (!next.length) { Alert.alert(t('roles.atLeastOne')); return; }
     setSavingRole(role);
     setRoles(next)
       .catch(() => Alert.alert(t('common.error'), t('common.tryAgain')))
@@ -106,7 +107,7 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
                   <PressableScale key={r.key} style={[styles.role, on && styles.roleOn]} onPress={() => toggleRole(r.key)}
                     accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
                     <View style={styles.roleTop}>
-                      <Text style={styles.roleEmoji}>{r.emoji}</Text>
+                      <Glyph name={r.glyph} size={28} />
                       <View style={[styles.roleCheck, on && styles.roleCheckOn]}>
                         {savingRole === r.key
                           ? <ActivityIndicator size="small" color={on ? Colors.primaryDark : Colors.primary} />
@@ -194,7 +195,7 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
             <Icon name="logout" size={18} color={Colors.error} />
             <Text style={styles.logoutText}>{t('profile.logout')}</Text>
           </PressableScale>
-          <Text style={styles.version}>BHUMATA · {t('common.tagline')} 🌿</Text>
+          <GlyphText name="leaf" style={styles.version} containerStyle={styles.versionRow}>BHUMATA · {t('common.tagline')}</GlyphText>
         </View>
       </Animated.ScrollView>
       <StatusScrim scrollY={scrollY} until={160} />
@@ -260,5 +261,6 @@ const styles = StyleSheet.create({
   langOptionTextActive: { color: Colors.primary, fontWeight: '700' },
   logoutBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#FDECEC', borderRadius: Radius.full, height: 56, marginTop: 6, marginBottom: Spacing.md },
   logoutText: { fontSize: FontSize.md, color: Colors.error, fontWeight: '800' },
+  versionRow: { justifyContent: 'center' },
   version: { textAlign: 'center', fontSize: FontSize.xs, color: Colors.textMuted, lineHeight: 18 },
 });

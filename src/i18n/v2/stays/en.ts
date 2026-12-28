@@ -22,7 +22,7 @@ export default {
   checkIn: 'Check-in', checkOut: 'Check-out', addDate: 'Add date', pickCheckIn: 'Pick your check-in day', pickCheckOut: 'Now pick your check-out day',
   close: 'Close', done: 'Done', checking: 'Checking…', pickDatesHint: 'Pick dates to see the price', reserve: 'Reserve',
   houseRules: 'House rules', cancellation: 'Cancellation policy', paused: 'This stay is not taking bookings right now.',
-  shareMsg: '🏡 {{name}} — a farm stay in {{place}}, from {{price}}/night. Found it on BHUMATA.',
+  shareMsg: '{{name}} — a farm stay in {{place}}, from {{price}}/night. Found it on BHUMATA.',
   preset: { flexible: 'Flexible', moderate: 'Moderate', strict: 'Strict' },
   policy: {
     flexible1: 'Full refund if you cancel at least 1 day before check-in.',

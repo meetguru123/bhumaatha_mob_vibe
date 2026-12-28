@@ -50,8 +50,9 @@ export const SeedDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           fallback={SEED_FALLBACK}
           height={340}
           onBack={() => navigation.goBack()}
-          badge={`🌱 ${how}`}
-          onShare={() => shareText(`${seed.name}${seed.localName ? ` (${seed.localName})` : ''} — ${how} · BHUMATA 🌱`)}
+          badge={how}
+          badgeGlyph="sprout"
+          onShare={() => shareText(`${seed.name}${seed.localName ? ` (${seed.localName})` : ''} — ${how} · BHUMATA`)}
           saveItem={{ id: seed.id, kind: 'seed', title: seed.name, subtitle: seed.localName, image: seed.image }}
         />
         <View style={styles.sheet}>

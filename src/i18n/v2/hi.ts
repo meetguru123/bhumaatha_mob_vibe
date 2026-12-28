@@ -1,10 +1,10 @@
 export default {
   badges: {
     title: 'बैज', subtitle: 'हर बैज प्रकृति के लिए एक छोटा कदम है', seeAll: 'सभी बैज देखें',
-    points: '{{n}} इको पॉइंट', earnedCount: '{{n}} मिले', nextLevel: '{{level}} तक {{n}} पॉइंट', maxLevel: 'सबसे ऊंचा स्तर पा लिया 🌏',
+    points: '{{n}} इको पॉइंट', earnedCount: '{{n}} मिले', nextLevel: '{{level}} तक {{n}} पॉइंट', maxLevel: 'सबसे ऊंचा स्तर पा लिया',
     progress: '{{cur}} / {{goal}}', toGo: 'खोलने के लिए {{n}} और', tier: 'स्तर {{n}}', done: 'सभी स्तर पूरे', comingSoon: 'जल्द आ रहा है', go: 'शुरू करें',
     natureStars: 'प्रकृति सितारे', natureStarsSub: 'भूमाता टीम की ओर से विशेष सम्मान', noStars: 'स्वयंसेवा करें, बीज बांटें या जंगल बचाएं — हमारी टीम ध्यान देती है।',
-    newTitle: 'नया बैज! 🎉', newBody: 'आपने {{badge}} पाया', newTier: '{{badge}} — स्तर {{n}}', more: '+{{n}} और', awesome: 'बहुत बढ़िया',
+    newTitle: 'नया बैज!', newBody: 'आपने {{badge}} पाया', newTier: '{{badge}} — स्तर {{n}}', more: '+{{n}} और', awesome: 'बहुत बढ़िया',
     recognitions: 'सम्मान',
     levels: { seed: 'बीज', sprout: 'अंकुर', sapling: 'पौधा', tree: 'पेड़', forest: 'जंगल' },
     stars: { green_champion: 'हरित चैंपियन', water_guardian: 'जल रक्षक', seed_saver_hero: 'बीज रक्षक नायक', forest_keeper: 'वन रक्षक', solar_farmer: 'सौर किसान', community_star: 'समुदाय सितारा' },
@@ -32,8 +32,8 @@ export default {
     impactTitle: 'हम साथ मिलकर बढ़ रहे हैं', impactFarms: 'सत्यापित प्राकृतिक खेत', impactForest: 'एकड़ संरक्षित जंगल',
     impactSeeds: 'देसी बीज साझा', impactCows: 'देसी गाय वाले खेत',
     sowTitle: 'इस महीने क्या बोएं', learnTitle: 'यह क्यों ज़रूरी है',
-    noEvents: 'अभी कोई कार्यक्रम नहीं — जल्द देखें 🌱', noFarms: 'अभी कोई खेत नहीं', noForest: 'अभी कोई वन क्षेत्र नहीं',
-    noProducts: 'ताज़ा उपज जल्द आ रही है 🥭',
+    noEvents: 'अभी कोई कार्यक्रम नहीं — जल्द देखें', noFarms: 'अभी कोई खेत नहीं', noForest: 'अभी कोई वन क्षेत्र नहीं',
+    noProducts: 'ताज़ा उपज जल्द आ रही है',
     communityCtaTitle: 'जो उगाते हैं, साझा करें', communityCtaSub: 'आप जैसे किसानों के सुझाव, फसल और सवाल।',
   },
   actions: {
@@ -88,8 +88,8 @@ export default {
     practices: 'किसान द्वारा बताए गए तरीके', noPractices: 'किसान ने अभी तरीके नहीं बताए हैं।',
     desiCows: 'देसी गाय', farmStay: 'फार्म स्टे', acres: '{{n}} एकड़', directions: 'रास्ता', contact: 'किसान से संपर्क',
     contactMsg: 'नमस्ते {{name}}, मुझे भूमाता पर {{farm}} मिला और मैं और जानना चाहता/चाहती हूं।',
-    shareMsg: '{{farm}} — {{place}} में एक प्राकृतिक खेत, भूमाता पर 🌿', about: 'इस खेत के बारे में', noStory: 'इस खेत ने अभी अपनी कहानी साझा नहीं की है।',
-    visitTitle: 'खेत घूमने आएं 🌾', visitSub: 'पहले फोन करें, पशुओं से मिलें और प्राकृतिक खेती सीखें।', farmer: 'किसान',
+    shareMsg: '{{farm}} — {{place}} में एक प्राकृतिक खेत, भूमाता पर', about: 'इस खेत के बारे में', noStory: 'इस खेत ने अभी अपनी कहानी साझा नहीं की है।',
+    visitTitle: 'खेत घूमने आएं', visitSub: 'पहले फोन करें, पशुओं से मिलें और प्राकृतिक खेती सीखें।', farmer: 'किसान',
     verifiedBadge: '✓ भूमाता सत्यापित', status: 'स्थिति', pendingStatus: 'समीक्षा में',
   },
   forestDetail: {
@@ -104,7 +104,7 @@ export default {
     noRegistration: 'इस कार्यक्रम का पंजीकरण अभी शुरू नहीं हुआ है।',
     volunteerHere: 'इस कार्यक्रम में स्वयंसेवा करें', volunteering: 'आप स्वयंसेवा कर रहे हैं ✓', becomeVolunteerFirst: 'पहले अपनी स्वयंसेवक प्रोफ़ाइल बनाएं',
     parking: 'पार्किंग', petFriendly: 'पालतू जानवर ला सकते हैं', capacity: '{{n}} जगहें', about: 'कार्यक्रम के बारे में', host: 'आयोजक: {{name}}',
-    shareMsg: '{{event}} — {{date}}, {{place}} — भूमाता पर मेरे साथ जुड़ें 🌿',
+    shareMsg: '{{event}} — {{date}}, {{place}} — भूमाता पर मेरे साथ जुड़ें',
   },
   seedDetail: {
     ask: 'ये बीज मांगें', askMsg: 'नमस्ते {{name}}, मैंने भूमाता पर आपके {{seed}} देखे। क्या ये अभी उपलब्ध हैं?',
@@ -123,7 +123,7 @@ export default {
     practices: 'आप कौन से तरीके अपनाते हैं', describe: 'अपने खेत के बारे में बताएं', describePh: 'क्या उगाते हैं, कब से, क्या खास है…',
     pledgeTitle: 'हमारा प्राकृतिक खेती का वादा', pledgeHint: 'आगे बढ़ने के लिए सब चुनें — खरीदारों के लिए “सत्यापित” का यही मतलब है।',
     useLocation: 'रास्ते के लिए मेरा मौजूदा स्थान लें', locationSet: 'स्थान जुड़ गया ✓',
-    submit: 'समीक्षा के लिए भेजें', successTitle: 'खेत भेज दिया गया 🌱', successBody: 'धन्यवाद! हमारी टीम समीक्षा करके {{phone}} पर संपर्क करेगी।',
+    submit: 'समीक्षा के लिए भेजें', successTitle: 'खेत भेज दिया गया', successBody: 'धन्यवाद! हमारी टीम समीक्षा करके {{phone}} पर संपर्क करेगी।',
     photosNote: 'सत्यापन के बाद आप फोटो जोड़ सकते हैं।',
   },
   shareSeed: {
@@ -132,7 +132,7 @@ export default {
     qty: 'मात्रा', unit: 'इकाई', packets: 'पैकेट', grams: 'ग्राम', pieces: 'नग', saplings: 'पौधे',
     how: 'आप कैसे साझा करना चाहते हैं?', free: 'मुफ़्त', exchange: 'अदला-बदली', sale: 'बेचें', price: 'कीमत (₹)',
     describe: 'इन बीजों के बारे में', describePh: 'कहां से आए, कैसे उगते हैं, मौसम…',
-    submit: 'बीज साझा करें', successTitle: 'बीज साझा हो गए 🌱', successBody: 'आपके बीज अब खोजें → बीज में दिख रहे हैं।',
+    submit: 'बीज साझा करें', successTitle: 'बीज साझा हो गए', successBody: 'आपके बीज अब खोजें → बीज में दिख रहे हैं।',
   },
   volunteerScreen: {
     title: 'स्वयंसेवा', subtitle: 'कुछ घंटे दें, एक जंगल लगाएं।',
@@ -146,7 +146,7 @@ export default {
     title: 'मेरा खेत और सूची', farms: 'मेरे खेत', seeds: 'मेरे बीज', noFarms: 'आपने अभी कोई खेत पंजीकृत नहीं किया।', noSeeds: 'आपने अभी बीज साझा नहीं किए।',
     pending: 'समीक्षा में', approved: 'सत्यापित', rejected: 'बदलाव चाहिए', addFarm: 'खेत पंजीकृत करें', addSeed: 'बीज साझा करें',
   },
-  saved: { title: 'सहेजे गए', empty: 'अभी कुछ सहेजा नहीं', emptySub: 'किसी भी खेत या जंगल पर ♡ दबाकर यहां रखें।' },
+  saved: { title: 'सहेजे गए', empty: 'अभी कुछ सहेजा नहीं', emptySub: 'किसी भी खेत या जंगल पर दबाकर यहां रखें।' },
   about: {
     title: 'भूमाता के बारे में', missionTitle: 'हमारा उद्देश्य',
     missionBody: 'भूमाता प्राकृतिक किसानों, बीज रक्षकों, स्वयंसेवकों और प्रकृति प्रेमियों को जोड़ता है ताकि भोजन धरती के साथ तालमेल में उगे — और उगाने वालों का सम्मान हो।',
@@ -167,14 +167,14 @@ export default {
     sellerSoon: 'विक्रेता से सीधी बात जल्द शुरू होगी। अभी यह उत्पाद भूमाता स्टोर बेचता है।',
   },
   community: {
-    subtitle: 'आप जैसे किसानों की कहानियां', soonTitle: 'समुदाय जल्द आ रहा है 🌻',
+    subtitle: 'आप जैसे किसानों की कहानियां', soonTitle: 'समुदाय जल्द आ रहा है',
     soonBody: 'जल्द ही आप फसल साझा कर सकेंगे, सवाल पूछ सकेंगे और पूरे भारत के प्राकृतिक किसानों से सीख सकेंगे।',
     soon1: 'फोटो और सुझाव पोस्ट करें', soon2: 'अनुभवी किसानों से पूछें', soon3: 'बीज उत्सव और पौधारोपण मनाएं',
     write: 'सुझाव, फसल या सवाल साझा करें…', post: 'पोस्ट', empty: 'अभी कोई पोस्ट नहीं', beFirst: 'सबसे पहले कुछ साझा करें।',
     comments: 'टिप्पणियां', writeComment: 'टिप्पणी लिखें…', newPost: 'नई पोस्ट', topic: 'विषय (वैकल्पिक)',
   },
   auth: {
-    welcome: 'स्वागत है 👋', welcomeSub: 'अपने पास के खेत, जंगल और बीज देखने के लिए लॉग इन करें।',
+    welcome: 'स्वागत है', welcomeSub: 'अपने पास के खेत, जंगल और बीज देखने के लिए लॉग इन करें।',
     phoneTab: 'मोबाइल नंबर', emailTab: 'ईमेल', sendCode: 'कोड भेजें', phoneHint: 'हम SMS से 6 अंकों का कोड भेजेंगे।',
     invalidPhone: 'सही 10 अंकों का मोबाइल नंबर डालें', emailPh: 'ईमेल पता', passwordPh: 'पासवर्ड', joinSub: 'भूमाता समुदाय से जुड़ें',
   },

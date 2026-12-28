@@ -7,6 +7,7 @@ import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { GradientOverlay } from '../common/GradientOverlay';
 import { SmartImage } from '../common/SmartImage';
 import { PressableScale } from '../common/PressableScale';
+import { Glyph, GlyphName } from '../art/Glyph';
 
 export interface Slide {
   id: string;
@@ -14,6 +15,7 @@ export interface Slide {
   subtitle?: string;
   image?: string;
   tag: string;
+  glyph?: GlyphName;
   onPress: () => void;
 }
 
@@ -68,8 +70,9 @@ export const AutoCarousel: React.FC<{ slides: Slide[]; height?: number }> = ({ s
           <PressableScale onPress={item.onPress} to={0.98} style={[styles.card, { width: cardW, height }]}>
             <SmartImage uri={item.image} style={StyleSheet.absoluteFill} />
             <GradientOverlay start={0.25} toOpacity={0.88} />
-            <View style={styles.tag}>
-              <Text style={styles.tagText}>{item.tag}</Text>
+            <View style={[styles.tag, item.glyph && styles.tagRow]}>
+              {item.glyph && <Glyph name={item.glyph} size={16} />}
+              {!!item.tag && <Text style={styles.tagText}>{item.tag}</Text>}
             </View>
             <View style={styles.body}>
               <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
@@ -113,6 +116,7 @@ const styles = StyleSheet.create({
     position: 'absolute', top: 16, left: 16, backgroundColor: 'rgba(255,255,255,0.9)',
     paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.full,
   },
+  tagRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   tagText: { fontSize: FontSize.xs, fontWeight: '800', color: Colors.primaryDark, letterSpacing: 0.6, textTransform: 'uppercase' },
   body: { position: 'absolute', left: 20, right: 76, bottom: 20 },
   title: { color: '#fff', fontSize: FontSize.xl + 2, fontWeight: '900', letterSpacing: -0.5, lineHeight: 28 },
