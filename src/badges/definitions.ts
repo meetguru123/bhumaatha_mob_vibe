@@ -1,6 +1,6 @@
 import type { GlyphName } from '../components/art/Glyph';
 /**
- * BHUMATA badges — earned from real activity, never self-declared.
+ * BHUMAATHA badges — earned from real activity, never self-declared.
  * Each badge has 1–3 tiers; every tier reached is worth POINTS_PER_TIER eco points.
  * Admin-awarded Nature Stars are worth more and shown separately.
  */

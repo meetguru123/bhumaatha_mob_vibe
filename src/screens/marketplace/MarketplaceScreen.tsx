@@ -175,8 +175,8 @@ export const MarketplaceScreen: React.FC<Props> = ({ navigation }) => {
       <PressableScale style={styles.sellCta} onPress={() => appNav.navigate('SellerHome')}>
         <Glyph name="farmer" size={36} />
         <View style={styles.flex}>
-          <Text style={styles.sellTitle}>{t('shop.sellOnBhumata')}</Text>
-          <Text style={styles.sellSub}>{t('shop.sellOnBhumataSub')}</Text>
+          <Text style={styles.sellTitle}>{t('shop.sellOnBhumaatha')}</Text>
+          <Text style={styles.sellSub}>{t('shop.sellOnBhumaathaSub')}</Text>
         </View>
         <Icon name="arrow-right" size={22} color={Colors.primaryDark} />
       </PressableScale>

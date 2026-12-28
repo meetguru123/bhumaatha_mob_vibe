@@ -34,7 +34,7 @@ export const AboutScreen: React.FC = () => {
         <SectionTitle>{t('about.promiseTitle')}</SectionTitle>
         <Text style={styles.body}>{t('about.promiseBody')}</Text>
 
-        <Text style={styles.version}>BHUMATA · {t('about.version', { v: appJson.version })}</Text>
+        <Text style={styles.version}>BHUMAATHA · {t('about.version', { v: appJson.version })}</Text>
       </ScrollView>
     </View>
   );

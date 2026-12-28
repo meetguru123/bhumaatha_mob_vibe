@@ -174,7 +174,7 @@ async function appApi<T>(path: string, body: unknown): Promise<T> {
       body: JSON.stringify(body),
     });
   } catch {
-    throw new Error('Could not reach BHUMATA. Check your internet and try again.');
+    throw new Error('Could not reach BHUMAATHA. Check your internet and try again.');
   }
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(json.error ?? 'Something went wrong. Please try again.');

@@ -12,8 +12,8 @@ export default {
   allProducts: 'सभी उत्पाद',
   seeAll: 'सब देखें',
   products: '{{count}} उत्पाद',
-  sellOnBhumata: 'उगाते हैं? यहाँ बेचिए',
-  sellOnBhumataSub: 'अपनी खेत की दुकान खोलें — हर बिक्री का 90% आपका।',
+  sellOnBhumaatha: 'उगाते हैं? यहाँ बेचिए',
+  sellOnBhumaathaSub: 'अपनी खेत की दुकान खोलें — हर बिक्री का 90% आपका।',
   myShop: 'मेरी खेत की दुकान',
   promise: {
     title: 'भूमाता का वादा',

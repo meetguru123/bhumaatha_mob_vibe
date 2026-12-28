@@ -12,8 +12,8 @@ export default {
   allProducts: 'ಎಲ್ಲಾ ಉತ್ಪನ್ನಗಳು',
   seeAll: 'ಎಲ್ಲಾ ನೋಡಿ',
   products: '{{count}} ಉತ್ಪನ್ನಗಳು',
-  sellOnBhumata: 'ಬೆಳೆಯುತ್ತೀರಾ? ಇಲ್ಲಿ ಮಾರಿ',
-  sellOnBhumataSub: 'ನಿಮ್ಮ ತೋಟದ ಅಂಗಡಿ ತೆರೆಯಿರಿ — ಪ್ರತಿ ಮಾರಾಟದ 90% ನಿಮಗೆ.',
+  sellOnBhumaatha: 'ಬೆಳೆಯುತ್ತೀರಾ? ಇಲ್ಲಿ ಮಾರಿ',
+  sellOnBhumaathaSub: 'ನಿಮ್ಮ ತೋಟದ ಅಂಗಡಿ ತೆರೆಯಿರಿ — ಪ್ರತಿ ಮಾರಾಟದ 90% ನಿಮಗೆ.',
   myShop: 'ನನ್ನ ತೋಟದ ಅಂಗಡಿ',
   promise: {
     title: 'ಭೂಮಾತದ ಭರವಸೆ',

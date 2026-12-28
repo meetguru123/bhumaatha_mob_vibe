@@ -124,7 +124,7 @@ export interface Post {
   /** extra photos (the old single `image` stays for older posts) */
   photos?: string[];
   pinned?: boolean;
-  /** written by the BHUMATA team */
+  /** written by the BHUMAATHA team */
   announcement?: boolean;
   /** only the author ever sees their own hidden post */
   hidden?: boolean;

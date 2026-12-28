@@ -1,7 +1,7 @@
 // Community extras, reviews and the blog. Merged under the `eg` key.
 export default {
   cm: {
-    team: 'BHUMATA team',
+    team: 'BHUMAATHA team',
     pinned: 'Pinned',
     hiddenNote: 'Only you can see this. The team hid it: {{reason}}',
     addPhotos: 'Add photos',
@@ -49,7 +49,7 @@ export default {
     deleteMine: 'Delete my review',
     deleteAsk: 'Delete your review?',
     ownerReply: 'Reply from the owner',
-    teamReply: 'Reply from BHUMATA team',
+    teamReply: 'Reply from BHUMAATHA team',
     reply: 'Reply',
     editReply: 'Edit reply',
     replyPh: 'Thank them, or say what you will change.',
@@ -108,7 +108,7 @@ export default {
     danger: 'Your account',
     delete: 'Delete my account',
     deleteTitle: 'Delete your account?',
-    deleteBody: 'The BHUMATA team will remove your profile, posts and listings within 7 days. Open bookings, tickets and orders are settled first. You can cancel until then.',
+    deleteBody: 'The BHUMAATHA team will remove your profile, posts and listings within 7 days. Open bookings, tickets and orders are settled first. You can cancel until then.',
     deleteWhy: 'Tell us why (optional)',
     deleteConfirm: 'Ask to delete',
     deleteSent: 'Request sent',

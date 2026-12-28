@@ -1,4 +1,4 @@
-// BHUMATA design tokens — "lush meadow" palette.
+// BHUMAATHA design tokens — "lush meadow" palette.
 // Key names are kept stable so every screen picks up the new look automatically.
 
 export const Colors = {

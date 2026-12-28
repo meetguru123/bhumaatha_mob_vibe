@@ -26,7 +26,7 @@ export async function payWithRazorpay(
       order_id: d.razorpay_order_id,
       amount: String(d.amount_in_minor ?? ''),
       currency: (d.currency_code ?? 'inr').toUpperCase(),
-      name: d.merchant_name ?? 'BHUMATA',
+      name: d.merchant_name ?? 'BHUMAATHA',
       description,
       prefill: {
         name: prefill.name ?? '',
@@ -59,7 +59,7 @@ export async function openRazorpayOrder(o: {
       order_id: o.orderId,
       amount: String(o.amountPaise),
       currency: 'INR',
-      name: 'BHUMATA',
+      name: 'BHUMAATHA',
       description: o.description,
       prefill: { name: o.prefill.name ?? '', email: '', contact: o.prefill.contact ?? '' },
       theme: { color: Colors.primary },

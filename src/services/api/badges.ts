@@ -40,7 +40,7 @@ export const fetchBadgeStats = async (userId: string): Promise<ServerStats> => {
 
 export type FarmRecognition = NatureStar;
 
-/** Nature Stars the BHUMATA team awarded to a farm. */
+/** Nature Stars the BHUMAATHA team awarded to a farm. */
 export const fetchFarmNatureStars = async (farmId: string): Promise<FarmRecognition[]> => {
   const { data, error } = await supabase
     .from('nature_stars')

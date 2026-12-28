@@ -3,7 +3,7 @@ import { supabase } from './supabase';
 import { STORE_API_URL, STORE_PUBLISHABLE_KEY } from '../config/store';
 
 /**
- * Tiny client for the BHUMATA store backend.
+ * Tiny client for the BHUMAATHA store backend.
  * Signed-in app users get a store token automatically: their Supabase session is exchanged
  * for a Medusa customer token (POST /auth/customer/supabase), and a customer record is created
  * on first use. No second login.
@@ -136,7 +136,7 @@ async function exchangeSession(): Promise<string> {
     await raw('POST', '/store/customers', {
       // Phone-only accounts get a stable placeholder email; it is never shown or mailed.
       email: user.email ?? `${phone || user.id}@phone.bhumata.app`,
-      first_name: first || (meta.first_name as string) || 'BHUMATA',
+      first_name: first || (meta.first_name as string) || 'BHUMAATHA',
       last_name: rest.join(' ') || (meta.last_name as string) || 'member',
       phone: phone ? `+${phone}` : undefined,
     }, token);

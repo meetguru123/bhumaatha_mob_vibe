@@ -3,7 +3,7 @@ import { StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewStyle } fr
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 
 /**
- * BHUMATA glyphs: the app's own illustrated icons, used instead of emoji.
+ * BHUMAATHA glyphs: the app's own illustrated icons, used instead of emoji.
  * One style throughout: flat earthy colours, a soft dark outline and a small highlight,
  * drawn on a 48 × 48 grid. Add new glyphs here so every screen stays consistent.
  */
@@ -640,7 +640,7 @@ interface Props {
   flip?: boolean;
 }
 
-/** One BHUMATA glyph. With `tile`, it sits on a soft rounded square of that colour. */
+/** One BHUMAATHA glyph. With `tile`, it sits on a soft rounded square of that colour. */
 export const Glyph: React.FC<Props> = ({ name, size = 24, tile, style, flip }) => {
   const art = (
     <Svg width={size} height={size} viewBox="0 0 48 48" style={flip ? { transform: [{ scaleX: -1 }] } : undefined}>

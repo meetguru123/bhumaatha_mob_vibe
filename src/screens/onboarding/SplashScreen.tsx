@@ -30,7 +30,7 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.logo}>
             <Glyph name="leaf" size={67} />
           </View>
-          <Text style={styles.appName}>BHUMATA</Text>
+          <Text style={styles.appName}>BHUMAATHA</Text>
           <Text style={styles.tagline}>Where technology meets nature</Text>
         </Animated.View>
         <Text style={styles.version}>v1.0</Text>

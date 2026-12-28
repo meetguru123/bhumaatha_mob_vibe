@@ -1,4 +1,4 @@
-// Shapes returned by the BHUMATA store backend (Medusa + marketplace routes).
+// Shapes returned by the BHUMAATHA store backend (Medusa + marketplace routes).
 
 export interface ShopVariant {
   id: string;

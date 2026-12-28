@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 
 /**
- * BHUMATA app server (the Next.js admin app's /api/app routes — farm-stay payments).
+ * BHUMAATHA app server (the Next.js admin app's /api/app routes — farm-stay payments).
  * Dev: runs on this computer; the Android emulator reaches it at 10.0.2.2.
  * Production: set PROD_URL to the deployed admin app (e.g. Vercel) before a release build.
  */

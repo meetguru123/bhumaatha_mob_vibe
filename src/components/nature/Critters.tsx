@@ -5,7 +5,7 @@ import { Glyph, GlyphName } from '../art/Glyph';
 /**
  * Static meadow decorations. These used to loop forever (walking, flapping, drifting),
  * which kept the GPU busy and drained battery — the scene now stays still.
- * The animals are BHUMATA glyphs and face left; `faceRight` mirrors them.
+ * The animals are BHUMAATHA glyphs and face left; `faceRight` mirrors them.
  */
 export const Animal: React.FC<{ glyph: GlyphName; size: number; bottom: number; left: number; faceRight?: boolean }> = ({
   glyph, size, bottom, left, faceRight,

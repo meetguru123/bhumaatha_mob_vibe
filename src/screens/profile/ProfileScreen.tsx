@@ -195,7 +195,7 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
             <Icon name="logout" size={18} color={Colors.error} />
             <Text style={styles.logoutText}>{t('profile.logout')}</Text>
           </PressableScale>
-          <GlyphText name="leaf" style={styles.version} containerStyle={styles.versionRow}>BHUMATA · {t('common.tagline')}</GlyphText>
+          <GlyphText name="leaf" style={styles.version} containerStyle={styles.versionRow}>BHUMAATHA · {t('common.tagline')}</GlyphText>
         </View>
       </Animated.ScrollView>
       <StatusScrim scrollY={scrollY} until={160} />

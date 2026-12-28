@@ -36,7 +36,7 @@ export const CartScreen: React.FC<Props> = ({ navigation }) => {
     const map = new Map<string, { farm: string; items: CartLineItem[] }>();
     for (const i of [...items].sort((a, b) => a.id.localeCompare(b.id))) {
       const key = i.metadata?.farm_id ?? 'bhumata';
-      const g = map.get(key) ?? { farm: i.metadata?.farm_name ?? 'BHUMATA', items: [] };
+      const g = map.get(key) ?? { farm: i.metadata?.farm_name ?? 'BHUMAATHA', items: [] };
       g.items.push(i);
       map.set(key, g);
     }

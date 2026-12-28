@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 
 /**
- * BHUMATA store backend (Medusa).
+ * BHUMAATHA store backend (Medusa).
  * Dev: the backend runs on this computer — the Android emulator reaches it at 10.0.2.2.
  * Production: set PROD_URL to the deployed backend (e.g. Railway) before a release build.
  */

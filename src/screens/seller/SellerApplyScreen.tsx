@@ -37,7 +37,7 @@ export const SellerApplyScreen: React.FC<Props> = ({ navigation, route }) => {
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (v: string) => setF(s => ({ ...s, [k]: v }));
 
-  // Prefill from the shop being edited, or from a farm the user already registered on BHUMATA.
+  // Prefill from the shop being edited, or from a farm the user already registered on BHUMAATHA.
   useEffect(() => {
     const farm = meQ.data?.farm;
     if (edit && farm) {

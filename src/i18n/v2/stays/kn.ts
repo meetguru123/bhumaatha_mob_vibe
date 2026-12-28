@@ -22,7 +22,7 @@ export default {
   checkIn: 'ಚೆಕ್-ಇನ್', checkOut: 'ಚೆಕ್-ಔಟ್', addDate: 'ದಿನಾಂಕ ಆರಿಸಿ', pickCheckIn: 'ಚೆಕ್-ಇನ್ ದಿನ ಆರಿಸಿ', pickCheckOut: 'ಈಗ ಚೆಕ್-ಔಟ್ ದಿನ ಆರಿಸಿ',
   close: 'ಮುಚ್ಚಿ', done: 'ಆಯಿತು', checking: 'ಪರಿಶೀಲಿಸುತ್ತಿದೆ…', pickDatesHint: 'ಬೆಲೆ ನೋಡಲು ದಿನಾಂಕ ಆರಿಸಿ', reserve: 'ಕಾಯ್ದಿರಿಸಿ',
   houseRules: 'ಮನೆಯ ನಿಯಮಗಳು', cancellation: 'ರದ್ದತಿ ನೀತಿ', paused: 'ಈ ಸ್ಟೇ ಈಗ ಬುಕಿಂಗ್ ಸ್ವೀಕರಿಸುತ್ತಿಲ್ಲ.',
-  shareMsg: '{{name}} — {{place}} ನಲ್ಲಿ ಫಾರ್ಮ್ ಸ್ಟೇ, {{price}}/ರಾತ್ರಿಯಿಂದ. BHUMATA ನಲ್ಲಿ ಸಿಕ್ಕಿತು.',
+  shareMsg: '{{name}} — {{place}} ನಲ್ಲಿ ಫಾರ್ಮ್ ಸ್ಟೇ, {{price}}/ರಾತ್ರಿಯಿಂದ. BHUMAATHA ನಲ್ಲಿ ಸಿಕ್ಕಿತು.',
   preset: { flexible: 'ಸಡಿಲ', moderate: 'ಮಧ್ಯಮ', strict: 'ಕಟ್ಟುನಿಟ್ಟು' },
   policy: {
     flexible1: 'ಚೆಕ್-ಇನ್‌ಗೆ ಕನಿಷ್ಠ 1 ದಿನ ಮುಂಚೆ ರದ್ದು ಮಾಡಿದರೆ ಪೂರ್ಣ ರೀಫಂಡ್.',

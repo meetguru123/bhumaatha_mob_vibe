@@ -79,7 +79,7 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const share = () => {
     if (!product) return;
-    Share.share({ message: t('shop.shareText', { title: product.title, farm: product.farm?.name ?? 'BHUMATA', price: formatINR(variant?.price ?? product.price_from) }) });
+    Share.share({ message: t('shop.shareText', { title: product.title, farm: product.farm?.name ?? 'BHUMAATHA', price: formatINR(variant?.price ?? product.price_from) }) });
   };
 
   if (q.isLoading || !product) {

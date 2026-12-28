@@ -61,7 +61,7 @@ export const ShareSeedScreen: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['mySeeds'] });
       queryClient.invalidateQueries({ queryKey: ['seed', seedId] });
       if (editing) {
-        Alert.alert('BHUMATA', t('eg.ls.seedSaved'), [{ text: t('common.ok'), onPress: () => navigation.goBack() }]);
+        Alert.alert('BHUMAATHA', t('eg.ls.seedSaved'), [{ text: t('common.ok'), onPress: () => navigation.goBack() }]);
         return;
       }
       Alert.alert(t('shareSeed.successTitle'), t('shareSeed.successBody'), [{ text: t('common.ok'), onPress: () => navigation.goBack() }]);

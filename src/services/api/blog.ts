@@ -34,7 +34,7 @@ const toCard = (r: any): BlogCard => ({
   category: r.category,
   lang: r.lang,
   featured: !!r.is_featured,
-  author: r.author_name || 'BHUMATA team',
+  author: r.author_name || 'BHUMAATHA team',
   publishedAt: r.published_at,
   minutes: minutes(r.body),
 });

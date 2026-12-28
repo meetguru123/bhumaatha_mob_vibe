@@ -55,7 +55,7 @@ export const ForestSpaceDetailScreen: React.FC<Props> = ({ navigation, route }) 
           onBack={() => navigation.goBack()}
           badge={t('farmDetail.acres', { n: space.areaInAcres })}
           badgeGlyph="tree"
-          onShare={() => shareText(`${space.name} — BHUMATA`)}
+          onShare={() => shareText(`${space.name} — BHUMAATHA`)}
           saveItem={{ id: space.id, kind: 'forest', title: space.name, subtitle: t('farmDetail.acres', { n: space.areaInAcres }), image: space.images[0] ?? FALLBACK_IMAGE }}
         />
         <View style={styles.sheet}>

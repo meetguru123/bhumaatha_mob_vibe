@@ -136,7 +136,7 @@ export const PostCard: React.FC<Props> = ({ post, onPress, expanded, onReport, o
           <Icon name="comment-outline" size={20} color={Colors.textMuted} />
           <Text style={styles.actionText}>{post.comments.length}</Text>
         </PressableScale>
-        <PressableScale style={styles.action} onPress={() => shareText(`${post.author.name}: ${post.content.slice(0, 200)} — BHUMATA`)} accessibilityLabel={t('common.share')}>
+        <PressableScale style={styles.action} onPress={() => shareText(`${post.author.name}: ${post.content.slice(0, 200)} — BHUMAATHA`)} accessibilityLabel={t('common.share')}>
           <Icon name="share-variant-outline" size={20} color={Colors.textMuted} />
         </PressableScale>
       </View>

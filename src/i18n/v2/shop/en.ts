@@ -1,6 +1,6 @@
 // Store (marketplace) strings. Merged under the `shop` key.
 export default {
-  title: 'BHUMATA Store',
+  title: 'BHUMAATHA Store',
   tagline: 'Fresh from natural farms',
   searchPlaceholder: 'Search oils, millets, honey…',
   deliverTo: 'Deliver to {{place}}',
@@ -13,11 +13,11 @@ export default {
   seeAll: 'See all',
   products: '{{count}} products',
   products_one: '{{count}} product',
-  sellOnBhumata: 'Grow it? Sell it here',
-  sellOnBhumataSub: 'Open your farm shop — keep 90% of every sale.',
+  sellOnBhumaatha: 'Grow it? Sell it here',
+  sellOnBhumaathaSub: 'Open your farm shop — keep 90% of every sale.',
   myShop: 'My farm shop',
   promise: {
-    title: 'The BHUMATA promise',
+    title: 'The BHUMAATHA promise',
     farm: 'Every product traced to a real farm',
     fresh: 'Packed fresh by the farmer',
     fair: 'Farmers keep 90% of the price',
@@ -66,7 +66,7 @@ export default {
   youMayLike: 'You may also like',
   fromThisFarm: 'More from {{farm}}',
   share: 'Share',
-  shareText: '{{title}} from {{farm}} on BHUMATA — {{price}}',
+  shareText: '{{title}} from {{farm}} on BHUMAATHA — {{price}}',
 
   reviews: 'Ratings & reviews',
   reviewsCount: '{{n}} reviews',
@@ -86,7 +86,7 @@ export default {
 
   farmShop: {
     products: 'Products', about: 'About the farm', practices: 'How they farm', rating: '{{avg}} from {{n}} reviews',
-    verified: 'Verified by BHUMATA', natural: 'Natural farming', organic: 'Organic', certified_organic: 'Certified organic', transitional: 'Turning natural',
+    verified: 'Verified by BHUMAATHA', natural: 'Natural farming', organic: 'Organic', certified_organic: 'Certified organic', transitional: 'Turning natural',
     viewFarm: 'View farm profile', noProducts: 'This farm has no products listed right now.',
   },
 
@@ -96,7 +96,7 @@ export default {
     coupon: 'Apply coupon', couponPh: 'Enter coupon code', apply: 'Apply', applied: '{{code}} applied', removeCoupon: 'Remove',
     bill: 'Bill details', itemTotal: 'Item total', mrpTotal: 'MRP total', savings: 'Savings on MRP', discount: 'Coupon discount',
     delivery: 'Delivery', free: 'FREE', toPay: 'To pay', youSave: 'You save {{amount}} on this order',
-    checkout: 'Checkout', signInToBuy: 'Sign in to buy', signInSub: 'Use your BHUMATA account — no extra password.',
+    checkout: 'Checkout', signInToBuy: 'Sign in to buy', signInSub: 'Use your BHUMAATHA account — no extra password.',
     farmsCount: 'From {{n}} farms — each packs and ships your items fresh',
     farmsCount_one: 'From 1 farm — packed and shipped fresh',
     maxQty: 'Only {{n}} available',
@@ -127,7 +127,7 @@ export default {
   },
 
   orders: {
-    title: 'My orders', empty: 'No orders yet', emptySub: 'Your orders from BHUMATA farms will show up here.',
+    title: 'My orders', empty: 'No orders yet', emptySub: 'Your orders from BHUMAATHA farms will show up here.',
     order: 'Order #{{id}}', placedOn: 'Placed on {{date}}', items: '{{n}} items', items_one: '{{n}} item', viewDetails: 'View details',
     status: { pending: 'Placed', completed: 'Completed', canceled: 'Cancelled', requires_action: 'Needs attention', archived: 'Archived', draft: 'Draft' },
     shipment: {
@@ -138,7 +138,7 @@ export default {
     cancel: 'Cancel order', cancelConfirm: 'Cancel this order?', cancelBody: 'You will get a full refund to your original payment method in 5–7 working days.',
     cancelKeep: 'Keep order', cancelYes: 'Yes, cancel', cancelled: 'Order cancelled. Your refund is on its way.',
     cancelledBy: 'Cancelled: {{reason}}', rate: 'Rate', paid: 'Paid', refunded: 'Refunded', refundNote: 'Refunded to your original payment method',
-    help: 'Need help? Contact BHUMATA support',
+    help: 'Need help? Contact BHUMAATHA support',
   },
 
   seller: {
@@ -149,9 +149,9 @@ export default {
     village: 'Village / town', state: 'State', pickupAddress: 'Pickup address (where couriers collect)', pickupPincode: 'Pickup PIN code',
     phone: 'Contact mobile', practices: 'How do you farm?', certification: 'Your farming', payout: 'Payout details', payoutSub: 'Where we send your earnings. You can add this later.',
     upi: 'UPI ID', accountName: 'Account holder name', accountNumber: 'Bank account number', ifsc: 'IFSC code',
-    submit: 'Submit for approval', submitted: 'Application sent! The BHUMATA team will review it within 2 working days.',
+    submit: 'Submit for approval', submitted: 'Application sent! The BHUMAATHA team will review it within 2 working days.',
     pending: 'Under review', pendingSub: 'We are reviewing your shop. You will be able to list products once approved.',
-    rejected: 'Needs changes', rejectedSub: 'Reason: {{reason}}. Edit your details and resubmit.', suspended: 'Shop paused', suspendedSub: 'Contact BHUMATA support to reopen your shop.',
+    rejected: 'Needs changes', rejectedSub: 'Reason: {{reason}}. Edit your details and resubmit.', suspended: 'Shop paused', suspendedSub: 'Contact BHUMAATHA support to reopen your shop.',
     editShop: 'Edit shop details', save: 'Save changes', saved: 'Saved',
     dashboard: { newOrders: 'New orders', toShip: 'To ship', inTransit: 'On the way', sales: 'Total sales', earned: 'Earned', pendingPayout: 'Payout due', paidOut: 'Paid out' },
     myProducts: 'My products', addProduct: 'Add product', noProducts: 'List your first product — it takes 2 minutes.',
@@ -167,13 +167,13 @@ export default {
       errors: { name: 'Add a product name', size: 'Every size needs a name, price and stock', photo: 'Add at least one photo', dupSize: 'Two sizes have the same name' },
     },
     order: {
-      newBadge: 'New', items: '{{n}} items', items_one: '{{n}} item', customer: 'Customer', shipTo: 'Ship to {{city}} {{pin}}', youEarn: 'You earn {{amount}}', commission: 'BHUMATA fee {{amount}} ({{rate}}%)',
+      newBadge: 'New', items: '{{n}} items', items_one: '{{n}} item', customer: 'Customer', shipTo: 'Ship to {{city}} {{pin}}', youEarn: 'You earn {{amount}}', commission: 'BHUMAATHA fee {{amount}} ({{rate}}%)',
       accept: 'Accept order', pack: 'Mark packed', ship: 'Mark shipped', deliver: 'Mark delivered', cancel: "Can't fulfil",
       shipTitle: 'Shipping details', courier: 'Courier name', courierPh: 'e.g. India Post, DTDC, Delhivery', trackingNo: 'Tracking number', trackingUrl: 'Tracking link (optional)',
       cancelTitle: 'Cancel this order?', cancelReason: 'Reason for the customer', cancelReasonPh: 'e.g. Crop damaged by rain', cancelNote: 'The customer will be refunded for your items automatically.',
       tabs: { new: 'New', active: 'To ship', shipped: 'Shipped', done: 'Completed' }, empty: 'No orders here yet.',
     },
-    earningsTitle: 'Earnings', earningsSub: 'BHUMATA fee is {{rate}}% of the item price. Payouts are sent weekly after delivery.',
+    earningsTitle: 'Earnings', earningsSub: 'BHUMAATHA fee is {{rate}}% of the item price. Payouts are sent weekly after delivery.',
     payoutStatus: { unpaid: 'Due', processing: 'Processing', paid: 'Paid', void: 'Cancelled' }, ref: 'Ref {{ref}}', noEarnings: 'Your earnings will show here after your first sale.',
   },
 

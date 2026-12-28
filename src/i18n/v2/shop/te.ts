@@ -12,8 +12,8 @@ export default {
   allProducts: 'అన్ని ఉత్పత్తులు',
   seeAll: 'అన్నీ చూడండి',
   products: '{{count}} ఉత్పత్తులు',
-  sellOnBhumata: 'పండిస్తారా? ఇక్కడ అమ్మండి',
-  sellOnBhumataSub: 'మీ పొలం దుకాణం తెరవండి — ప్రతి అమ్మకంలో 90% మీదే.',
+  sellOnBhumaatha: 'పండిస్తారా? ఇక్కడ అమ్మండి',
+  sellOnBhumaathaSub: 'మీ పొలం దుకాణం తెరవండి — ప్రతి అమ్మకంలో 90% మీదే.',
   myShop: 'నా పొలం దుకాణం',
   promise: {
     title: 'భూమాత హామీ',

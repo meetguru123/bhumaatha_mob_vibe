@@ -45,7 +45,7 @@ export const fetchMySignups = async (volunteerId: string): Promise<VolunteerSign
 export const signUpForEvent = async (volunteerId: string, eventId: string) => {
   const { error } = await supabase
     .from('volunteer_events')
-    .insert({ volunteer_id: volunteerId, event_id: eventId, status: 'assigned', notes: 'Self sign-up from the BHUMATA app' });
+    .insert({ volunteer_id: volunteerId, event_id: eventId, status: 'assigned', notes: 'Self sign-up from the BHUMAATHA app' });
   if (error && !/duplicate/i.test(error.message)) throw new Error(error.message);
 };
 

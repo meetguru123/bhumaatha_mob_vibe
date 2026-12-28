@@ -73,7 +73,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
           <View style={[styles.brand, { paddingTop: insets.top + 18 }]}>
             <View style={styles.logo}><Glyph name="leaf" size={36} /></View>
             <View>
-              <Text style={styles.appName}>BHUMATA</Text>
+              <Text style={styles.appName}>BHUMAATHA</Text>
               <Text style={styles.tagline}>{t('common.tagline')}</Text>
             </View>
           </View>

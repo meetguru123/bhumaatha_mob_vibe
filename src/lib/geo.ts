@@ -23,7 +23,7 @@ async function requestPermission(): Promise<boolean> {
   if (Platform.OS !== 'android') return true;
   const res = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION, {
     title: 'Find farms near you',
-    message: 'BHUMATA uses your approximate location to show natural farms and forests close to you.',
+    message: 'BHUMAATHA uses your approximate location to show natural farms and forests close to you.',
     buttonPositive: 'Allow',
     buttonNegative: 'Not now',
   });

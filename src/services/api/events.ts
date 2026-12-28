@@ -136,7 +136,7 @@ function toEvent(row: Row, taken = 0): EventFull {
     time: fmtTime(row.start_date),
     location: row.address ?? '',
     address: row.address ?? '',
-    organizer: row.host_name ?? 'BHUMATA',
+    organizer: row.host_name ?? 'BHUMAATHA',
     category: CATEGORY_MAP[catName ?? ''] ?? 'WORKSHOPS_EVENTS',
     categoryId: row.category_id ?? null,
     categoryName: catName,
@@ -364,7 +364,7 @@ async function syncTicket(eventId: string, price: HostEventInput['price']) {
   if (error) throw new Error(error.message);
 }
 
-/** Submit a new event for review. It goes live once the BHUMATA team approves it. */
+/** Submit a new event for review. It goes live once the BHUMAATHA team approves it. */
 export const submitEvent = async (input: HostEventInput): Promise<string> => {
   const uid = await myUserId();
   if (!uid) throw new Error('Please sign in');
@@ -378,7 +378,7 @@ export const submitEvent = async (input: HostEventInput): Promise<string> => {
 export const updateHostedEvent = async (id: string, input: HostEventInput) => {
   const { data, error } = await supabase.from('events').update(toRow(input)).eq('id', id).select('id');
   if (error) throw new Error(error.message);
-  if (!data?.length) throw new Error('This event is already live. Contact BHUMATA to change it.');
+  if (!data?.length) throw new Error('This event is already live. Contact BHUMAATHA to change it.');
   await syncTicket(id, input.price);
 };
 

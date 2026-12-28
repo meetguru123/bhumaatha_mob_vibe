@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "BHUMATA",
+    "appName": "BHUMAATHA",
     "tagline": "Where Technology Meets Nature",
     "continue": "Continue",
     "skip": "Skip",
@@ -192,7 +192,7 @@
     "language": "Language",
     "darkMode": "Dark Mode",
     "notifications": "Notifications",
-    "about": "About BHUMATA",
+    "about": "About BHUMAATHA",
     "version": "Version {{version}}",
     "logoutConfirm": "Are you sure you want to logout?",
     "yes": "Yes",
